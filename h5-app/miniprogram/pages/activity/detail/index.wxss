@@ -1,0 +1,402 @@
+/* pages/activity/detail/index.wxss — C 详情：地图 hero / 详情卡 / 站点时间线 / 口令 / CTA */
+page {
+  background: #F7F2E4;
+}
+
+.detail-page {
+  min-height: 100vh;
+  background: #F7F2E4;
+  color: #2A2A20;
+  box-sizing: border-box;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: #FBF7EA;
+  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
+}
+
+.nav-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-left: 20rpx;
+  box-sizing: border-box;
+}
+
+.back {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  font-size: 46rpx;
+  color: #096540;
+  flex-shrink: 0;
+}
+
+.ttl {
+  margin-left: 6rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: #096540;
+}
+
+/* 地图 hero */
+.map-hero {
+  position: relative;
+  height: 440rpx;
+  overflow: hidden;
+  background: #F2EDDA;
+}
+
+.detail-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.detail-map.fallback {
+  display: block;
+}
+
+.map-tag {
+  position: absolute;
+  left: 32rpx;
+  top: 24rpx;
+  padding: 8rpx 16rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #096540;
+}
+
+.detail-body {
+  position: relative;
+  padding: 0 32rpx calc(60rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.detail-card {
+  position: relative;
+  margin-top: -56rpx;
+  padding: 24rpx 24rpx 20rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 30rpx;
+  box-shadow: 0 12rpx 30rpx rgba(61, 54, 36, 0.12);
+  z-index: 2;
+}
+
+.title {
+  font-size: 40rpx;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #2A2A20;
+}
+
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+
+.tag {
+  padding: 5rpx 14rpx;
+  border-radius: 999rpx;
+  background: #F4F0E2;
+  font-size: 19rpx;
+  color: #6F6B55;
+}
+
+.stats {
+  display: flex;
+  margin-top: 20rpx;
+  padding: 18rpx 0;
+  border-top: 1rpx solid #EEE6D2;
+  border-bottom: 1rpx solid #EEE6D2;
+}
+
+.stat {
+  flex: 1;
+  text-align: center;
+  border-right: 1rpx solid #EEE6D2;
+}
+
+.stat:last-child {
+  border-right: 0;
+}
+
+.stat b {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #096540;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stat text {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  color: #6F6B55;
+}
+
+.desc {
+  margin-top: 16rpx;
+  font-size: 23rpx;
+  line-height: 1.65;
+  color: #5B5B48;
+}
+
+.venue {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  margin-top: 12rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid #F1EAD8;
+}
+
+.venue-label {
+  flex-shrink: 0;
+  font-size: 19rpx;
+  color: #8A8A76;
+}
+
+.venue-text {
+  font-size: 22rpx;
+  color: #2A2A20;
+}
+
+/* 站点 */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 30rpx 4rpx 16rpx;
+}
+
+.sec-head b {
+  font-size: 23rpx;
+  font-weight: 800;
+  letter-spacing: 3rpx;
+  color: #096540;
+}
+
+.sec-head text {
+  font-size: 19rpx;
+  color: #6F6B55;
+}
+
+.stations {
+  padding: 0 2rpx;
+}
+
+.station {
+  position: relative;
+  display: flex;
+  gap: 16rpx;
+  padding-bottom: 26rpx;
+}
+
+.station::before {
+  content: "";
+  position: absolute;
+  left: 18rpx;
+  top: 40rpx;
+  bottom: 2rpx;
+  border-left: 2rpx dashed #D8C9A8;
+}
+
+.station:last-of-type::before {
+  display: none;
+}
+
+.station-dot {
+  position: relative;
+  z-index: 1;
+  width: 38rpx;
+  height: 38rpx;
+  line-height: 38rpx;
+  text-align: center;
+  border-radius: 50%;
+  border: 2rpx solid #D8C9A8;
+  background: #FFFFFF;
+  color: #8A8A76;
+  font-size: 18rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.station.done .station-dot {
+  background: #096540;
+  border-color: #096540;
+  color: #FFFFFF;
+}
+
+.station.cur .station-dot {
+  background: #F7860D;
+  border-color: #F7860D;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 6rpx rgba(247, 134, 13, 0.12);
+}
+
+.station-txt {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2rpx;
+}
+
+.station-txt b {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #2A2A20;
+}
+
+.station-txt text {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  color: #6F6B55;
+}
+
+.reward {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 4rpx;
+  padding: 16rpx 18rpx;
+  background: #FFF6DC;
+  border: 1rpx solid #F0DFB4;
+  border-radius: 18rpx;
+  font-size: 20rpx;
+  color: #B4610A;
+}
+
+.gem {
+  font-size: 24rpx;
+}
+
+/* 口令 */
+.code-card {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 28rpx;
+  padding: 20rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 22rpx;
+}
+
+.code-mid {
+  flex: 1;
+  min-width: 0;
+}
+
+.code-label {
+  display: block;
+  font-size: 19rpx;
+  color: #8A8A76;
+}
+
+.code-big {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+  color: #2A2A20;
+}
+
+.code-ops {
+  display: flex;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.mini-btn {
+  padding: 12rpx 18rpx;
+  background: #EAF6ED;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #096540;
+}
+
+/* 操作 */
+.ops {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.op {
+  flex: 1;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0;
+  margin: 0;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  color: #5B5B48;
+  box-sizing: border-box;
+}
+
+.op::after {
+  border: none;
+}
+
+.op.danger {
+  color: #C05F00;
+}
+
+/* CTA */
+.cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  margin: 24rpx -32rpx 0;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(247, 242, 228, 0), #F7F2E4 30%);
+}
+
+.cta-btn {
+  height: 96rpx;
+  line-height: 96rpx;
+  text-align: center;
+  background: #096540;
+  border-radius: 999rpx;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 800;
+  box-shadow: 0 8rpx 20rpx rgba(9, 101, 64, 0.22);
+}
+
+.cta-tiny {
+  margin-top: 12rpx;
+  text-align: center;
+  font-size: 19rpx;
+  color: #8A8A76;
+}
+
+.loading {
+  padding: 160rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: #6F6B55;
+}

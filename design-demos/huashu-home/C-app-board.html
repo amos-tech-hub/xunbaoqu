@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#2a2a20;padding:38px 44px 34px;position:relative}
+  body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle at 18% 12%,rgba(30,182,75,.10),transparent 45%),radial-gradient(circle at 86% 8%,rgba(247,134,13,.08),transparent 42%)}
+  .head{position:relative;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:14px;margin-bottom:16px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#6f6b55}
+  .head .tag{font-size:10px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .flow{position:relative;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--deep);margin:6px 0 10px;letter-spacing:.03em}
+  .flow i{font-style:normal;color:#b3a888;font-weight:400}
+  .flow .sp{flex:1}
+  .row{display:flex;gap:26px;align-items:flex-start}
+  .row.two{margin-top:22px;gap:20px}
+  .item{display:flex;flex-direction:column;position:relative}
+  .cap{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:11px;font-weight:800;color:#2a2a20}
+  .cap b{width:18px;height:18px;border-radius:50%;background:#2a2a20;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .cap span{font-size:9px;color:#8a8a76;font-weight:600;margin-left:auto}
+  .shot{border-radius:24px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff;position:relative}
+  .shot img{width:100%;height:100%;display:block}
+  .home{width:340px;height:736px}
+  .flowshot{width:260px;height:563px}
+  .aux{width:240px;height:520px}
+  .note{font-size:10px;line-height:1.6;color:#6f6b55;margin-top:7px;max-width:100%}
+  .note b{color:#0b7a3a}
+  .foot{position:relative;margin-top:22px;border-top:1px solid #cfd9c9;padding-top:11px;display:flex;justify-content:space-between;font-size:10px;color:#7b8a76;letter-spacing:.03em}
+  .foot b{color:#0b7a3a}
+  .arrowline{position:absolute;left:0;right:0;top:80px;height:1px;background:linear-gradient(90deg,transparent,#cfd9c9 8%,#cfd9c9 92%,transparent);z-index:-1}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>寻宝趣 · C 户外行动台</h1><p>APP 原型 · 7 个主界面 + 2 个弹层 + 2 个状态；创建三步 / 点位编辑 / 固定导航。</p></div>
+    <div class="tag">代码未改 · 只做设计</div>
+  </div>
+  <div class="flow"><span>01 首页</span><i>→</i><span>02 发现</span><i>→</i><span>03 路线详情</span><i>→</i><span>04 现场打卡</span><span class="sp"></span><span style="color:#8a8a76;font-weight:500">可点击原型：C-app.html</span></div>
+  <div class="arrowline"></div>
+  <div class="row">
+    <div class="item">
+      <div class="cap"><b>01</b>首页 <span>地图 + 续玩 + 双动作</span></div>
+      <div class="shot home"><img src="C-app-home-c.png" alt="首页"></div>
+      <div class="note"><b>地图简化</b>（320/白口号卡/删假比例尺与街名）；滚 36 收缩、120 nav 切「同城路线」+ mini；「我创建的 3」开底部面板；续玩补下一站；chips 直达筛选；tab bar + badge。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>02</b>发现 <span>搜索 + 筛选 + 路线卡</span></div>
+      <div class="shot flowshot"><img src="C-app-discover-c.png" alt="发现"></div>
+      <div class="note">搜索 focus 出最近/热门面板；搜索与玩法叠加；分组自动隐藏；空态分搜索/玩法。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>03</b>路线详情 <span>数据 + 5 站 + 底部 CTA</span></div>
+      <div class="shot flowshot"><img src="C-app-detail-c.png" alt="路线详情"></div>
+      <div class="note">地图、5 个站点、进度和「继续第 3 站」；nav 固定，CTA 吸底。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>04</b>现场 <span>地图 + 线索 + 我到了</span></div>
+      <div class="shot flowshot"><img src="C-app-play-c.png" alt="现场"></div>
+      <div class="note">上半屏地图、下半屏线索抽屉；打卡按钮是唯一主动作，地图当前站随打卡移动。</div>
+    </div>
+  </div>
+  <div class="row two">
+    <div class="item">
+      <div class="cap"><b>05</b>背包 <span>碎片 + 合成</span></div>
+      <div class="shot aux"><img src="C-app-bag-c.png" alt="背包"></div>
+      <div class="note">碎片、合成、最近获得、图鉴；数据标示例。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>06</b>我的 <span>资料 + 统计</span></div>
+      <div class="shot aux"><img src="C-app-mine-c.png" alt="我的"></div>
+      <div class="note">本地记录、统计、我创建的、收藏与设置；无登录压力。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>07</b>城市选择 <span>底部弹层</span></div>
+      <div class="shot aux"><img src="C-app-city-c.png" alt="城市选择"></div>
+      <div class="note">沿用现有 sheet 结构，只换视觉；顶部 3px 黑边。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>08</b>创建 · 标点位 <span>三步</span></div>
+      <div class="shot aux"><img src="C-create-step2-c.png" alt="创建寻宝"></div>
+      <div class="note">三步：模板→标点→发布；地图点选加点，点位可改名/写线索/加照片；发布生成 6 位口令。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>09</b>打卡后 <span>成功态</span></div>
+      <div class="shot aux"><img src="C-app-check-c.png" alt="打卡成功态"></div>
+      <div class="note">成功提示、下一站距离、CTA 变「已打卡」。</div>
+    </div>
+  </div>
+  <div class="foot"><span>真实可点：首页 → 发现 → 详情 → 现场；tab 切背包/我的；创建三步（含点位编辑）；发布后本地保存到「我的/发现」；城市是弹层。地图为示意图。</span><span><b>白底 · 品牌居中 · 城市在左</b></span></div>
+</body></html>

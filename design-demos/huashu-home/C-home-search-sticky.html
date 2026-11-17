@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#2a2a20;padding:36px 40px 30px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:13px;margin-bottom:16px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#6f6b55}
+  .head .tag{font-size:10px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .cols{display:flex;gap:34px;align-items:flex-start}
+  .phones{display:flex;gap:18px}
+  .col{width:300px}
+  .lab{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:11px;font-weight:800}
+  .lab b{width:20px;height:20px;border-radius:50%;background:#2a2a20;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+  .lab span{font-size:9px;color:#8a8a76;font-weight:600;margin-left:auto}
+  .phone{width:300px;height:650px;border-radius:24px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff}
+  .phone img{width:100%;height:100%;display:block}
+  .why{font-size:10px;line-height:1.6;color:#5B6B57;margin-top:9px}
+  .why b{color:#0b7a3a}
+  .notes{width:520px;padding-top:2px}
+  .notes h2{font-size:13px;font-weight:800;letter-spacing:.04em;margin:0 0 10px;color:#0b7a3a}
+  .note-list{list-style:none;margin:0;padding:0}
+  .note-list li{position:relative;padding-left:26px;margin-bottom:10px;font-size:10.5px;line-height:1.65;color:#4f5e4b}
+  .note-list li em{position:absolute;left:0;top:0;font-style:normal;font-size:9px;font-weight:800;color:#f7860d}
+  .note-list li b{color:#2a2a20}
+  .foot{margin-top:14px;border-top:1px solid #cfd9c9;padding-top:10px;font-size:10px;color:#7b8a76;line-height:1.6}
+  .foot b{color:#0b7a3a}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>C · 搜索历史/热门 + 真吸顶 nav</h1><p>发现页聚焦空输入出现「最近搜索 / 热门搜索」；首页滚 120 后 nav 品牌切「同城路线」，mini 只留「我创建的 3 / 搜索」。</p></div>
+    <div class="tag">代码未改 · 只做设计</div>
+  </div>
+  <div class="cols">
+    <div class="phones">
+      <div class="col">
+        <div class="lab"><b>01</b>搜索面板 <span>最近 / 热门</span></div>
+        <div class="phone"><img src="C-search-panel-c.png" alt="搜索面板"></div>
+        <div class="why">聚焦空输入 → 面板：最近搜索空态 +「清空」隐藏；热门 4 词（烈士公园/橘子洲/岳麓山/观鸟）；选词/Enter 记录；输入有值收起；清空输入重开。</div>
+      </div>
+      <div class="col">
+        <div class="lab"><b>02</b>真吸顶 nav <span>滚 520</span></div>
+        <div class="phone"><img src="C-sticky-s520-c.png" alt="真吸顶 nav"></div>
+        <div class="why"><b>nav 品牌「寻宝趣」→「同城路线」</b>；mini 只留「我创建的 3 / 搜索」；nav+mini 作为两行 header 吸顶，内容在下面滚。</div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>7 处改动</h2>
+      <ul class="note-list">
+        <li><em>01</em><b>搜索面板</b>：focus 且空输入 → 底部 dropdown；最近搜索（最多 5 条、去重、清空）+ 热门搜索 4 词；面板外点关闭。</li>
+        <li><em>02</em><b>记录时机</b>：热门/最近词点击、键盘 Enter 才记录；输入有值收起面板；清空输入重开；清空按钮只清输入，不删历史。</li>
+        <li><em>03</em><b>和已有搜索共存</b>：面板只是 suggestion；真正过滤仍走标题 + 玩法 chip；0 条保留搜索/玩法空态和「创建一条」。</li>
+        <li><em>04</em><b>真吸顶</b>：滚 120 出 mini；nav 品牌淡出、标题「同城路线」淡入；mini 去标题只留「我创建的 3 / 搜索」；两行 header 固定在 nav 下。</li>
+        <li><em>05</em><b>不重复</b>：mini 去掉了「同城路线 · 长沙」，避免和 nav 标题重复；正文区头仍保留，列表内容不被遮。</li>
+        <li><em>06</em><b>可复现</b>：`?screen=discover&panel=search` 看面板；`?screen=home&scroll=520` 看 nav 切换；`?noanim=1` 关过渡。</li>
+        <li><em>07</em><b>限制</b>：搜索历史只存在原型内存（刷新清空）；热门是示例词；地图静态；不改代码。</li>
+      </ul>
+      <div class="foot"><span>可点：搜索框 → 面板；热门词 → 结果；清空 → 重开；首页滚到底 → nav 标题切换。</span><br><b>白底 · 品牌居中 · 城市在左</b></div>
+    </div>
+  </div>
+</body></html>

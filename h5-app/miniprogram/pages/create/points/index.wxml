@@ -1,0 +1,71 @@
+<view class="pts-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="back" bindtap="onBack" hover-class="press" aria-role="button" aria-label="返回">‹</view>
+      <view class="ttl">标点位</view>
+      <view class="step-pill">2 / 3</view>
+    </view>
+  </view>
+
+  <view class="map-wrap">
+    <map
+      class="pts-map"
+      latitude="{{includePoints[0].latitude}}"
+      longitude="{{includePoints[0].longitude}}"
+      scale="15"
+      markers="{{markers}}"
+      polyline="{{polyline}}"
+      circles="{{circles}}"
+      include-points="{{includePoints}}"
+      bindlongpress="onMapLongPress"
+    ></map>
+    <view class="topbar">
+      <view class="topbar-main">
+        <view class="topbar-title">{{L.start}}</view>
+        <view class="topbar-sub">{{statText}}</view>
+      </view>
+      <view class="topbar-btns">
+        <view class="mini-btn" bindtap="onRelocateStart" hover-class="press">{{L.relocateStart}}</view>
+        <view class="mini-btn" bindtap="onRecommend" hover-class="press">{{L.recommend}}</view>
+      </view>
+    </view>
+    <view class="mode-chip">{{L.modeLabel}}</view>
+    <view class="add-fab" bindtap="onAddPoint" hover-class="press">＋ {{L.add}}</view>
+  </view>
+
+  <view class="drawer">
+    <view class="drawer-head">
+      <view class="drawer-title">{{L.order}}<text class="drawer-hint">{{L.addHint}}</text></view>
+      <view class="drawer-act" bindtap="onShiftAll" hover-class="press">{{L.shiftAll}}</view>
+    </view>
+
+    <view class="mode-hint">
+      <text>{{L.modeHint}}</text>
+      <text class="synth-hint" wx:if="{{L.synthHint}}">{{L.synthHint}}</text>
+    </view>
+
+    <view class="point-row" wx:for="{{rows}}" wx:key="order">
+      <view class="point-no">{{item.order}}</view>
+      <view class="point-mid">
+        <view class="point-name">{{item.name}}</view>
+        <view class="point-clue">{{item.clueText}}</view>
+        <view class="badges">
+          <text class="badge prop" wx:if="{{item.propLabel}}">{{item.propLabel}}</text>
+          <text class="badge reward" wx:if="{{item.rewardLabel}}">{{item.rewardLabel}}</text>
+        </view>
+        <view class="ops">
+          <view class="op" data-idx="{{index}}" bindtap="onRelocate" hover-class="press">{{L.opMove}}</view>
+          <view class="op" data-idx="{{index}}" bindtap="onRename" hover-class="press">{{L.opName}}</view>
+          <view class="op" data-idx="{{index}}" bindtap="onEditClue" hover-class="press">{{L.opClue}}</view>
+          <view class="op" wx:if="{{!isOnsite}}" data-idx="{{index}}" bindtap="onPickProp" hover-class="press">{{L.opProp}}</view>
+          <view class="op" wx:if="{{isOnsite}}" data-idx="{{index}}" bindtap="onEditReward" hover-class="press">{{L.opReward}}</view>
+          <view class="op del" data-idx="{{index}}" bindtap="onDelete" hover-class="press">{{L.opDel}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="cta" bindtap="onNext" hover-class="press">{{L.next}}</view>
+  </view>
+</view>

@@ -1,0 +1,322 @@
+// pages/activity/detail/index.js 路线详情：C 视觉（地图 hero / 详情卡 / 站点时间线 / 口令 / CTA）
+const store = require("../../../utils/store.js");
+const remote = require("../../../utils/remote.js");
+const analytics = require("../../../utils/analytics.js");
+const { t } = require("../../../config/copy.js");
+const { THEME } = require("../../../config/theme.js");
+
+function readNavMetrics() {
+  let sys = {};
+  try {
+    sys = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+  } catch (e) {}
+  const statusH = sys.statusBarHeight || 20;
+  let navH = 44;
+  let navRight = 100;
+  try {
+    const menu = wx.getMenuButtonBoundingClientRect();
+    if (menu && menu.height) {
+      navH = Math.max(44, (menu.top - statusH) * 2 + menu.height);
+      if (sys.windowWidth && menu.left) {
+        navRight = Math.round(sys.windowWidth - menu.left + 8);
+      }
+    }
+  } catch (e) {}
+  return { statusH, navH, navTotal: statusH + navH, navRight };
+}
+
+function mapSrcFor(city) {
+  const name = String(city || "").replace(/市$/, "");
+  return name === "长沙" ? "/images/home-map.png" : "/images/home-map-generic.png";
+}
+
+const NAV = readNavMetrics();
+
+Page({
+  data: {
+    L: {},
+    id: "",
+    activity: null,
+    isOwner: true,
+    fav: false,
+    statusH: NAV.statusH,
+    navH: NAV.navH,
+    navTotal: NAV.navTotal,
+    navRight: NAV.navRight,
+    hasMap: false,
+    center: null,
+    markers: [],
+    polyline: [],
+    includePoints: [],
+    mapScale: 14,
+    mapSrc: mapSrcFor(""),
+    stations: [],
+    stationHint: "",
+  },
+
+  onLoad(options) {
+    this.setData(readNavMetrics());
+    this.setData({ id: options.id || "" });
+  },
+
+  onShow() {
+    this.load();
+  },
+
+  load() {
+    const L = {
+      detailTitle: t("detail.detailTitle"),
+      cardKicker: t("detail.cardKicker"),
+      codeLabel: t("detail.codeLabel"),
+      copy: t("detail.copy"),
+      regen: t("detail.regen"),
+      edit: t("detail.edit"),
+      delete: t("detail.delete"),
+      share: t("detail.share"),
+      play: t("detail.play"),
+      joinBtn: t("detail.joinBtn"),
+      introLabel: t("detail.introLabel"),
+      venueLabel: t("detail.venueLabel"),
+      venueNone: t("detail.venueNone"),
+      favAdd: t("detail.favAdd"),
+      favOn: t("detail.favOn"),
+      report: t("detail.report"),
+      stationDone: t("detail.stationDone"),
+      stationCur: t("detail.stationCur"),
+      stationTodo: t("detail.stationTodo"),
+    };
+    store.getActivity(this.data.id).then((a) => {
+      if (!a) {
+        wx.showToast({ title: t("mine.emptyCreated"), icon: "none", duration: 2000 });
+        setTimeout(() => wx.navigateBack(), 800);
+        return;
+      }
+      const isOwner = a.ownerType
+        ? a.ownerType === "user"
+        : String(a.id).indexOf("act_seed") !== 0;
+      return Promise.all([store.getLastRun(a.id), store.listFavorites()]).then((loaded) => {
+        const run = loaded[0];
+        const favs = loaded[1];
+        const done = run ? run.collectedCount || 0 : 0;
+        let playLabel = isOwner ? t("detail.play") : t("detail.joinBtn");
+        if (a.status === "finished") playLabel = t("detail.playAgain");
+        else if (run && run.status === "active" && done > 0) {
+          playLabel = t("detail.resume", null, { done, total: a.pointCount });
+        }
+        const playType = a.playType || "plan";
+        const pts = (a.points || []).slice().sort((x, y) => (x.order || 0) - (y.order || 0));
+        const start = a.start || pts[0] || null;
+        const total = a.pointCount || pts.length || 0;
+        const curOrder = total ? Math.min(done + 1, total) : 0;
+        const stations = pts.map((p) => {
+          const state = p.order <= done ? "done" : p.order === curOrder ? "cur" : "";
+          const sub =
+            state === "done"
+              ? t("detail.stationDone")
+              : state === "cur"
+              ? t("detail.stationCur")
+              : t("detail.stationTodo");
+          return { order: p.order, name: p.name || ("第 " + p.order + " 站"), state, sub };
+        });
+        const stationHint = done
+          ? t("detail.stationProgress", null, { n: curOrder })
+          : t("detail.stationStart");
+        const route = [start].concat(pts).filter((p) => p && p.latitude != null && p.longitude != null);
+        const markers = [];
+        if (start && start.latitude != null) {
+          markers.push({
+            id: 0,
+            latitude: start.latitude,
+            longitude: start.longitude,
+            iconPath: "/images/markers/dot_dark.png",
+            width: 22,
+            height: 22,
+            label: { content: "起点", color: THEME.ink2, bgColor: THEME.bg, borderRadius: 8, padding: 4, fontSize: 10 },
+          });
+        }
+        pts.forEach((p) => {
+          if (p.latitude == null || p.longitude == null) return;
+          const icon =
+            p.order === curOrder
+              ? "/images/markers/dot_orange_big.png"
+              : p.order <= done
+              ? "/images/markers/dot_dark.png"
+              : "/images/markers/dot_gray_1.png";
+          markers.push({
+            id: p.order,
+            latitude: p.latitude,
+            longitude: p.longitude,
+            iconPath: icon,
+            width: 22,
+            height: 22,
+            label: { content: "第 " + p.order + " 站", color: THEME.ink2, bgColor: THEME.bg, borderRadius: 8, padding: 4, fontSize: 10 },
+          });
+        });
+        const polyline = route.length > 1
+          ? [{
+              points: route.map((p) => ({ latitude: p.latitude, longitude: p.longitude })),
+              color: "#096540CC",
+              width: 6,
+            }]
+          : [];
+        const includePoints = route.map((p) => ({ latitude: p.latitude, longitude: p.longitude }));
+        const center = start && start.latitude != null
+          ? { latitude: start.latitude, longitude: start.longitude }
+          : null;
+        const city = a.city || "长沙";
+        this.setData({
+          L,
+          isOwner,
+          fav: favs.indexOf(a.id) !== -1,
+          stations,
+          stationHint,
+          hasMap: !!(center && markers.length),
+          center,
+          markers,
+          polyline,
+          includePoints,
+          mapSrc: mapSrcFor(city),
+          activity: {
+            id: a.id,
+            remote: !!a.remote,
+            title: a.title,
+            joinCode: a.joinCode,
+            statusText: t("status." + a.status, a.audience),
+            status: a.status,
+            playName: t("playTypes." + playType + ".name"),
+            playType,
+            pubText: a.visibility === "public" ? t("detail.pubTag") : t("detail.privTag"),
+            isPublic: a.visibility === "public",
+            intro: a.intro || "",
+            venueName: a.venueName || "",
+            pointCount: a.pointCount || pts.length || 0,
+            kmText: ((a.distanceM || 0) / 1000).toFixed(1),
+            rewardText: a.rewardText || "",
+            playLabel,
+            hasRun: !!run,
+          },
+        });
+      });
+    });
+  },
+
+  onBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack();
+    } else {
+      wx.switchTab({ url: "/pages/home/index" });
+    }
+  },
+
+  onPlay() {
+    const act = this.data.activity;
+    if (!act) return;
+    if (act.status === "finished") {
+      wx.showModal({
+        title: t("detail.playAgain"),
+        content: t("detail.playAgainBody"),
+        confirmText: t("common.confirm"),
+        cancelText: t("common.cancel"),
+        success: (res) => {
+          if (!res.confirm) return;
+          analytics.track("play_enter", { activityId: this.data.id, replay: true });
+          wx.navigateTo({ url: "/pages/play/index?activityId=" + this.data.id });
+        },
+      });
+      return;
+    }
+    analytics.track("play_enter", { activityId: this.data.id });
+    wx.navigateTo({ url: "/pages/play/index?activityId=" + this.data.id });
+  },
+
+  onFavorite() {
+    const act = this.data.activity || {};
+    const willFav = !this.data.fav;
+    const syncRemote = () => {
+      if (!act.remote) return Promise.resolve();
+      const call = willFav ? remote.favorite : remote.unfavorite;
+      return call(this.data.id).catch(() => {});
+    };
+    store.toggleFavorite(this.data.id).then((fav) => {
+      analytics.track("favorite_toggle", { activityId: this.data.id, fav, from: "detail" });
+      syncRemote();
+      this.setData({ fav });
+      wx.showToast({ title: fav ? t("detail.favDone") : t("detail.favOff"), icon: "none", duration: 2000 });
+    });
+  },
+
+  onReport() {
+    const reasons = t("detail.reportReasons");
+    wx.showActionSheet({
+      itemList: reasons,
+      success: (res) => {
+        const reason = reasons[res.tapIndex];
+        const act = this.data.activity || {};
+        const save = act.remote
+          ? remote.reportRoute(this.data.id, reason).catch(() => store.reportActivity(this.data.id, reason))
+          : store.reportActivity(this.data.id, reason);
+        save.then(() => {
+          analytics.track("activity_report", { activityId: this.data.id, reason: res.tapIndex });
+          wx.showToast({ title: t("detail.reportDone"), icon: "none", duration: 2000 });
+        });
+      },
+    });
+  },
+
+  onCopyCode() {
+    wx.setClipboardData({
+      data: this.data.activity.joinCode,
+      success: () => wx.showToast({ title: t("detail.copied"), icon: "none", duration: 2000 }),
+    });
+  },
+
+  onRegenCode() {
+    store.genCode().then((code) => {
+      store.getActivity(this.data.id).then((a) => {
+        a.joinCode = code;
+        store.saveActivity(a).then(() => {
+          analytics.track("code_regen", { id: a.id });
+          wx.showToast({ title: t("detail.regenDone"), icon: "none", duration: 2000 });
+          this.load();
+        });
+      });
+    });
+  },
+
+  onEdit() {
+    wx.navigateTo({ url: "/pages/create/clues/index?activityId=" + this.data.id });
+  },
+
+  onDelete() {
+    wx.showModal({
+      title: t("detail.delete"),
+      content: t("detail.deleteConfirm"),
+      confirmText: t("common.delete"),
+      cancelText: t("common.cancel"),
+      confirmColor: THEME.danger,
+      success: (res) => {
+        if (!res.confirm) return;
+        const act = this.data.activity || {};
+        const removeRemote = act.remote ? remote.deleteRoute(this.data.id).catch(() => {}) : Promise.resolve();
+        removeRemote
+          .then(() => store.deleteActivity(this.data.id))
+          .then(() => {
+            analytics.track("activity_delete", { id: this.data.id });
+            wx.showToast({ title: t("detail.deleted"), icon: "none", duration: 2000 });
+            setTimeout(() => wx.navigateBack(), 500);
+          });
+      },
+    });
+  },
+
+  onShareAppMessage() {
+    const a = this.data.activity || {};
+    analytics.track("invite_share", { id: a.id });
+    return {
+      title: a.title,
+      imageUrl: "/images/share_card.png",
+      path: "/pages/home/index?from=share&code=" + (a.joinCode || ""),
+    };
+  },
+});

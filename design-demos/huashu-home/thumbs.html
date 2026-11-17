@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#eef1ec;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#1e241e;padding:38px 0 46px}
+  .head{text-align:center;margin-bottom:26px}
+  .head h1{font-size:21px;letter-spacing:.05em;margin:0 0 6px}
+  .head p{font-size:12px;color:#7b8a76;margin:0}
+  .grid{display:grid;grid-template-columns:repeat(3,320px);gap:24px 22px;justify-content:center}
+  .item{width:320px}
+  .cap{display:flex;align-items:center;gap:7px;margin:0 2px 8px;font-size:12px;font-weight:700;color:#22301f}
+  .cap b{width:18px;height:18px;border-radius:50%;background:#22301f;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .cap .tag{margin-left:auto;font-size:9px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid #dbe6d8;color:#6c7d68;background:#fff}
+  .cap .tag.on{color:#0b7a3a;border-color:#cfe9d8;background:#e9f7ee}
+  .phone{width:320px;height:600px;background:#fff;border:1px solid #dde5da;border-radius:26px;overflow:hidden;position:relative;box-shadow:0 12px 30px rgba(24,34,26,.08)}
+  .status{height:26px;padding:7px 16px 0 17px;display:flex;justify-content:space-between;font-size:9px;font-weight:700;color:#1d2a1c}
+  .nav{position:absolute;top:26px;left:0;right:0;height:38px;display:flex;align-items:center;padding:0 82px 0 12px;background:#fff;z-index:4}
+  .city{display:flex;align-items:center;gap:3px;height:24px;padding:0 7px 0 6px;border-radius:999px;background:#f1f8ef;border:.5px solid rgba(30,182,75,.18);font-size:10px;font-weight:600;color:#2d5a3d}
+  .city img{width:9px;height:9px}
+  .city i{width:3px;height:3px;border-right:1px solid #6f8f78;border-bottom:1px solid #6f8f78;transform:rotate(45deg);margin-left:1px;margin-top:-1px}
+  .brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center}
+  .brand img{width:22px;height:22px;margin-right:4px}
+  .brand b{font-size:13px;font-weight:800;letter-spacing:.5px;color:#096540;white-space:nowrap}
+  .cap-pill{position:absolute;right:7px;top:32px;width:68px;height:24px;border:.5px solid #e6e6e6;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:space-evenly;z-index:5}
+  .cap-pill .d{display:flex;gap:2px}
+  .cap-pill .d i{width:3px;height:3px;border-radius:50%;background:#1d2a1c}
+  .cap-pill .s{width:.5px;height:13px;background:#e6e6e6}
+  .cap-pill .r{width:11px;height:11px;border:1.2px solid #1d2a1c;border-radius:50%;position:relative}
+  .cap-pill .r::after{content:"";position:absolute;inset:2px;border:1.2px solid #1d2a1c;border-radius:50%}
+  .body{position:absolute;top:64px;left:0;right:0;bottom:0;overflow:hidden;padding:0 12px}
+
+  /* A 佐藤可士和 · 图形路线牌 */
+  .a-hero{position:absolute;left:0;right:0;top:0;height:352px;background:#1eb64b;overflow:hidden}
+  .a-pin{position:absolute;right:-92px;top:16px;width:300px;height:300px;border-radius:50%;background:#096540}
+  .a-pin:after{content:"";position:absolute;left:124px;top:238px;width:52px;height:52px;background:#096540;transform:rotate(45deg);border-radius:8px}
+  .a-hole{position:absolute;right:14px;top:98px;width:88px;height:88px;border-radius:50%;background:#1eb64b}
+  .a-star{position:absolute;right:44px;top:120px;color:#f7860d;font-size:34px;line-height:1;transform:rotate(12deg)}
+  .a-copy{position:absolute;left:18px;top:36px;color:#fff}
+  .a-copy small{display:block;font-size:10px;letter-spacing:2px;opacity:.8;margin-bottom:6px}
+  .a-copy strong{display:block;font-size:25px;line-height:1.22;font-weight:900;letter-spacing:.5px}
+  .a-copy strong em{font-style:normal;color:#ffe0b8}
+  .a-actions{position:absolute;left:12px;right:12px;top:238px;display:flex;flex-direction:column;gap:7px}
+  .a-bar{height:48px;border-radius:8px;display:flex;align-items:center;padding:0 12px;background:#fff;color:#096540;box-shadow:0 4px 0 rgba(9,101,64,.16)}
+  .a-bar b{font-size:13px;font-weight:800}
+  .a-bar span{font-size:9px;color:#6b7b67;margin-left:7px}
+  .a-bar i{margin-left:auto;font-style:normal;font-size:13px}
+  .a-bar.orange{background:#f7860d;color:#fff;box-shadow:0 4px 0 #c05f00}
+  .a-bar.orange span{color:rgba(255,255,255,.82)}
+  .a-list{position:absolute;left:12px;right:12px;top:368px}
+  .a-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1.5px solid #1e241e}
+  .a-row b{font-size:11px;color:#096540}
+  .a-row span{font-size:9px;color:#7b8a76}
+  .a-row i{margin-left:auto;font-style:normal;font-size:10px;color:#f7860d}
+
+  /* B 原研哉 · 白纸寻宝 */
+  .b-wrap{padding:20px 18px 0}
+  .b-line{height:1px;background:#dce7d8;margin-top:6px;position:relative}
+  .b-line:after{content:"";position:absolute;left:0;top:-2px;width:6px;height:5px;border-radius:50%;background:#1eb64b}
+  .b-slogan{margin-top:16px}
+  .b-slogan small{display:block;font-size:11px;color:#6b7b67;letter-spacing:2px;font-weight:600}
+  .b-slogan strong{display:block;font-size:29px;line-height:1.35;color:#096540;font-weight:800;letter-spacing:2px;margin-top:4px}
+  .b-slogan strong em{font-style:normal;color:#f7860d}
+  .b-actions{margin-top:24px}
+  .b-action{border-top:1px solid #1e241e;padding:11px 0 10px;display:flex;align-items:baseline;gap:8px}
+  .b-action b{font-size:15px;font-weight:800;color:#1e241e}
+  .b-action span{font-size:9px;color:#7b8a76}
+  .b-action i{margin-left:auto;font-style:normal;color:#096540}
+  .b-action:last-child{border-bottom:1px solid #dce7d8}
+  .b-resume{margin-top:18px;display:flex;align-items:center;gap:8px}
+  .b-resume .dot{width:6px;height:6px;border-radius:50%;background:#f7860d}
+  .b-resume b{font-size:10px;color:#1e241e}
+  .b-resume span{font-size:9px;color:#7b8a76}
+  .b-foot{position:absolute;left:18px;right:18px;bottom:16px;font-size:8px;color:#9aa795;letter-spacing:.5px}
+
+  /* C AllTrails · 户外行动台 */
+  .c-map{position:absolute;left:0;right:0;top:0;height:300px;background:#f2edda;overflow:hidden}
+  .c-map svg{position:absolute;inset:0;width:100%;height:100%}
+  .c-map .lbl{position:absolute;font-size:8px;color:#6e735b;letter-spacing:.5px;background:rgba(242,237,218,.7);padding:1px 3px;border-radius:3px}
+  .c-resume{position:absolute;left:12px;right:12px;top:252px;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 8px 20px rgba(32,43,26,.12);display:flex;align-items:center;gap:9px}
+  .c-resume .m{width:30px;height:30px;border-radius:50%;background:#1eb64b;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800}
+  .c-resume b{display:block;font-size:11px;color:#1e241e}
+  .c-resume span{font-size:8px;color:#7b8a76}
+  .c-resume .btn{margin-left:auto;background:#096540;color:#fff;font-size:9px;padding:5px 9px;border-radius:999px}
+  .c-actions{position:absolute;left:12px;right:12px;top:320px;display:flex;gap:7px}
+  .c-actions div{flex:1;height:54px;border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between}
+  .c-actions .g{background:#1eb64b;color:#fff}
+  .c-actions .o{background:#f7860d;color:#fff}
+  .c-actions b{font-size:11px;font-weight:800}
+  .c-actions span{font-size:8px;opacity:.85}
+  .c-list{position:absolute;left:12px;right:12px;top:390px}
+  .c-li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e8eadc}
+  .c-mini{width:36px;height:30px;border-radius:6px;background:#e8efdb;position:relative;overflow:hidden;flex-shrink:0}
+  .c-mini:after{content:"";position:absolute;left:5px;top:15px;width:26px;height:2px;background:#e4572e;transform:rotate(-22deg)}
+  .c-li b{font-size:10px;display:block;color:#1e241e}
+  .c-li span{font-size:8px;color:#7b8a76}
+
+  /* D Airbnb · 城市体验卡 */
+  .d-wrap{padding:12px 12px 0}
+  .d-chips{display:flex;gap:5px;padding-bottom:9px;border-bottom:1px solid #eef0ea}
+  .d-chips span{font-size:9px;padding:4px 7px;border-radius:999px;border:1px solid #e6e9e2;color:#6b7b67;white-space:nowrap}
+  .d-chips span:first-child{background:#1eb64b;border-color:#1eb64b;color:#fff}
+  .d-feature{margin-top:10px;border-radius:14px;overflow:hidden;background:#f1f7ee;position:relative;height:150px}
+  .d-feature .art{position:absolute;inset:0;background:linear-gradient(135deg,#dff0e0,#fdf3e5)}
+  .d-feature .art:before{content:"";position:absolute;left:25px;top:55px;width:120px;height:4px;background:#1eb64b;transform:rotate(-18deg);border-radius:4px}
+  .d-feature .art:after{content:"★";position:absolute;right:30px;top:26px;color:#f7860d;font-size:22px}
+  .d-feature .tag{position:absolute;left:10px;top:10px;background:#fff;color:#096540;font-size:8px;font-weight:700;padding:2px 6px;border-radius:999px}
+  .d-feature .txt{position:absolute;left:12px;right:12px;bottom:10px}
+  .d-feature h3{margin:0;font-size:13px;color:#1e241e}
+  .d-feature p{margin:2px 0 0;font-size:8px;color:#5b6b57}
+  .d-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .d-card{border:1px solid #eef0ea;border-radius:11px;overflow:hidden background:#fff}
+  .d-card .ph{height:58px;background:linear-gradient(135deg,#e7f4e6,#fff3e3);position:relative}
+  .d-card .ph:before{content:"";position:absolute;left:10px;top:34px;width:42px;height:2px;background:#1eb64b;transform:rotate(-18deg)}
+  .d-card .tt{padding:5px 7px 7px}
+  .d-card b{font-size:9px;display:block;color:#1e241e}
+  .d-card span{font-size:7px;color:#7b8a76}
+  .d-join{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:5px}
+  .d-join .inp{flex:1;height:28px;border:1px solid #e3e9df;border-radius:8px;font-size:9px;color:#9aa795;display:flex;align-items:center;padding:0 8px}
+  .d-join .btn{width:52px;height:28px;border-radius:8px;background:#f7860d;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  /* E Playful · 寻宝任务盒 */
+  .e-wrap{padding:12px 12px 0;background:#fff8ec;min-height:600px}
+  .e-ticket{background:#fff;border:1.5px dashed #e3c79f;border-radius:14px;padding:12px;position:relative;transform:rotate(-.6deg);box-shadow:0 6px 0 #f0dfc8}
+  .e-ticket small{font-size:8px;letter-spacing:2px;color:#b08a58;font-weight:700}
+  .e-ticket h2{margin:4px 0 2px;font-size:24px;line-height:1.15;color:#096540;font-weight:900;letter-spacing:1px}
+  .e-ticket h2 em{font-style:normal;color:#f7860d}
+  .e-ticket p{margin:0;font-size:8px;color:#7b8a76}
+  .e-ticket .stamp{position:absolute;right:10px;top:9px;width:34px;height:34px;border-radius:50%;background:#f7860d;color:#fff;font-size:8px;font-weight:800;display:flex;align-items:center;justify-content:center;transform:rotate(12deg);line-height:1.1;text-align:center}
+  .e-cards{display:flex;gap:8px;margin-top:14px}
+  .e-card{flex:1;height:126px;border-radius:14px;padding:10px;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+  .e-card.g{background:#1eb64b;box-shadow:0 7px 0 #0b7a3a;transform:rotate(-1deg)}
+  .e-card.o{background:#f7860d;box-shadow:0 7px 0 #c05f00;transform:rotate(1deg)}
+  .e-card .ic{width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center}
+  .e-card .ic img{width:18px;height:18px}
+  .e-card b{color:#fff;font-size:12px;font-weight:900;display:block}
+  .e-card span{color:rgba(255,255,255,.85);font-size:8px}
+  .e-stickers{display:flex;gap:5px;margin-top:12px;flex-wrap:wrap}
+  .e-stickers span{font-size:8px;padding:4px 7px;border-radius:999px;background:#fff;border:1px solid #ecdcc4;color:#6b5a43}
+  .e-resume{margin-top:12px;background:#fff;border-radius:12px;padding:9px 10px;display:flex;align-items:center;gap:7px;box-shadow:0 4px 0 #f0dfc8;transform:rotate(.4deg)}
+  .e-resume b{font-size:10px;display:block;color:#1e241e}
+  .e-resume span{font-size:8px;color:#7b8a76}
+  .e-resume .dot{width:7px;height:7px;border-radius:50%;background:#1eb64b}
+
+  /* F 民国书衣 · 寻宝手册 */
+  .f-wrap{position:absolute;inset:0;background:#e9dfc6;padding:12px;overflow:hidden}
+  .f-frame{position:absolute;left:10px;right:10px;top:10px;bottom:10px;border:1px solid #4b4a3e;outline:1px solid #4b4a3e;outline-offset:2px}
+  .f-slip{position:absolute;left:28px;top:34px;width:50px;height:112px;background:#f6f1e4;border:1px solid #4b4a3e;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#2f3026;letter-spacing:5px;line-height:1.2}
+  .f-seal{position:absolute;left:29px;top:158px;width:20px;height:20px;background:#b33a28;color:#f6f1e4;font-size:9px;display:flex;align-items:center;justify-content:center;line-height:1}
+  .f-meta{position:absolute;left:96px;top:40px;font-size:8px;color:#5e5b4a;letter-spacing:2px;line-height:1.9}
+  .f-geo{position:absolute;right:18px;top:40px;width:78px;height:78px;border-radius:50%;background:#c9a24a;opacity:.9}
+  .f-geo:before{content:"";position:absolute;left:-8px;top:48px;width:90px;height:1px;background:#4b4a3e}
+  .f-geo:after{content:"";position:absolute;left:34px;top:-6px;width:1px;height:90px;background:#4b4a3e}
+  .f-chapters{position:absolute;left:26px;right:26px;top:222px}
+  .f-ch{border-top:1px solid #4b4a3e;padding:10px 0;display:flex;align-items:baseline;gap:8px}
+  .f-ch b{font-size:13px;color:#2f3026}
+  .f-ch span{font-size:8px;color:#6e6a58}
+  .f-ch i{margin-left:auto;font-style:normal;font-size:9px;color:#b33a28}
+  .f-plaza{position:absolute;left:26px;right:26px;top:322px;font-size:8px;color:#5e5b4a;line-height:1.8}
+  .f-plaza b{font-size:10px;color:#2f3026;display:block;margin-bottom:4px}
+  .f-note{position:absolute;left:26px;right:26px;bottom:18px;font-size:7px;color:#7b7460;letter-spacing:1px}
+</style></head>
+<body>
+<div class="head">
+  <h1>寻宝趣首页 · 六个候选</h1>
+  <p>同一内容、同一 375 宽白底；六格只展示最关键的一屏骨架</p>
+</div>
+<div class="grid">
+
+  <!-- 1 A -->
+  <div class="item">
+    <div class="cap"><b>A</b>图形路线牌 <span class="tag on">完整版</span></div>
+    <div class="phone" data-thumb="1">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="nav"><div class="city"><img src="../../h5-app/miniprogram/images/icons/city_pin.png">长沙<i></i></div><div class="brand"><img src="../../h5-app/miniprogram/images/logo.png"><b>寻宝趣</b></div></div>
+      <div class="cap-pill"><div class="d"><i></i><i></i><i></i></div><div class="s"></div><div class="r"></div></div>
+      <div class="body">
+        <div class="a-hero">
+          <div class="a-pin"></div><div class="a-hole"></div><div class="a-star">★</div>
+          <div class="a-copy"><small>长沙 · 城市寻宝</small><strong>不知道去哪？<br><em>寻宝去！</em></strong></div>
+          <div class="a-actions">
+            <div class="a-bar"><b>创建寻宝</b><span>标注点位，发布</span><i>→</i></div>
+            <div class="a-bar orange"><b>发现路线</b><span>同城好路线</span><i>→</i></div>
+          </div>
+        </div>
+        <div class="a-list">
+          <div class="a-row"><b>继续寻宝</b><span>烈士公园 · 第 3 站 / 共 5 站</span><i>›</i></div>
+          <div class="a-row"><b>亲子寻宝</b><span>城市藏宝 · 多人组队 · 爬山徒步</span><i>›</i></div>
+          <div class="a-row"><b>岳麓山 · 枫叶寻宝</b><span>6 个点 · 2.4km</span><i>›</i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 B -->
+  <div class="item">
+    <div class="cap"><b>B</b>白纸寻宝 <span class="tag on">完整版</span></div>
+    <div class="phone" data-thumb="2">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="nav"><div class="city" style="background:#fff;border-color:#e3e9df">长沙<i></i></div><div class="brand"><img src="../../h5-app/miniprogram/images/logo.png"><b>寻宝趣</b></div></div>
+      <div class="cap-pill"><div class="d"><i></i><i></i><i></i></div><div class="s"></div><div class="r"></div></div>
+      <div class="body">
+        <div class="b-wrap">
+          <div class="b-line"></div>
+          <div class="b-slogan"><small>周末，城市里</small><strong>不知道去哪？<br>寻宝去<em>。</em></strong></div>
+          <div class="b-actions">
+            <div class="b-action"><b>创建寻宝</b><span>标注点位，发布</span><i>→</i></div>
+            <div class="b-action"><b>发现路线</b><span>同城好路线一键出发</span><i>→</i></div>
+          </div>
+          <div class="b-resume"><span class="dot"></span><b>烈士公园 · 秋日寻宝</b><span>第 3 站 / 共 5 站</span></div>
+          <div class="b-foot">亲子寻宝　城市藏宝　多人组队　爬山徒步</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 C -->
+  <div class="item">
+    <div class="cap"><b>C</b>户外行动台 <span class="tag on">完整版</span></div>
+    <div class="phone" data-thumb="3">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="nav"><div class="city"><img src="../../h5-app/miniprogram/images/icons/city_pin.png">长沙<i></i></div><div class="brand"><img src="../../h5-app/miniprogram/images/logo.png"><b>寻宝趣</b></div></div>
+      <div class="cap-pill"><div class="d"><i></i><i></i><i></i></div><div class="s"></div><div class="r"></div></div>
+      <div class="body">
+        <div class="c-map">
+          <svg viewBox="0 0 320 300" preserveAspectRatio="none">
+            <path d="M0 210 C60 190 110 230 150 205 C190 180 230 200 320 160" fill="none" stroke="#cfe0c8" stroke-width="16"/>
+            <path d="M0 210 C60 190 110 230 150 205 C190 180 230 200 320 160" fill="none" stroke="#eaf2e3" stroke-width="10"/>
+            <path d="M18 60 C40 90 30 120 52 152 C74 184 70 214 88 246" fill="none" stroke="#c09a68" stroke-width="1" opacity=".55"/>
+            <path d="M42 42 C66 72 56 104 78 136 C100 168 96 200 114 232" fill="none" stroke="#c09a68" stroke-width="1" opacity=".45"/>
+            <path d="M200 20 C170 60 190 96 160 130 C130 164 150 200 120 250" fill="none" stroke="#c09a68" stroke-width="1" opacity=".5"/>
+            <path d="M226 12 C196 54 216 92 186 126 C156 160 176 196 146 246" fill="none" stroke="#c09a68" stroke-width="1" opacity=".4"/>
+            <path d="M242 60 L232 210" stroke="#bcd8df" stroke-width="14" opacity=".8"/>
+            <path d="M238 84 C220 110 250 128 232 154 C214 180 244 198 226 224" fill="none" stroke="#e4572e" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="238" cy="84" r="5" fill="#fff" stroke="#e4572e" stroke-width="3"/>
+            <circle cx="226" cy="224" r="5" fill="#e4572e"/>
+            <circle cx="232" cy="154" r="4" fill="#fff" stroke="#e4572e" stroke-width="2.5"/>
+            <path d="M0 280 L320 268" stroke="#e8e1ce" stroke-width="8" opacity=".8"/>
+          </svg>
+          <span class="lbl" style="left:18px;top:34px">岳麓山</span>
+          <span class="lbl" style="right:26px;top:160px">湘江</span>
+          <span class="lbl" style="left:112px;top:222px">橘子洲</span>
+          <span class="lbl" style="left:170px;top:64px">烈士公园</span>
+        </div>
+        <div class="c-resume"><div class="m">3</div><div><b>烈士公园 · 秋日寻宝</b><span>第 3 站 / 共 5 站 · 还剩 2 站</span></div><div class="btn">继续</div></div>
+        <div class="c-actions"><div class="g"><b>创建寻宝</b><span>标注点位，发布</span></div><div class="o"><b>发现路线</b><span>同城好路线</span></div></div>
+        <div class="c-list">
+          <div class="c-li"><div class="c-mini"></div><div><b>岳麓山 · 枫叶寻宝</b><span>6 个点 · 2.4km · 爬山</span></div></div>
+          <div class="c-li"><div class="c-mini"></div><div><b>橘子洲 · 江风寻宝</b><span>4 个点 · 1.1km · 城市</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 D -->
+  <div class="item">
+    <div class="cap"><b>D</b>城市体验卡 <span class="tag">备选</span></div>
+    <div class="phone" data-thumb="4">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="nav"><div class="city"><img src="../../h5-app/miniprogram/images/icons/city_pin.png">长沙<i></i></div><div class="brand"><img src="../../h5-app/miniprogram/images/logo.png"><b>寻宝趣</b></div></div>
+      <div class="cap-pill"><div class="d"><i></i><i></i><i></i></div><div class="s"></div><div class="r"></div></div>
+      <div class="body">
+        <div class="d-wrap">
+          <div class="d-chips"><span>推荐</span><span>亲子</span><span>城市</span><span>爬山</span></div>
+          <div class="d-feature">
+            <div class="art"></div><div class="tag">本周精选</div>
+            <div class="txt"><h3>沿湘江走一趟，找 5 个秋天</h3><p>橘子洲 · 5 个点 · 1.4km · 约 1 小时</p></div>
+          </div>
+          <div class="d-grid">
+            <div class="d-card"><div class="ph"></div><div class="tt"><b>岳麓山 · 枫叶寻宝</b><span>6 个点 · 2.4km</span></div></div>
+            <div class="d-card"><div class="ph" style="background:linear-gradient(135deg,#fff0dd,#e8f5e9)"></div><div class="tt"><b>烈士公园 · 秋日寻宝</b><span>5 个点 · 1.4km</span></div></div>
+          </div>
+        </div>
+        <div class="d-join"><div class="inp">输入 6 位口令</div><div class="btn">加入</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 E -->
+  <div class="item">
+    <div class="cap"><b>E</b>寻宝任务盒 <span class="tag">备选</span></div>
+    <div class="phone" data-thumb="5" style="background:#fff8ec">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="nav" style="background:#fff8ec"><div class="city"><img src="../../h5-app/miniprogram/images/icons/city_pin.png">长沙<i></i></div><div class="brand"><img src="../../h5-app/miniprogram/images/logo.png"><b>寻宝趣</b></div></div>
+      <div class="cap-pill" style="background:#fff8ec"><div class="d"><i></i><i></i><i></i></div><div class="s"></div><div class="r"></div></div>
+      <div class="body" style="top:64px">
+        <div class="e-wrap">
+          <div class="e-ticket"><small>今日寻宝</small><h2>周末去哪儿？<br><em>寻宝去！</em></h2><p>长沙 · 3—10 岁 · 户外 1 小时</p><div class="stamp">出发<br>吧</div></div>
+          <div class="e-cards">
+            <div class="e-card g"><div class="ic"><img src="../../h5-app/miniprogram/images/icons/hero_create.png"></div><div><b>创建寻宝</b><span>标注点位，发布</span></div></div>
+            <div class="e-card o"><div class="ic"><img src="../../h5-app/miniprogram/images/icons/hero_discover.png"></div><div><b>发现路线</b><span>同城好路线</span></div></div>
+          </div>
+          <div class="e-stickers"><span>亲子寻宝</span><span>城市藏宝</span><span>多人组队</span><span>爬山徒步</span></div>
+          <div class="e-resume"><span class="dot"></span><div><b>烈士公园 · 秋日寻宝</b><span>第 3 站 / 共 5 站</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 F -->
+  <div class="item">
+    <div class="cap"><b>F</b>民国书衣 <span class="tag">备选</span></div>
+    <div class="phone" data-thumb="6" style="background:#e9dfc6">
+      <div class="status" style="color:#3d3b2e"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="nav" style="background:#e9dfc6"><div class="city" style="background:#f6f1e4;border-color:#d8cba9;color:#3d3b2e">长沙<i></i></div><div class="brand"><img src="../../h5-app/miniprogram/images/logo.png"><b>寻宝趣</b></div></div>
+      <div class="cap-pill" style="background:#f6f1e4"><div class="d"><i></i><i></i><i></i></div><div class="s"></div><div class="r"></div></div>
+      <div class="body" style="top:64px;padding:0">
+        <div class="f-wrap">
+          <div class="f-frame"></div>
+          <div class="f-slip">寻宝趣</div><div class="f-seal">长沙</div>
+          <div class="f-meta">城市寻宝手册<br>二〇二六 · 秋</div>
+          <div class="f-geo"></div>
+          <div class="f-chapters">
+            <div class="f-ch"><b>创建寻宝</b><span>标注点位，写线索</span><i>第一章</i></div>
+            <div class="f-ch"><b>发现路线</b><span>同城公开路线</span><i>第二章</i></div>
+          </div>
+          <div class="f-plaza"><b>目录 · 路线</b>一　烈士公园 · 秋日寻宝　5 个点<br>二　岳麓山 · 枫叶寻宝　6 个点<br>三　橘子洲 · 江风寻宝　4 个点</div>
+          <div class="f-note">口令加入 · 输入六位数字　　·　　商家活动筹备中</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body></html>

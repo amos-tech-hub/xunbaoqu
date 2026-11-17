@@ -1,0 +1,81 @@
+<view class="play-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="back" bindtap="onBack" hover-class="press" aria-role="button" aria-label="返回">‹</view>
+      <view class="ttl">{{progressText}}</view>
+      <view class="help" bindtap="onHelp" hover-class="press" aria-role="button" aria-label="帮助">?</view>
+    </view>
+  </view>
+
+  <view class="offline" wx:if="{{offline}}">{{L.offline}}</view>
+
+  <view class="map-wrap">
+    <map
+      class="play-map"
+      latitude="{{currentPoint.latitude}}"
+      longitude="{{currentPoint.longitude}}"
+      scale="16"
+      markers="{{markers}}"
+      circles="{{circles}}"
+      polyline="{{polyline}}"
+      show-location
+      enable-scroll="{{false}}"
+    ></map>
+    <cover-view class="map-pill">{{progressText}}</cover-view>
+  </view>
+
+  <view class="sheet">
+    <view class="handle"></view>
+    <view class="kicker">第 {{currentOrder}} 站</view>
+    <view class="sheet-title" wx:if="{{currentPoint.name}}">{{currentPoint.name}}</view>
+    <view class="clue" wx:if="{{currentPoint.clueText}}">{{currentPoint.clueText}}</view>
+
+    <view class="warn" wx:if="{{lowAccuracy}}">{{L.warnLowAccuracy}}</view>
+    <view class="warn" wx:if="{{state === 'denied'}}">{{L.warnDenied}}</view>
+    <view class="warn" wx:if="{{state === 'timeout'}}">{{L.warnTimeout}}</view>
+
+    <view class="arrive-sub" wx:if="{{propHere}}">{{propHere}}</view>
+    <view class="arrive-sub" wx:elif="{{distanceText}}">{{distanceText}} · {{dirText}}</view>
+
+    <view class="actions">
+      <view class="act ghost" bindtap="onShowClue" hover-class="press">{{L.clueBtn}}</view>
+      <view class="act cta" wx:if="{{state === 'near'}}" bindtap="onCheckin" hover-class="press">{{L.rewardBtn}}</view>
+      <view class="act cta off" wx:elif="{{state === 'far'}}">{{L.btnFar}}</view>
+      <view class="act cta off" wx:elif="{{state === 'submitting'}}">{{L.btnSubmitting}}</view>
+      <view class="act cta ghost" wx:elif="{{state === 'denied'}}" bindtap="onOpenSetting" hover-class="press">{{L.btnDenied}}</view>
+      <view class="act cta ghost" wx:elif="{{state === 'timeout'}}" bindtap="onRetry" hover-class="press">{{L.btnRetry}}</view>
+      <view class="act cta off" wx:else>{{L.btnLocating}}</view>
+    </view>
+
+    <view class="manual" wx:if="{{state !== 'submitting'}}">
+      <text class="manual-tip">{{L.manualTip}}</text>
+      <text class="manual-btn" bindtap="onManualConfirm" hover-class="press">{{L.manualBtn}}</text>
+    </view>
+
+    <view class="progress">
+      <view class="pc-left">
+        <text class="pc-label">{{L.progressCard}}</text>
+        <view class="pc-num">{{collected}}/{{total}}</view>
+        <text class="pc-sub">{{walkedText}}</text>
+      </view>
+      <view class="nav-btn" bindtap="onNavigate" hover-class="press">
+        <text class="nav-icon">➤</text>
+        <text>{{L.navigate}}</text>
+      </view>
+    </view>
+
+    <view class="team" wx:if="{{team && team.hiderText}}">
+      <view class="team-dot"></view>
+      <view class="team-text">{{team.hiderText}}</view>
+      <view class="team-btn" wx:if="{{team.canRotate && team.members.length}}" bindtap="onRotate" hover-class="press">{{L.rotateBtn}}</view>
+    </view>
+
+    <view class="next" wx:if="{{nextBar}}">
+      <view class="next-dot"></view>
+      <view class="next-text">{{nextBar}}</view>
+      <image wx:if="{{state === 'far'}}" class="dir" style="transform: rotate({{dirDeg}}deg)" src="/images/arrow.svg" />
+    </view>
+
+    <view class="foot">{{L.footerPrivacy}}</view>
+  </view>
+</view>

@@ -1,0 +1,110 @@
+<view class="mine-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="ttl">{{L.title}}</view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="profile">
+      <image class="avatar" src="/images/logo.png" mode="aspectFit" aria-label="寻宝趣"/>
+      <view class="profile-txt">
+        <b>{{L.profileName}}</b>
+        <text>{{L.profileSub}}</text>
+      </view>
+    </view>
+
+    <view class="stats">
+      <view class="stat"><b>{{stats.created}}</b><text>{{L.statCreated}}</text></view>
+      <view class="stat"><b>{{stats.finished}}</b><text>{{L.statFinished}}</text></view>
+      <view class="stat"><b>{{stats.frags}}</b><text>{{L.statFrags}}</text></view>
+    </view>
+
+    <view class="bag-entry" bindtap="onOpenBag" hover-class="press">
+      <view class="bag-token">◇</view>
+      <view class="bag-mid">
+        <b>{{L.bagEntry}}</b>
+        <text>{{L.bagSub}}</text>
+      </view>
+      <text class="chev">›</text>
+    </view>
+
+    <view class="sec">
+      <b>{{L.created}}</b>
+      <text class="sec-link" bindtap="onMoreRoutes" hover-class="press">{{L.moreRoutes}} ›</text>
+    </view>
+    <view
+      class="route"
+      wx:for="{{created}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onCreatedTap"
+      bindlongpress="onCreatedDelete"
+      hover-class="route-press"
+    >
+      <view class="route-thumb"><view class="rt-line"></view><view class="rt-star">★</view><view class="rt-dot"></view></view>
+      <view class="route-txt">
+        <b>{{item.title}}</b>
+        <text>{{item.sub}}</text>
+      </view>
+      <text class="pill {{item.status}}">{{item.statusText}}</text>
+      <text class="chev">›</text>
+    </view>
+    <view class="empty" wx:if="{{!created.length}}">{{L.emptyCreated}}</view>
+
+    <view class="sec">
+      <b>{{L.favTitle}}</b>
+      <text class="sec-sub">收藏</text>
+    </view>
+    <view
+      class="mine-row"
+      wx:for="{{favorites}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onFavTap"
+      hover-class="press"
+    >
+      <view class="row-ic">★</view>
+      <view class="row-txt">
+        <b>{{item.title}}</b>
+        <text>{{item.sub}}</text>
+      </view>
+      <text class="chev">›</text>
+    </view>
+    <view class="empty" wx:if="{{!favorites.length}}">{{L.favEmpty}}</view>
+
+    <view class="sec">
+      <b>{{L.albumTitle}}</b>
+      <text class="sec-sub">完成寻宝</text>
+    </view>
+    <view class="album" wx:if="{{posters.length}}">
+      <view
+        class="poster"
+        wx:for="{{posters}}"
+        wx:key="id"
+        data-activity-id="{{item.activityId}}"
+        bindtap="onPosterTap"
+        hover-class="press"
+      >
+        <view class="poster-cover" aria-role="button" aria-label="查看海报">
+          <image wx:if="{{item.imageUrl}}" class="poster-img" src="{{item.imageUrl}}" mode="aspectFill" />
+          <block wx:else>
+            <text class="poster-flag">★</text>
+            <text class="poster-km" wx:if="{{item.km > 0}}">{{item.km}} km</text>
+          </block>
+        </view>
+        <view class="poster-title">{{item.title}}</view>
+        <view class="poster-date">{{item.dateText}}</view>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{!posters.length}}">{{L.albumEmpty}}</view>
+
+    <view class="links">
+      <view class="link" bindtap="onHelp" hover-class="press">{{L.help}}<text class="chev">›</text></view>
+      <view class="link" bindtap="onPrivacy" hover-class="press">{{L.privacy}}<text class="chev">›</text></view>
+      <view class="link" bindtap="onAbout" hover-class="press">{{L.about}}<text class="chev">›</text></view>
+    </view>
+
+    <view class="foot">寻宝趣 v1.0 · 商家活动功能筹备中</view>
+  </view>
+</view>

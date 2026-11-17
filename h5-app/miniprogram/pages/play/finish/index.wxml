@@ -1,0 +1,32 @@
+<view class="finish-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="back" bindtap="onBack" hover-class="press" aria-role="button" aria-label="返回">‹</view>
+      <view class="ttl">寻宝完成</view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="celebrate">
+      <text class="celebrate-mark">✦</text>
+      <text class="celebrate-text">{{L.celebrate}}</text>
+    </view>
+
+    <canvas type="2d" id="poster" class="poster"></canvas>
+
+    <view class="code-bar" wx:if="{{code}}">
+      <view class="code-left">
+        <text class="code-label">{{L.codeLabel}}</text>
+        <view class="code-text">{{code}}</view>
+      </view>
+      <view class="code-copy" bindtap="onCopyCode" hover-class="press">{{L.copyCode}}</view>
+    </view>
+
+    <view class="actions">
+      <view class="cta {{saving ? 'off' : ''}}" bindtap="onSave" hover-class="press">{{L.save}}</view>
+      <button class="ghost" open-type="share">{{L.share}}</button>
+      <view class="ghost" bindtap="onReCreate" hover-class="press">{{L.recreate}}</view>
+      <view class="tip">{{L.recreateTip}}</view>
+    </view>
+  </view>
+</view>

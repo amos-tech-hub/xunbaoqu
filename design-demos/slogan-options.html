@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(720px 360px at 12% 0%, #eef4ea 0%, rgba(238,244,234,0) 70%),
+      radial-gradient(640px 340px at 92% 4%, #f7f3ec 0%, rgba(247,243,236,0) 72%),
+      #f3f5f1;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:#22301f;
+    padding:46px 0 52px;
+  }
+  .head{text-align:center;margin-bottom:30px}
+  .head h1{font-size:24px;letter-spacing:1px;margin:0 0 8px}
+  .head p{font-size:13px;color:#7b8a76;margin:0;letter-spacing:.02em}
+  .board{display:flex;gap:28px;justify-content:center;align-items:flex-start}
+  .col{width:375px}
+  .tab{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:14px;font-weight:700;color:#22301f}
+  .tab b{width:20px;height:20px;border-radius:50%;background:#22301f;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .tab .rec{margin-left:auto;font-size:10px;font-weight:600;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:3px 8px;letter-spacing:.04em}
+  .panel{width:375px;height:600px;background:#fff;border:1px solid #e4eae0;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 18px 50px rgba(24,34,26,.08)}
+  .status{height:32px;padding:9px 18px 0 20px;display:flex;justify-content:space-between;align-items:flex-start;font-size:11px;font-weight:700;color:#1d2a1c}
+  .capsule{position:absolute;right:8px;top:40px;width:80px;height:28px;border:.5px solid #e6e6e6;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-evenly;z-index:5}
+  .capsule .dots{display:flex;gap:3px}
+  .capsule .dots i{width:3.5px;height:3.5px;border-radius:50%;background:#1d2a1c;display:block}
+  .capsule .sep{width:.5px;height:16px;background:#e6e6e6}
+  .capsule .ring{width:13px;height:13px;border:1.4px solid #1d2a1c;border-radius:50%;position:relative}
+  .capsule .ring::after{content:"";position:absolute;inset:2.5px;border:1.4px solid #1d2a1c;border-radius:50%}
+  .nav{position:absolute;top:32px;left:0;right:0;height:44px;display:flex;align-items:center;padding:0 94px 0 14px;background:#fff;border-bottom:.5px solid rgba(9,101,64,.06);z-index:4}
+  .nav-city{flex-shrink:1;min-width:0;display:flex;align-items:center;height:28px;padding:0 8px 0 7px;background:#f1f8ef;border:.5px solid rgba(30,182,75,.16);border-radius:999px;gap:3px}
+  .nav-city img{width:11px;height:11px;flex-shrink:0}
+  .nav-city span{max-width:50px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:600;letter-spacing:.5px;color:#2d5a3d}
+  .nav-city i{width:4px;height:4px;margin-left:2px;margin-top:-2px;border-right:1px solid #6f8f78;border-bottom:1px solid #6f8f78;transform:rotate(45deg);flex-shrink:0}
+  .nav-brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center}
+  .nav-brand img{width:28px;height:28px;margin-right:5px}
+  .nav-brand b{font-size:16px;font-weight:800;letter-spacing:.5px;line-height:1;color:#096540;white-space:nowrap}
+  .content{padding:44px 14px 0}
+
+  /* A 双行海报 */
+  .slogan-a{padding:14px 2px 0}
+  .slogan-a .lead{font-size:13px;font-weight:600;color:#6b7b67;letter-spacing:1.5px;line-height:1.3}
+  .slogan-a .main{margin-top:3px;font-size:26px;font-weight:800;line-height:1.15;letter-spacing:1px;color:#096540}
+  .slogan-a .bang{color:#f7860d;margin-left:1px}
+  .slogan-a .route{width:56px;height:2px;margin-top:7px;background:repeating-linear-gradient(90deg,#f7860d 0 7px,transparent 7px 12px);position:relative}
+  .slogan-a .route::after{content:"";position:absolute;right:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:#f7860d}
+
+  /* B 单行高亮 */
+  .slogan-b{padding:15px 2px 0;font-size:20px;font-weight:800;line-height:1.35;letter-spacing:.5px;color:#22301f}
+  .slogan-b .focus{color:#096540;background:linear-gradient(transparent 62%,rgba(247,134,13,.22) 62%);padding:0 2px;border-radius:3px}
+  .slogan-b .bang{color:#f7860d}
+
+  /* C 居中星标 */
+  .slogan-c{padding:16px 2px 0;text-align:center}
+  .slogan-c .lead{font-size:13px;font-weight:600;color:#6b7b67;letter-spacing:2px;line-height:1.3}
+  .slogan-c .main{margin-top:3px;font-size:26px;font-weight:800;line-height:1.2;letter-spacing:4px;color:#096540}
+  .slogan-c .star{font-size:12px;color:#f7860d;vertical-align:8px;margin-left:1px;letter-spacing:0}
+
+  .hero-row{display:flex;gap:10px;margin-top:12px}
+  .hero-btn{position:relative;flex:1;min-width:0;height:116px;border-radius:18px;padding:13px 14px 14px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+  .hero-green{background:linear-gradient(158deg,#2cc35e 0%,#1eb64b 38%,#0b7a3a 100%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.34),0 6px 14px rgba(12,122,58,.28),0 1px 3px rgba(12,122,58,.14)}
+  .hero-orange{background:linear-gradient(158deg,#fba43c 0%,#f7860d 42%,#ce5f00 100%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.34),0 6px 14px rgba(206,95,0,.26),0 1px 3px rgba(206,95,0,.14)}
+  .hero-sheen{position:absolute;inset:0;background:radial-gradient(110px 80px at 18% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 70%)}
+  .hero-top{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between}
+  .hero-icon{width:34px;height:34px;border-radius:11px;background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.12));border:.5px solid rgba(255,255,255,.34);box-shadow:inset 0 .5px 0 rgba(255,255,255,.36),0 3px 7px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .hero-icon img{width:20px;height:20px;display:block}
+  .hero-go{width:22px;height:22px;border-radius:50%;border:.5px solid rgba(255,255,255,.38);background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .hero-go i{display:block;width:6px;height:6px;margin-left:-1.5px;border-top:1px solid #fff;border-right:1px solid #fff;transform:rotate(45deg)}
+  .hero-txt{position:relative;z-index:1;min-width:0}
+  .hero-btn-title{color:#fff;font-size:18px;font-weight:800;line-height:1.2;letter-spacing:.5px}
+  .hero-btn-sub{color:rgba(255,255,255,.9);font-size:12px;line-height:1.4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .resume{margin-top:10px;display:flex;align-items:center;padding:11px 12px;background:#e8f5e9;border:1px solid #c8e6c9;border-radius:16px}
+  .resume-mark{width:26px;height:26px;border-radius:50%;background:#4caf50;display:flex;align-items:center;justify-content:center;margin-right:9px;flex-shrink:0}
+  .resume-mark i{width:6px;height:6px;border-radius:50%;background:#fff;display:block}
+  .resume-mid{flex:1;min-width:0}
+  .resume-kicker{font-size:10px;letter-spacing:1px;color:#388e3c}
+  .resume-title{font-size:14px;font-weight:600;margin-top:1px;color:#22301f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .resume-sub{font-size:11px;color:#5b6b57;margin-top:1px}
+  .resume-cta{flex-shrink:0;margin-left:8px;padding:5px 12px;border-radius:999px;background:#4caf50;color:#fff;font-size:11px;font-weight:600}
+  .section-title{font-size:14px;font-weight:700;margin:20px 2px 8px;color:#22301f}
+  .cat-row{display:flex;gap:8px}
+  .cat-chip{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 0;background:#fff;border:1px solid #eef3ea;border-radius:15px;font-size:11px;color:#5b6b57;box-shadow:0 2px 10px rgba(34,48,31,.04)}
+  .cat-chip em{font-style:normal;font-size:17px;margin-bottom:2px}
+  .cat-chip.on{background:#e8f5e9;border-color:#4caf50;color:#388e3c;font-weight:600}
+  .plaza-hint{margin:16px 2px 0;font-size:12px;font-weight:700;color:#22301f}
+  .plaza-line{margin-top:8px;height:56px;border-radius:14px;background:#fff;border:1px solid #eef3ea;display:flex;align-items:center;padding:10px}
+  .plaza-thumb{width:48px;height:44px;border-radius:10px;background:linear-gradient(135deg,#e8f5e9,#fff);position:relative;overflow:hidden;margin-right:10px}
+  .plaza-thumb:before{content:"";position:absolute;left:8px;bottom:9px;width:32px;height:3px;background:#4caf50;transform:rotate(-24deg)}
+  .plaza-thumb:after{content:"★";position:absolute;right:6px;top:5px;color:#f5a623;font-size:11px}
+  .plaza-meta b{display:block;font-size:12px;color:#22301f;margin-bottom:3px}
+  .plaza-meta span{font-size:10px;color:#8a9a85}
+
+  .why{margin-top:12px;font-size:12px;line-height:1.6;color:#7b8a76;min-height:42px}
+  .why b{color:#0b7a3a;font-weight:600}
+  .foot{text-align:center;margin-top:26px;font-size:12px;color:#7b8a76;letter-spacing:.04em}
+</style></head>
+<body>
+  <div class="head">
+    <h1>Slogan 怎么排？</h1>
+    <p>同一套导航、白底和功能牌，只换口号的处理方式</p>
+  </div>
+  <div class="board">
+    <!-- A -->
+    <div class="col">
+      <div class="tab"><b>A</b>双行海报 <span class="rec">推荐</span></div>
+      <div class="panel">
+        <div class="status"><span>9:41</span><span style="letter-spacing:2px">▮▮▮</span></div>
+        <div class="nav">
+          <div class="nav-city"><img src="../h5-app/miniprogram/images/icons/city_pin.png"><span>长沙</span><i></i></div>
+          <div class="nav-brand"><img src="../h5-app/miniprogram/images/logo.png"><b>寻宝趣</b></div>
+        </div>
+        <div class="capsule"><div class="dots"><i></i><i></i><i></i></div><div class="sep"></div><div class="ring"></div></div>
+        <div class="content">
+          <div class="slogan-a">
+            <div class="lead">不知道去哪？</div>
+            <div class="main">寻宝去<span class="bang">！</span></div>
+            <div class="route"></div>
+          </div>
+          <div class="hero-row">
+            <div class="hero-btn hero-green"><div class="hero-sheen"></div><div class="hero-top"><div class="hero-icon"><img src="../h5-app/miniprogram/images/icons/hero_create.png"></div><div class="hero-go"><i></i></div></div><div class="hero-txt"><div class="hero-btn-title">创建寻宝</div><div class="hero-btn-sub">标注点位，发布寻宝</div></div></div>
+            <div class="hero-btn hero-orange"><div class="hero-sheen"></div><div class="hero-top"><div class="hero-icon"><img src="../h5-app/miniprogram/images/icons/hero_discover.png"></div><div class="hero-go"><i></i></div></div><div class="hero-txt"><div class="hero-btn-title">发现路线</div><div class="hero-btn-sub">同城好路线一键出发</div></div></div>
+          </div>
+          <div class="resume"><div class="resume-mark"><i></i></div><div class="resume-mid"><div class="resume-kicker">继续寻宝</div><div class="resume-title">烈士公园 · 秋日寻宝</div><div class="resume-sub">第 3 站 / 共 5 站</div></div><div class="resume-cta">继续</div></div>
+          <div class="section-title">玩法分类</div>
+          <div class="cat-row"><div class="cat-chip on"><em>🧸</em>亲子寻宝</div><div class="cat-chip"><em>🗺</em>城市藏宝</div><div class="cat-chip"><em>👥</em>多人组队</div><div class="cat-chip"><em>⛰</em>爬山徒步</div></div>
+        </div>
+      </div>
+      <div class="why">问题小、行动大，像一张海报；和下方左对齐的内容同一条视觉轴，<b>层级最强</b>。</div>
+    </div>
+
+    <!-- B -->
+    <div class="col">
+      <div class="tab"><b>B</b>单行高亮</div>
+      <div class="panel">
+        <div class="status"><span>9:41</span><span style="letter-spacing:2px">▮▮▮</span></div>
+        <div class="nav">
+          <div class="nav-city"><img src="../h5-app/miniprogram/images/icons/city_pin.png"><span>长沙</span><i></i></div>
+          <div class="nav-brand"><img src="../h5-app/miniprogram/images/logo.png"><b>寻宝趣</b></div>
+        </div>
+        <div class="capsule"><div class="dots"><i></i><i></i><i></i></div><div class="sep"></div><div class="ring"></div></div>
+        <div class="content">
+          <div class="slogan-b">不知道去哪？<span class="focus">寻宝去</span><span class="bang">！</span></div>
+          <div class="hero-row">
+            <div class="hero-btn hero-green"><div class="hero-sheen"></div><div class="hero-top"><div class="hero-icon"><img src="../h5-app/miniprogram/images/icons/hero_create.png"></div><div class="hero-go"><i></i></div></div><div class="hero-txt"><div class="hero-btn-title">创建寻宝</div><div class="hero-btn-sub">标注点位，发布寻宝</div></div></div>
+            <div class="hero-btn hero-orange"><div class="hero-sheen"></div><div class="hero-top"><div class="hero-icon"><img src="../h5-app/miniprogram/images/icons/hero_discover.png"></div><div class="hero-go"><i></i></div></div><div class="hero-txt"><div class="hero-btn-title">发现路线</div><div class="hero-btn-sub">同城好路线一键出发</div></div></div>
+          </div>
+          <div class="resume"><div class="resume-mark"><i></i></div><div class="resume-mid"><div class="resume-kicker">继续寻宝</div><div class="resume-title">烈士公园 · 秋日寻宝</div><div class="resume-sub">第 3 站 / 共 5 站</div></div><div class="resume-cta">继续</div></div>
+          <div class="section-title">玩法分类</div>
+          <div class="cat-row"><div class="cat-chip on"><em>🧸</em>亲子寻宝</div><div class="cat-chip"><em>🗺</em>城市藏宝</div><div class="cat-chip"><em>👥</em>多人组队</div><div class="cat-chip"><em>⛰</em>爬山徒步</div></div>
+          <div class="plaza-hint">同城路线推荐</div>
+          <div class="plaza-line"><div class="plaza-thumb"></div><div class="plaza-meta"><b>烈士公园 · 秋日寻宝</b><span>5 个点 · 1.4km</span></div></div>
+        </div>
+      </div>
+      <div class="why">最紧凑，橙色荧光笔把注意力压在“寻宝去”上；<b>首屏能多露出一截内容</b>。</div>
+    </div>
+
+    <!-- C -->
+    <div class="col">
+      <div class="tab"><b>C</b>居中星标</div>
+      <div class="panel">
+        <div class="status"><span>9:41</span><span style="letter-spacing:2px">▮▮▮</span></div>
+        <div class="nav">
+          <div class="nav-city"><img src="../h5-app/miniprogram/images/icons/city_pin.png"><span>长沙</span><i></i></div>
+          <div class="nav-brand"><img src="../h5-app/miniprogram/images/logo.png"><b>寻宝趣</b></div>
+        </div>
+        <div class="capsule"><div class="dots"><i></i><i></i><i></i></div><div class="sep"></div><div class="ring"></div></div>
+        <div class="content">
+          <div class="slogan-c">
+            <div class="lead">不知道去哪？</div>
+            <div class="main">寻宝去<span class="star">★</span></div>
+          </div>
+          <div class="hero-row">
+            <div class="hero-btn hero-green"><div class="hero-sheen"></div><div class="hero-top"><div class="hero-icon"><img src="../h5-app/miniprogram/images/icons/hero_create.png"></div><div class="hero-go"><i></i></div></div><div class="hero-txt"><div class="hero-btn-title">创建寻宝</div><div class="hero-btn-sub">标注点位，发布寻宝</div></div></div>
+            <div class="hero-btn hero-orange"><div class="hero-sheen"></div><div class="hero-top"><div class="hero-icon"><img src="../h5-app/miniprogram/images/icons/hero_discover.png"></div><div class="hero-go"><i></i></div></div><div class="hero-txt"><div class="hero-btn-title">发现路线</div><div class="hero-btn-sub">同城好路线一键出发</div></div></div>
+          </div>
+          <div class="resume"><div class="resume-mark"><i></i></div><div class="resume-mid"><div class="resume-kicker">继续寻宝</div><div class="resume-title">烈士公园 · 秋日寻宝</div><div class="resume-sub">第 3 站 / 共 5 站</div></div><div class="resume-cta">继续</div></div>
+          <div class="section-title">玩法分类</div>
+          <div class="cat-row"><div class="cat-chip on"><em>🧸</em>亲子寻宝</div><div class="cat-chip"><em>🗺</em>城市藏宝</div><div class="cat-chip"><em>👥</em>多人组队</div><div class="cat-chip"><em>⛰</em>爬山徒步</div></div>
+          <div class="plaza-hint">同城路线推荐</div>
+          <div class="plaza-line"><div class="plaza-thumb"></div><div class="plaza-meta"><b>烈士公园 · 秋日寻宝</b><span>5 个点 · 1.4km</span></div></div>
+        </div>
+      </div>
+      <div class="why">和居中导航对称，宽字距 + 小星收尾更品牌；<b>更像品牌海报</b>，但离正文远一点。</div>
+    </div>
+  </div>
+  <p class="foot">我更推荐 A：两行把“问”和“行动”分开，第一行小、第二行大，和下面的功能牌形成清楚的阅读顺序。</p>
+</body></html>

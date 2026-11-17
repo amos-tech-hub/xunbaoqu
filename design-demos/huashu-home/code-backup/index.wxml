@@ -1,0 +1,177 @@
+<view class="home" style="padding-top: {{navTotal}}px">
+  <!-- 自定义导航栏：城市在左、品牌居中，右侧让开微信胶囊 -->
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="nav-city" hover-class="nav-city-press" aria-role="button" aria-label="切换城市" bindtap="onCityTap">
+        <image class="nav-city-pin" src="/images/icons/city_pin.png" mode="aspectFit" aria-hidden="true"/>
+        <text class="nav-city-name">{{L.cityLabel}}</text>
+        <view class="nav-city-caret"></view>
+      </view>
+      <view class="nav-brand">
+        <image class="nav-logo" src="/images/logo.png" mode="aspectFit" aria-label="寻宝趣"/>
+        <view class="nav-name">{{L.brand}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 口号：拆成「问题 + 行动」两段，深绿压字、暖橙收尾 -->
+  <view class="slogan"><text class="slogan-lead">{{L.subtitleLead}}</text><text class="slogan-focus">{{L.subtitleFocus}}</text><text class="slogan-bang">！</text></view>
+
+  <!-- 双大按钮：统一尺寸的「功能牌」，图标为品牌线性图标 -->
+  <view class="hero-row">
+    <view class="hero-btn hero-green" hover-class="hero-press" bindtap="onCreate" aria-role="button" aria-label="{{L.create}}">
+      <view class="hero-sheen"></view>
+      <view class="hero-top">
+        <view class="hero-icon"><image src="/images/icons/hero_create.png" mode="aspectFit" aria-hidden="true"/></view>
+        <view class="hero-go"><view class="hero-go-arrow"></view></view>
+      </view>
+      <view class="hero-txt">
+        <view class="hero-btn-title">{{L.create}}</view>
+        <view class="hero-btn-sub">{{L.createSub}}</view>
+      </view>
+    </view>
+    <view class="hero-btn hero-orange" hover-class="hero-press" bindtap="onDiscover" aria-role="button" aria-label="{{L.discover}}">
+      <view class="hero-sheen"></view>
+      <view class="hero-top">
+        <view class="hero-icon"><image src="/images/icons/hero_discover.png" mode="aspectFit" aria-hidden="true"/></view>
+        <view class="hero-go"><view class="hero-go-arrow"></view></view>
+      </view>
+      <view class="hero-txt">
+        <view class="hero-btn-title">{{L.discover}}</view>
+        <view class="hero-btn-sub">{{L.discoverSub}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未完成的行程 -->
+  <view class="resume-card" wx:if="{{resume}}" hover-class="lift" data-id="{{resume.activityId}}" bindtap="onResume">
+    <view class="resume-mark"><view class="resume-dot"></view></view>
+    <view class="resume-mid">
+      <view class="resume-kicker">{{L.resumeKicker}}</view>
+      <view class="resume-title">{{resume.title}}</view>
+      <view class="resume-sub">{{resume.progressText}}</view>
+    </view>
+    <view class="resume-cta">{{L.resumeCta}}</view>
+  </view>
+
+  <!-- 玩法分类 -->
+  <view class="section-title">{{L.catsTitle}}</view>
+  <view class="cat-row">
+    <view
+      class="cat-chip {{activeCat === item.id ? 'cat-on' : ''}}"
+      hover-class="press"
+      wx:for="{{cats}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onCat"
+    >
+      <text class="cat-emoji">{{item.emoji}}</text>
+      <text>{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- 同城公开路线广场 -->
+  <view class="section-title {{plazaFlash ? 'section-flash' : ''}}" id="plaza">{{L.plazaTitle}}</view>
+  <scroll-view class="plaza-scroll" scroll-x enable-flex>
+    <!-- 首屏加载骨架 -->
+    <block wx:if="{{loading}}">
+      <view class="plaza-card">
+        <view class="sk" style="height:140rpx;border-radius:16rpx"></view>
+        <view class="sk sk-line" style="margin-top:14rpx"></view>
+        <view class="sk sk-line-short"></view>
+      </view>
+      <view class="plaza-card">
+        <view class="sk" style="height:140rpx;border-radius:16rpx"></view>
+        <view class="sk sk-line" style="margin-top:14rpx"></view>
+        <view class="sk sk-line-short"></view>
+      </view>
+    </block>
+    <view
+      class="plaza-card"
+      wx:for="{{plaza}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onPlazaTap"
+      hover-class="plaza-press"
+    >
+      <view class="plaza-thumb">
+        <view class="pt-line"></view>
+        <view class="pt-star pt-star-a">★</view>
+        <view class="pt-star pt-star-b">★</view>
+        <view class="pt-dot"></view>
+        <view class="pt-km">{{item.km}}km</view>
+        <view
+          class="pt-fav {{item.fav ? 'pt-fav-on' : ''}}"
+          aria-role="button"
+          aria-label="{{item.fav ? '取消收藏' : '收藏'}}"
+          data-id="{{item.id}}"
+          catchtap="onFav"
+         hover-class="press">★</view>
+      </view>
+      <view class="plaza-title">{{item.title}}</view>
+      <view class="weak plaza-meta">{{item.venueName}}</view>
+      <view class="plaza-tags">
+        <text class="tag tag-play">{{item.playName}}</text>
+        <text class="weak" wx:if="{{item.plays > 0}}">{{item.plays}} 人参与</text>
+        <text class="weak plaza-first" wx:else>{{L.firstTry}}</text>
+      </view>
+    </view>
+    <view class="weak plaza-empty" wx:if="{{!loading && !plaza.length}}">{{L.plazaEmpty}}</view>
+  </scroll-view>
+
+  <!-- 有口令：私密路线直达 -->
+  <view class="section-title">{{L.joinTitle}}</view>
+  <view class="join-row">
+    <input
+      class="join-input"
+      type="number"
+      maxlength="6"
+      confirm-type="done"
+      placeholder="{{L.joinPlaceholder}}"
+      value="{{joinCode}}"
+      bindinput="onCodeInput"
+      bindconfirm="onJoin"
+    />
+    <view
+    class="join-btn {{joinCode.length !== 6 ? 'join-btn-off' : ''}}"
+    hover-class="{{joinCode.length === 6 ? 'press' : ''}}"
+    bindtap="onJoin"
+  >{{L.join}}</view>
+  </view>
+  <view class="join-hint">👉 {{L.joinHint}}</view>
+
+  <view class="weak b2b-tip">{{L.offlineB2b}}</view>
+
+  <!-- 城市选择弹层 -->
+  <view class="city-mask" wx:if="{{citySheet}}" catchtap="onCityClose"></view>
+  <view class="city-sheet {{citySheet ? 'city-sheet-on' : ''}}" wx:if="{{citySheet}}" catchtap="onCityClose">
+    <view class="city-sheet-head" catchtap="noop">
+      <text class="city-sheet-title">{{L.citySheetTitle}}</text>
+      <view class="city-sheet-close" hover-class="press" catchtap="onCityClose">✕</view>
+    </view>
+    <input
+      class="city-search"
+      type="text"
+      confirm-type="search"
+      placeholder="搜索城市，没有就直接输入"
+      placeholder-class="ph"
+      value="{{cityQuery}}"
+      bindinput="onCityInput"
+      catchtap="noop"
+    />
+    <view class="city-grid" catchtap="noop">
+      <view
+        class="city-cell {{L.cityLabel === item ? 'city-cell-on' : ''}}"
+        wx:for="{{cities}}"
+        wx:key="*this"
+        hover-class="press"
+        data-city="{{item}}"
+        catchtap="onCityCell"
+      >{{item}}</view>
+    </view>
+    <view class="city-map-row" hover-class="press" catchtap="onCityMap" aria-role="button" aria-label="{{L.cityMapPick}}">
+      <text>📍 {{L.cityMapPick}}</text>
+      <text class="city-arrow">›</text>
+    </view>
+  </view>
+</view>

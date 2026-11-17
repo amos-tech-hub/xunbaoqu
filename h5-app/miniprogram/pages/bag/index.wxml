@@ -1,0 +1,94 @@
+<view class="bag-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="ttl">{{L.title}}</view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="seg">
+      <view class="seg-item {{tab === 'fragments' ? 'on' : ''}}" data-tab="fragments" bindtap="onTab">{{L.tabFragments}}</view>
+      <view class="seg-item {{tab === 'props' ? 'on' : ''}}" data-tab="props" bindtap="onTab">{{L.tabProps}}</view>
+      <view class="seg-item {{tab === 'synth' ? 'on' : ''}}" data-tab="synth" bindtap="onTab">{{L.tabSynth}}</view>
+    </view>
+
+    <view class="hint" wx:if="{{tab === 'fragments' || tab === 'props'}}">{{L.collectHint}}</view>
+
+    <view class="grid" wx:if="{{tab === 'fragments'}}">
+      <view class="cell" wx:for="{{fragments}}" wx:key="id">
+        <view class="token t-{{item.id}}"><text>{{item.name[0]}}</text></view>
+        <view class="cell-name">{{item.name}}</view>
+        <view class="count">{{item.countText}}</view>
+        <view class="badge" wx:if="{{item.canSynth}}">{{item.canText}}</view>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{tab === 'fragments' && !fragments.length}}">
+      <view class="empty-token">◇</view>
+      <text>{{L.emptyFragments}}</text>
+      <view class="cta" bindtap="onGoDiscover" hover-class="press">{{L.gotoDiscover}}</view>
+    </view>
+
+    <view class="grid" wx:if="{{tab === 'props'}}">
+      <view class="cell" wx:for="{{props}}" wx:key="id">
+        <view class="token t-{{item.id}}"><text>{{item.name[0]}}</text></view>
+        <view class="cell-name">{{item.name}}</view>
+        <view class="count">{{item.countText}}</view>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{tab === 'props' && !props.length}}">
+      <view class="empty-token">◇</view>
+      <text>{{L.emptyProps}}</text>
+      <view class="cta" bindtap="onGoDiscover" hover-class="press">{{L.gotoDiscover}}</view>
+    </view>
+
+    <view class="synth" wx:if="{{tab === 'synth'}}">
+      <view class="synth-title">{{L.synthTitle}}</view>
+      <view class="hint">{{L.synthHint}}</view>
+      <view class="synth-list">
+        <view
+          class="synth-item {{picked === item.id ? 'on' : ''}}"
+          wx:for="{{synthReady}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onPickFrag"
+        >
+          <view class="token t-{{item.id}}"><text>{{item.name[0]}}</text></view>
+          <view class="synth-txt"><b>{{item.name}}</b><text>{{item.countText}}</text></view>
+        </view>
+      </view>
+      <view class="hint" wx:if="{{!synthReady.length}}">{{L.emptyFragments}}</view>
+      <view class="cta" bindtap="onSynthesize" hover-class="press">{{L.synthBtn}}</view>
+    </view>
+
+    <view class="sec-head">
+      <b>{{L.worldTitle}}</b>
+      <text class="sec-link" bindtap="onSaveWorld" hover-class="press">{{L.saveWorld}}</text>
+    </view>
+    <view class="hint">{{L.worldHint}}</view>
+    <view class="world">
+      <movable-area class="world-area">
+        <movable-view
+          class="world-item"
+          wx:for="{{world}}"
+          wx:key="key"
+          direction="all"
+          x="{{item.x}}"
+          y="{{item.y}}"
+          out-of-bounds="{{false}}"
+          data-idx="{{index}}"
+          bindchange="onWorldMove"
+        >
+          <text class="world-emoji">{{item.emoji}}</text>
+        </movable-view>
+      </movable-area>
+      <view class="world-empty" wx:if="{{!world.length}}">{{L.worldEmpty}}</view>
+    </view>
+
+    <view class="world-actions">
+      <view class="btn ghost" bindtap="onAddToWorld" hover-class="press">{{L.addToWorld}}</view>
+      <view class="btn cta" bindtap="onShot" hover-class="press">{{shooting ? L.shooting : L.shot}}</view>
+    </view>
+
+    <canvas type="2d" id="worldCanvas" class="shot-canvas"></canvas>
+  </view>
+</view>

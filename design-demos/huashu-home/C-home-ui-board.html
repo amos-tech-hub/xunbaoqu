@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#2a2a20;padding:36px 40px 30px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:13px;margin-bottom:16px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#6f6b55}
+  .head .tag{font-size:10px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .cols{display:flex;gap:32px;align-items:flex-start}
+  .phones{display:flex;gap:18px}
+  .col{width:300px}
+  .lab{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:11px;font-weight:800}
+  .lab b{width:20px;height:20px;border-radius:50%;background:#2a2a20;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+  .lab span{font-size:9px;color:#8a8a76;font-weight:600;margin-left:auto}
+  .phone{width:300px;height:650px;border-radius:24px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff}
+  .phone img{width:100%;height:100%;display:block}
+  .why{font-size:10px;line-height:1.6;color:#5B6B57;margin-top:9px}
+  .why b{color:#0b7a3a}
+  .notes{width:520px;padding-top:2px}
+  .notes h2{font-size:13px;font-weight:800;letter-spacing:.04em;margin:0 0 10px;color:#0b7a3a}
+  .note-list{list-style:none;margin:0;padding:0}
+  .note-list li{position:relative;padding-left:26px;margin-bottom:10px;font-size:10.5px;line-height:1.65;color:#4f5e4b}
+  .note-list li em{position:absolute;left:0;top:0;font-style:normal;font-size:9px;font-weight:800;color:#f7860d}
+  .note-list li b{color:#2a2a20}
+  .foot{margin-top:14px;border-top:1px solid #cfd9c9;padding-top:10px;display:flex;justify-content:space-between;font-size:10px;color:#7b8a76;line-height:1.6}
+  .foot b{color:#0b7a3a}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>C · 首页 UI 打磨 / 更干净 · 更有层级</h1><p>不动功能：只收地图、口号卡、续玩、动作、chips、区头、路线卡、tab 的视觉。</p></div>
+    <div class="tag">代码未改 · 只做设计</div>
+  </div>
+  <div class="cols">
+    <div class="phones">
+      <div class="col">
+        <div class="lab"><b>B</b>UI 打磨前 <span>第二轮</span></div>
+        <div class="phone"><img src="C-home-ui-before-c.png" alt="首页 UI 打磨前"></div>
+        <div class="why">地图 340 + 假比例尺/指北 + 3 条街名；口号卡奶油底；3 号圈 34；「继续」无箭头；「4 类」只是计数；路线卡无阴影。</div>
+      </div>
+      <div class="col">
+        <div class="lab"><b>A</b>UI 打磨后 <span>第三轮</span></div>
+        <div class="phone"><img src="C-home-ui-c.png" alt="首页 UI 打磨后"></div>
+        <div class="why"><b>地图 320、删假比例尺/指北/街名</b>；口号卡白底；续玩 32 +「继续 →」+ 7 个进度点；「全部 →」真入口；区头热区；路线卡轻阴影。</div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>8 处视觉改动</h2>
+      <ul class="note-list">
+        <li><em>01</em><b>地图 340→320</b>：删掉假比例尺、指北和 3 条街名，只留 5 个地名；单行图例试过会压住「烈士公园」，回退 3 行紧凑版；地图更安静。</li>
+        <li><em>02</em><b>口号卡改白底</b>：和续玩/路线卡同一层白卡，不再是一块奶油贴纸；h1 21、卡宽 184；地图不再被糊住。</li>
+        <li><em>03</em><b>续玩更可扫</b>：3 号圈 34→32；「继续 →」加箭头；进度点 6→7；下一站「大草坪」更清楚。</li>
+        <li><em>04</em><b>动作更整</b>：icon 徽章 28→30，绿底副标 0.86→0.95；硬阴影保留，按下的触感不变。</li>
+        <li><em>05</em><b>玩法区更明确</b>：chips 30→32；「4 类」换成「全部 →」真入口；chips 仍是快捷筛选，不是假高亮。</li>
+        <li><em>06</em><b>区头更好点</b>：「我创建的 3 | 搜索」加 6px 热区（视觉 10、热区 22）；搜索图标/分隔线对齐。</li>
+        <li><em>07</em><b>列表更成组</b>：路线卡加轻阴影；tab 标签 9→9.5；口令/页脚微调；首屏更整。</li>
+        <li><em>08</em><b>不改功能</b>：搜索/我创建的/发布/点位编辑都在；地图仍是示意图；不改代码。</li>
+      </ul>
+      <div class="foot"><span>可点：白口号卡、继续 →、全部 →、我创建的 3、搜索、路线卡。</span><span><b>白底 · 品牌居中 · 城市在左</b></span></div>
+    </div>
+  </div>
+</body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#2a2a20;padding:36px 40px 30px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:13px;margin-bottom:16px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#6f6b55}
+  .head .tag{font-size:10px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .cols{display:flex;gap:30px;align-items:flex-start}
+  .phones{display:flex;gap:18px}
+  .col{width:300px}
+  .lab{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:11px;font-weight:800}
+  .lab b{width:20px;height:20px;border-radius:50%;background:#2a2a20;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+  .lab span{font-size:9px;color:#8a8a76;font-weight:600;margin-left:auto}
+  .phone{width:300px;height:650px;border-radius:24px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff}
+  .phone img{width:100%;height:100%;display:block}
+  .why{font-size:10px;line-height:1.6;color:#5B6B57;margin-top:9px}
+  .why b{color:#0b7a3a}
+  .notes{width:440px;padding-top:2px}
+  .notes h2{font-size:13px;font-weight:800;letter-spacing:.04em;margin:0 0 10px;color:#0b7a3a}
+  .note-list{list-style:none;margin:0;padding:0}
+  .note-list li{position:relative;padding-left:26px;margin-bottom:10px;font-size:10.5px;line-height:1.65;color:#4f5e4b}
+  .note-list li em{position:absolute;left:0;top:0;font-style:normal;font-size:9px;font-weight:800;color:#f7860d}
+  .note-list li b{color:#2a2a20}
+  .foot{margin-top:14px;border-top:1px solid #cfd9c9;padding-top:10px;font-size:10px;color:#7b8a76;line-height:1.6}
+  .foot b{color:#0b7a3a}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>C · 首页动效 / 地图收缩 + mini 区头</h1><p>滚 36px 地图 320→150；120px nav 切「同城路线」+ mini 两链接；nav 加阴影；tab 不动。</p></div>
+    <div class="tag">代码未改 · 只做设计</div>
+  </div>
+  <div class="cols">
+    <div class="phones">
+      <div class="col">
+        <div class="lab"><b>01</b>默认 <span>地图 320</span></div>
+        <div class="phone"><img src="C-motion-default-c.png" alt="默认"></div>
+        <div class="why">完整 hero：地图 320 + 口号/图例/状态 + 续玩 + 动作 + chips + 区头 + 第一张路线。</div>
+      </div>
+      <div class="col">
+        <div class="lab"><b>02</b>滚动 60 <span>地图 150</span></div>
+        <div class="phone"><img src="C-motion-s60-c.png" alt="滚动 60"></div>
+        <div class="why"><b>地图收到 150</b>，口号/图例/状态/注记淡出；续玩和动作上提；列表露出更多。</div>
+      </div>
+      <div class="col">
+        <div class="lab"><b>03</b>滚动到底 <span>mini 区头</span></div>
+        <div class="phone"><img src="C-motion-s520-c.png" alt="滚动到底"></div>
+        <div class="why"><b>mini 区头吸在 nav 下</b>：「同城路线 · 长沙 / 我创建的 3 / 搜索」；列表、口令、页脚继续滚。</div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>5 处动效/行为</h2>
+      <ul class="note-list">
+        <li><em>01</em><b>地图收缩 320→150</b>：scroll > 36 触发，0.28s 高度过渡；口号/图例/状态/注记 0.2s 淡出；地图只留路线，把空间让给列表。</li>
+        <li><em>02</em><b>真吸顶 nav</b>：scroll > 120 品牌「寻宝趣」淡出、标题「同城路线」淡入；mini 只留「我创建的 3 / 搜索」；nav + mini 两行 header 固定在下方；正文区头不做 sticky（内容 879/视口 724/maxScroll 155）。</li>
+        <li><em>03</em><b>nav 阴影</b>：scroll > 6 加 `0 2px 10px` 阴影；tab 固定、home indicator 不动。</li>
+        <li><em>04</em><b>可复现</b>：`?screen=home&scroll=60` / `?scroll=520`；`?noanim=1` 关闭过渡做静态截图；默认无 class。</li>
+        <li><em>05</em><b>限制</b>：地图仍示意图，不接 GPS/后端；收缩是阈值过渡，不是逐帧 scroll-linked；不改代码。</li>
+      </ul>
+      <div class="foot"><span>可点：滚到 60 看地图收缩；滚到底看 mini 区头；继续 → / 全部 → / 我创建的 3 / 搜索。</span><br><b>白底 · 品牌居中 · 城市在左</b></div>
+    </div>
+  </div>
+</body></html>

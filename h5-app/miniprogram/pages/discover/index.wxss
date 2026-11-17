@@ -1,0 +1,503 @@
+/* pages/discover/index.wxss — C 发现页：搜索历史/热门 + 玩法 + 地图 + 我创建的 + 公开路线 */
+page {
+  background: #F7F2E4;
+}
+
+.disc {
+  min-height: 100vh;
+  background: #F7F2E4;
+  color: #2A2A20;
+  box-sizing: border-box;
+}
+
+/* 导航 */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: #FBF7EA;
+  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
+}
+
+.nav-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-left: 20rpx;
+  box-sizing: border-box;
+}
+
+.back {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  font-size: 46rpx;
+  color: #096540;
+  flex-shrink: 0;
+}
+
+.ttl {
+  margin-left: 6rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: #096540;
+}
+
+.body {
+  padding: 16rpx 32rpx 48rpx;
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+/* 搜索 */
+.search-wrap {
+  position: relative;
+}
+
+.search {
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 0 20rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 20rpx;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.search:focus-within {
+  border-color: #9AC9A9;
+  box-shadow: 0 0 0 5rpx rgba(30, 182, 75, 0.08);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 25rpx;
+  color: #2A2A20;
+}
+
+.ph {
+  color: #9A8E74;
+}
+
+.mag {
+  position: relative;
+  width: 26rpx;
+  height: 26rpx;
+  border: 3rpx solid #9A8E74;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mag::after {
+  content: "";
+  position: absolute;
+  right: -8rpx;
+  bottom: -6rpx;
+  width: 12rpx;
+  height: 3rpx;
+  background: #9A8E74;
+  transform: rotate(45deg);
+}
+
+.search-clear {
+  display: none;
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #E9E2D2;
+  color: #6F6B55;
+  font-size: 18rpx;
+  flex-shrink: 0;
+}
+
+.search-clear.show {
+  display: block;
+}
+
+.search-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 84rpx;
+  z-index: 30;
+  display: none;
+  padding: 22rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 24rpx;
+  box-shadow: 0 16rpx 40rpx rgba(61, 54, 36, 0.14);
+  box-sizing: border-box;
+}
+
+.search-panel.open {
+  display: block;
+}
+
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2rpx 0 14rpx;
+}
+
+.sp-head b {
+  font-size: 22rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  color: #096540;
+}
+
+.sp-action {
+  font-size: 20rpx;
+  color: #6F6B55;
+}
+
+.sp-sub {
+  font-size: 18rpx;
+  color: #9A8E74;
+}
+
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 22rpx;
+}
+
+.sp-chips:last-child {
+  margin-bottom: 0;
+}
+
+.sp-chip {
+  padding: 12rpx 20rpx;
+  background: #F7F2E4;
+  border: 1rpx solid #E9DFC7;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: #5B5B48;
+}
+
+.sp-empty {
+  padding: 2rpx 0;
+  font-size: 20rpx;
+  color: #9A8E74;
+}
+
+/* 玩法筛选 */
+.disc-filter {
+  margin-top: 20rpx;
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 58rpx;
+  padding: 0 20rpx;
+  margin-right: 12rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #5B5B48;
+  box-sizing: border-box;
+}
+
+.chip-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #1EB64B;
+  flex-shrink: 0;
+}
+
+.chip.on {
+  background: #096540;
+  border-color: #096540;
+  color: #FFFFFF;
+}
+
+.chip.on .chip-dot {
+  background: #FFFFFF;
+}
+
+/* 地图卡 */
+.disc-map {
+  position: relative;
+  height: 300rpx;
+  margin-top: 20rpx;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 24rpx;
+  overflow: hidden;
+  background: #F2EDDA;
+}
+
+.disc-map::after {
+  content: "";
+  position: absolute;
+  left: -40rpx;
+  bottom: -60rpx;
+  width: 300rpx;
+  height: 220rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(30, 182, 75, 0.16), rgba(30, 182, 75, 0) 70%);
+  pointer-events: none;
+}
+
+.disc-map-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.disc-map-pill {
+  position: absolute;
+  left: 20rpx;
+  bottom: 20rpx;
+  padding: 8rpx 16rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #096540;
+}
+
+/* 组头 */
+.disc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 30rpx 4rpx 14rpx;
+}
+
+.disc-head b {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #2A2A20;
+}
+
+.disc-head text {
+  font-size: 20rpx;
+  color: #6F6B55;
+}
+
+/* 路线行 */
+.route {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 14rpx;
+  padding: 16rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 22rpx;
+  box-shadow: 0 4rpx 16rpx rgba(61, 54, 36, 0.05);
+  box-sizing: border-box;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.route-press {
+  background: #FBF7EA;
+  transform: scale(0.99);
+}
+
+.thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F2EDDA 0%, #FFFFFF 100%);
+}
+.thumb::before {
+  content: "";
+  position: absolute;
+  left: 10rpx;
+  top: 12rpx;
+  width: 52rpx;
+  height: 34rpx;
+  border-radius: 50%;
+  background: rgba(30, 182, 75, 0.10);
+  filter: blur(0.5rpx);
+}
+
+.thumb::after {
+  content: "";
+  position: absolute;
+  left: 18rpx;
+  bottom: 16rpx;
+  width: 64rpx;
+  height: 30rpx;
+  border-top: 2rpx dashed rgba(192, 154, 104, 0.55);
+  border-radius: 50%;
+  transform: rotate(-22deg);
+}
+
+
+.pt-line {
+  position: absolute;
+  left: 14rpx;
+  bottom: 44rpx;
+  width: 82rpx;
+  height: 4rpx;
+  border-radius: 4rpx;
+  background: #1EB64B;
+  transform: rotate(-25deg);
+  transform-origin: left center;
+}
+
+.pt-star {
+  position: absolute;
+  left: 68rpx;
+  top: 24rpx;
+  color: #F7860D;
+  font-size: 18rpx;
+  transform: rotate(-12deg);
+}
+
+.pt-dot {
+  position: absolute;
+  left: 94rpx;
+  top: 22rpx;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #096540;
+}
+
+.txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.txt b {
+  display: block;
+  font-size: 27rpx;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #2A2A20;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #6F6B55;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tag {
+  flex-shrink: 0;
+  padding: 3rpx 10rpx;
+  border-radius: 999rpx;
+  background: #F4F0E2;
+  color: #6F6B55;
+  font-size: 18rpx;
+  font-weight: 600;
+}
+
+.tag.mine {
+  background: #EAF6ED;
+  color: #096540;
+}
+
+.chev {
+  flex-shrink: 0;
+  margin-left: 2rpx;
+  color: #B7AE98;
+  font-size: 30rpx;
+}
+
+/* 空态 */
+.disc-empty {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 6rpx;
+  padding: 22rpx;
+  background: #FFFFFF;
+  border: 2rpx dashed #D8C9A8;
+  border-radius: 20rpx;
+}
+
+.empty-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.empty-txt b {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #2A2A20;
+}
+
+.empty-txt text {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  line-height: 1.4;
+  color: #6F6B55;
+}
+
+.empty-cta {
+  flex-shrink: 0;
+  padding: 12rpx 18rpx;
+  background: #096540;
+  border-radius: 999rpx;
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+/* 骨架 */
+.skeleton {
+  min-height: 160rpx;
+}
+
+.skeleton-thumb {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 16rpx;
+  flex-shrink: 0;
+}
+
+.sk-line {
+  width: 70%;
+  height: 24rpx;
+  margin-bottom: 12rpx;
+}
+
+.sk-line-short {
+  width: 45%;
+  height: 20rpx;
+}
+
+/* 页脚 */
+.disc-foot {
+  margin-top: 30rpx;
+  text-align: center;
+  font-size: 19rpx;
+  color: #8A8A76;
+  line-height: 1.5;
+}

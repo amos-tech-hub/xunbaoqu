@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#2a2a20;padding:38px 44px 30px;position:relative}
+  body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(circle at 12% 10%,rgba(30,182,75,.10),transparent 42%),radial-gradient(circle at 90% 8%,rgba(247,134,13,.08),transparent 40%)}
+  .head{position:relative;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:13px;margin-bottom:14px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#6f6b55}
+  .head .tag{font-size:10px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .flow{position:relative;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:#0b7a3a;margin:6px 0 12px;letter-spacing:.03em}
+  .flow i{font-style:normal;color:#b3a888;font-weight:400}
+  .row{display:flex;gap:26px;align-items:flex-start}
+  .item{width:260px;display:flex;flex-direction:column}
+  .cap{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:11px;font-weight:800}
+  .cap b{width:18px;height:18px;border-radius:50%;background:#2a2a20;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .cap span{font-size:9px;color:#8a8a76;font-weight:600;margin-left:auto}
+  .shot{width:260px;height:563px;border-radius:22px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff}
+  .shot img{width:100%;height:100%;display:block}
+  .note{font-size:10px;line-height:1.6;color:#6f6b55;margin-top:7px}
+  .note b{color:#0b7a3a}
+  .foot{position:relative;margin-top:20px;border-top:1px solid #cfd9c9;padding-top:10px;display:flex;justify-content:space-between;font-size:10px;color:#7b8a76;letter-spacing:.03em}
+  .foot b{color:#0b7a3a}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>C · 创建寻宝 / 三步 + 点位编辑</h1><p>从模板到发布；地图上点一下就能加点位，点位可改名/写线索/加照片；发布后生成 6 位口令。仍是 APP 原型，不改代码。</p></div>
+    <div class="tag">代码未改 · 只做设计</div>
+  </div>
+  <div class="flow"><span>01 选模板</span><i>→</i><span>02 标点位</span><i>→</i><span>点位编辑</span><i>→</i><span>03 发布</span><i>→</i><span>04 发布成功</span></div>
+  <div class="row">
+    <div class="item">
+      <div class="cap"><b>01</b>选模板 <span>1 / 3</span></div>
+      <div class="shot"><img src="C-create-step1-c.png" alt="选模板"></div>
+      <div class="note"><b>公园 / 徒步 / 生日</b>，默认点位不同；底部「下一步」固定。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>02</b>标点位 <span>2 / 3</span></div>
+      <div class="shot"><img src="C-create-step2-c.png" alt="标点位"></div>
+      <div class="note">点地图加点，<b>起点/藏宝/终点自动编号</b>；列表实时更新，可继续加。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>02+</b>点位编辑 <span>2 / 3</span></div>
+      <div class="shot"><img src="C-create-point-c.png" alt="点位编辑"></div>
+      <div class="note">点列表里的点位打开底部面板：<b>改名/写线索/加照片</b>；中间点可删除，起点/终点不可删。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>03</b>发布 <span>3 / 3</span></div>
+      <div class="shot"><img src="C-create-step3-c.png" alt="发布"></div>
+      <div class="note">名称、玩法、公开/仅口令；<b>6 位口令可换</b>；发布前还能退回改点。</div>
+    </div>
+    <div class="item">
+      <div class="cap"><b>04</b>发布成功 <span>完成</span></div>
+      <div class="shot"><img src="C-create-published-c.png" alt="发布成功"></div>
+      <div class="note">分享给朋友 / 查看路线 / 回首页；<b>口令 482916</b> 已生成，并<b>本地保存到我的/发现</b>。</div>
+    </div>
+  </div>
+  <div class="foot"><span>真实可点：首页/创建 tab → 三步 → 点位编辑 → 发布成功；发布只写原型内存，不写后端。</span><span><b>固定导航 · 底部主按钮</b></span></div>
+</body></html>

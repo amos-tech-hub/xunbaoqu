@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#2a2a20;padding:38px 44px 34px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:14px;margin-bottom:24px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#6f6b55}
+  .head .tag{font-size:11px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 10px}
+  .cols{display:flex;gap:38px;align-items:flex-start}
+  .col{width:300px}
+  .lab{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:800}
+  .lab b{width:20px;height:20px;border-radius:50%;background:#2a2a20;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .lab span{font-size:10px;color:#7b8a76;font-weight:600;margin-left:auto}
+  .phone{width:300px;height:650px;border-radius:24px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff}
+  .phone img{width:100%;height:100%;display:block}
+  .why{margin-top:12px;font-size:11px;line-height:1.7;color:#5B6B57}
+  .why b{color:#0b7a3a}
+  .old .why{color:#7b8a76}
+  .list{margin:0;padding:0;list-style:none;font-size:11px;line-height:1.55;color:#5B6B57}
+  .list li{position:relative;padding-left:24px;margin-bottom:7px}
+  .list li em{position:absolute;left:0;top:0;font-style:normal;font-size:10px;font-weight:800;color:#f7860d}
+  .foot{margin-top:24px;border-top:1px solid #cfd9c9;padding-top:12px;font-size:10px;color:#7b8a76;display:flex;justify-content:space-between}
+  .foot b{color:#0b7a3a}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>C · 户外行动台 / 细化前后</h1><p>方向不变：地图是主角、路线是内容、奶油纸色 + 等高线；只把地图和每一层信息做扎实。</p></div>
+    <div class="tag">用户追加：细化 C</div>
+  </div>
+  <div class="cols">
+    <div class="col old">
+      <div class="lab"><b>C</b>方向稿 <span>选定方向</span></div>
+      <div class="phone"><img src="dir-3-first.png" alt="方向 C 方向稿首屏"></div>
+      <div class="why"><b>骨架成立</b><br>地图 + 浮起续玩 + 两个动作 + 玩法 + 路线卡。但地图还是“一张示意图”，路线节点、比例尺、当前站和卡片层次都没做完。</div>
+    </div>
+    <div class="col">
+      <div class="lab"><b>C+</b>细化后 <span>本次交付</span></div>
+      <div class="phone"><img src="C-final-first.png" alt="方向 C 细化后首屏"></div>
+      <ul class="list">
+        <li><em>01</em>地图 300→340；路线重画成 5 个站点，当前第 3 站橙色脉冲，起点/终点/当前三色图例。</li>
+        <li><em>02</em>补「5 站 · 1.4km」状态胶囊、500m 比例尺、N 指北、示意图注记；地图开始像一张可读的现场图。</li>
+        <li><em>03</em>续玩卡加 5 个进度点和「还剩 2 站」，继续按钮更明确；卡片继续压在图上。</li>
+        <li><em>04</em>两个动作 80px，加图标徽章、右上箭头、实色下沿阴影；按压收阴影。</li>
+        <li><em>05</em>玩法首个 chip 激活；路线卡换成带 2 条等高线 + 起点点的迷你地图，尾部加“查看全部路线”。</li>
+        <li><em>06</em>口令改成奶油票券 + 6 格输入，首格聚焦；页脚标明「地图为示意图」。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>细化稿：C-final.html / C-final.png　·　地图细节：C-map-detail.png　·　代码未改</span><span><b>两轮打磨 · 白底 / 品牌居中 / 城市在左</b></span></div>
+</body></html>

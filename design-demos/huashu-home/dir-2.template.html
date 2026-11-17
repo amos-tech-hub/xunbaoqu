@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>寻宝趣首页 · 方向 2 · 白纸寻宝</title>
+<style>
+  :root{--green:#1eb64b;--deep:#096540;--orange:#f7860d;--ink:#1e241e;--muted:#5B6B57;--line:#dfe8db}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:28px 0 40px}
+  .app{width:375px;min-height:1040px;background:#fff;position:relative;overflow:hidden;border-radius:30px;box-shadow:0 24px 60px rgba(20,32,22,.14)}
+  .status{height:44px;padding:15px 24px 0 27px;display:flex;justify-content:space-between;align-items:flex-start;font-size:12px;font-weight:700;position:relative;z-index:30}
+  .status .icons{display:flex;align-items:center;gap:5px}
+  .status .bars{display:flex;align-items:flex-end;gap:2px}
+  .status .bars i{display:block;width:3px;background:var(--ink);border-radius:1px}
+  .status .bars i:nth-child(1){height:4px}.status .bars i:nth-child(2){height:7px}.status .bars i:nth-child(3){height:10px}
+  .status .battery{width:22px;height:10px;border:1px solid var(--ink);border-radius:3px;position:relative;margin-left:2px}
+  .status .battery:after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:var(--ink);border-radius:1px}
+  .status .battery i{display:block;height:100%;width:70%;background:var(--ink);border-radius:1px}
+  .nav{position:absolute;top:44px;left:0;right:0;height:44px;display:flex;align-items:center;padding:0 100px 0 20px;background:#fff;z-index:20;border-bottom:.5px solid #edf1ea}
+  .city{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--deep);letter-spacing:.5px}
+  .city img{width:10px;height:10px}
+  .city i{width:4px;height:4px;border-right:1px solid #6f8f78;border-bottom:1px solid #6f8f78;transform:rotate(45deg);margin-left:2px;margin-top:-2px}
+  .brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center}
+  .brand img{width:26px;height:26px;margin-right:5px}
+  .brand b{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--deep);white-space:nowrap}
+  .capsule{position:absolute;top:52px;right:10px;width:87px;height:32px;border:.5px solid #e6e6e6;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:space-evenly;z-index:40}
+  .capsule .d{display:flex;gap:3px}.capsule .d i{width:4px;height:4px;border-radius:50%;background:#1d2a1c}
+  .capsule .s{width:.5px;height:18px;background:#e6e6e6}
+  .capsule .r{width:14px;height:14px;border:1.4px solid #1d2a1c;border-radius:50%;position:relative}
+  .capsule .r:after{content:"";position:absolute;inset:2.5px;border:1.4px solid #1d2a1c;border-radius:50%}
+  .page{padding:44px 24px 34px;position:relative}
+  .route-line{position:absolute;left:10px;top:218px;bottom:70px;width:1px;border-left:1px dashed #cfe1d2;z-index:0}
+  .route-line i{position:absolute;left:-2.5px;width:6px;height:6px;border-radius:50%;background:var(--green)}
+  .route-line i:nth-child(1){top:0}.route-line i:nth-child(2){top:198px}.route-line i:nth-child(3){top:404px;background:var(--orange)}
+
+  .kicker{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:3px;color:var(--muted)}
+  .kicker:before{content:"";width:18px;height:1px;background:var(--green)}
+  .slogan{margin-top:18px}
+  .slogan small{display:block;font-size:17px;font-weight:600;color:var(--muted);letter-spacing:2px;line-height:1.5}
+  .slogan h1{margin:5px 0 0;font-size:41px;line-height:1.25;font-weight:800;letter-spacing:3px;color:var(--deep)}
+  .slogan h1 em{font-style:normal;font-size:30px;color:var(--orange);vertical-align:6px;margin-left:2px}
+  .slogan .note{margin-top:12px;font-size:12px;color:#5B6B57;letter-spacing:.5px}
+
+  .actions{margin-top:34px}
+  .action{display:flex;align-items:baseline;gap:9px;padding:15px 0 14px;border-top:1px solid var(--ink);text-decoration:none;color:var(--ink)}
+  .action b{font-size:19px;font-weight:800;letter-spacing:.5px}
+  .action span{font-size:12px;color:#5B6B57}
+  .action i{margin-left:auto;font-style:normal;font-size:18px;color:var(--deep)}
+  .action:last-child{border-bottom:1px solid var(--line)}
+
+  .resume{margin-top:22px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+  .resume .dot{width:6px;height:6px;border-radius:50%;background:var(--orange);flex-shrink:0}
+  .resume b{font-size:14px;font-weight:700}
+  .resume span{font-size:12px;color:#5B6B57}
+  .resume i{margin-left:auto;font-style:normal;font-size:15px;color:var(--deep)}
+
+  .cat-line{margin-top:22px;font-size:12px;color:#5B6B57;letter-spacing:1px;line-height:2}
+  .cat-line b{color:var(--deep);font-weight:700}
+
+  .sec{margin-top:34px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid var(--ink)}
+  .sec-head h2{font-size:12px;font-weight:800;letter-spacing:2.5px;margin:0;color:var(--deep)}
+  .sec-head span{font-size:11px;color:#5B6B57}
+  .route{display:flex;align-items:center;gap:13px;padding:15px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+  .route .no{width:22px;flex-shrink:0;font-size:11px;font-weight:700;color:var(--orange);font-variant-numeric:tabular-nums}
+  .route .txt{min-width:0}
+  .route b{display:block;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:.3px}
+  .route span{display:block;font-size:12px;color:#5B6B57;margin-top:3px}
+  .route i{margin-left:auto;font-style:normal;font-size:16px;color:var(--deep);flex-shrink:0}
+
+  .join{margin-top:34px;padding-top:13px;border-top:1px solid var(--ink)}
+  .join .jh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+  .join .jh b{font-size:14px;font-weight:700}
+  .join .jh span{font-size:11px;color:#5B6B57}
+  .join-row{display:flex;align-items:center;gap:10px}
+  .join-input{flex:1;height:38px;border-bottom:1px solid var(--ink);display:flex;align-items:center;font-size:14px;letter-spacing:4px;color:#9aa795}
+  .join-btn{font-size:14px;font-weight:700;color:var(--orange);text-decoration:none;white-space:nowrap}
+  .foot{margin-top:30px;padding-top:13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:11px;color:#5B6B57;letter-spacing:.5px}
+  .foot b{color:var(--deep);font-weight:700}
+</style></head>
+<body>
+<div class="app">
+  <div class="status"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i></span><span class="battery"><i></i></span></span></div>
+  <div class="nav">
+    <div class="city"><img src="{{CITYPIN}}">长沙<i></i></div>
+    <div class="brand"><img src="{{LOGO}}"><b>寻宝趣</b></div>
+  </div>
+  <div class="capsule"><div class="d"><i></i><i></i><i></i></div><div class="s"></div><div class="r"></div></div>
+
+  <main class="page">
+    <div class="route-line"><i></i><i></i><i></i></div>
+
+    <div class="kicker">长沙 · 周末</div>
+    <div class="slogan">
+      <small>不知道去哪？</small>
+      <h1>寻宝去<em>！</em></h1>
+      <div class="note">不踩点，也能做一条路线。</div>
+    </div>
+
+    <div class="actions">
+      <a class="action" href="#"><b>创建寻宝</b><span>标注点位，发布寻宝</span><i>→</i></a>
+      <a class="action" href="#"><b>发现路线</b><span>同城好路线一键出发</span><i>→</i></a>
+    </div>
+
+    <div class="resume"><span class="dot"></span><b>烈士公园 · 秋日寻宝</b><span>第 3 站 / 共 5 站</span><i>›</i></div>
+    <div class="cat-line"><b>玩法</b>　亲子寻宝 · 城市藏宝 · 多人组队 · 爬山徒步</div>
+
+    <section class="sec">
+      <div class="sec-head"><h2>同城路线 · 长沙</h2><span>示例路线</span></div>
+      <a class="route" href="#"><span class="no">01</span><span class="txt"><b>烈士公园 · 秋日寻宝</b><span>5 个点 · 1.4km · 亲子 · 约 1 小时</span></span><i>›</i></a>
+      <a class="route" href="#"><span class="no">02</span><span class="txt"><b>岳麓山 · 枫叶寻宝</b><span>6 个点 · 2.4km · 爬山 · 约 2 小时</span></span><i>›</i></a>
+      <a class="route" href="#"><span class="no">03</span><span class="txt"><b>橘子洲 · 江风寻宝</b><span>4 个点 · 1.1km · 城市 · 约 45 分钟</span></span><i>›</i></a>
+    </section>
+
+    <section class="join">
+      <div class="jh"><b>有口令？直接进</b><span>6 位数字</span></div>
+      <div class="join-row"><div class="join-input">输入 6 位口令</div><a class="join-btn" href="#">加入 →</a></div>
+    </section>
+
+    <div class="foot"><span>寻宝趣 · <b>长沙</b></span><span>商家活动功能筹备中</span></div>
+  </main>
+</div>
+</body></html>

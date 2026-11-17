@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寻宝趣 · 后台</title>
+<link rel="stylesheet" href="/admin/style.css">
+</head>
+<body>
+
+<!-- 登录 -->
+<div id="login" class="login-wrap" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="brand-row">
+      <span class="brand-dot"></span>
+      <span class="brand">寻宝趣</span>
+      <span class="brand-sub">后台</span>
+    </div>
+    <p class="login-hint">管理公开路线、违规下架与举报处理。这里不存任何孩子信息。</p>
+    <label class="field">
+      <span>账号</span>
+      <input id="username" name="username" autocomplete="username" placeholder="admin">
+    </label>
+    <label class="field">
+      <span>密码</span>
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    </label>
+    <button class="btn primary" id="loginBtn" type="submit">登录</button>
+    <div class="form-err" id="loginErr"></div>
+  </form>
+</div>
+
+<!-- 主界面 -->
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="brand-row">
+      <span class="brand-dot"></span>
+      <span class="brand">寻宝趣</span>
+      <span class="brand-sub">后台</span>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-view="overview">概览</button>
+      <button class="tab" data-view="acts">路线</button>
+      <button class="tab" data-view="reports">举报</button>
+      <button class="tab" data-view="users">用户</button>
+      <button class="tab" data-view="logs">操作日志</button>
+    </nav>
+    <div class="me">
+      <span id="who" class="who"></span>
+      <button class="btn ghost sm" id="logoutBtn">退出</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- 概览 -->
+    <section class="view" id="view-overview">
+      <div class="stat-grid">
+        <div class="stat card"><div class="stat-label">路线总数</div><div class="stat-num" id="s-total">–</div></div>
+        <div class="stat card"><div class="stat-label">已上架</div><div class="stat-num" id="s-active">–</div></div>
+        <div class="stat card"><div class="stat-label">待处理举报</div><div class="stat-num warn" id="s-expiring">–</div></div>
+        <div class="stat card"><div class="stat-label">用户数</div><div class="stat-num" id="s-today">–</div></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-head"><h3>运营状态</h3><span class="muted" id="chart-sum"></span></div>
+        <div class="chart" id="chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>最近创建</h3><button class="btn ghost sm" data-goto="acts">查看全部</button></div>
+        <div class="list" id="recent"></div>
+      </div>
+    </section>
+
+    <!-- 活动 -->
+    <section class="view" id="view-acts" hidden>
+      <div class="toolbar">
+        <input id="q" class="search" placeholder="搜分享码或标题…">
+        <button class="btn ghost sm" id="refreshBtn">刷新</button>
+      </div>
+      <div class="card table-card">
+        <table class="table">
+          <thead>
+            <tr><th>分享码</th><th>标题</th><th>玩法</th><th class="num">点数</th><th>创建</th><th>状态</th></tr>
+          </thead>
+          <tbody id="actsBody"></tbody>
+        </table>
+        <div class="pager">
+          <span class="muted" id="pageInfo"></span>
+          <span class="pager-btns">
+            <button class="btn ghost sm" id="prevBtn">上一页</button>
+            <button class="btn ghost sm" id="nextBtn">下一页</button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-reports" hidden>
+      <div class="toolbar"><button class="btn ghost sm" id="reportsRefresh">刷新</button></div>
+      <div class="card table-card"><table class="table"><thead><tr><th>时间</th><th>路线 ID</th><th>原因</th><th>详情</th><th>状态</th><th>处理</th></tr></thead><tbody id="reportsBody"></tbody></table></div>
+    </section>
+
+    <section class="view" id="view-users" hidden>
+      <div class="toolbar"><input id="userQ" class="search" placeholder="搜索昵称…"><button class="btn ghost sm" id="usersRefresh">刷新</button></div>
+      <div class="card table-card"><table class="table"><thead><tr><th>头像</th><th>昵称</th><th>用户 ID</th><th>注册时间</th><th>更新时间</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+    </section>
+
+    <!-- 日志 -->
+    <section class="view" id="view-logs" hidden>
+      <div class="card table-card">
+        <table class="table">
+          <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象 ID</th><th>说明</th><th>IP</th></tr></thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 详情抽屉 -->
+  <div class="drawer-mask" id="mask" hidden></div>
+  <aside class="drawer" id="drawer" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title" id="d-title">—</div>
+        <div class="muted" id="d-meta">—</div>
+      </div>
+      <button class="icon-btn" id="closeDrawer" aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-actions">
+      <button class="btn ghost sm" id="extendBtn">恢复上架</button>
+      <button class="btn danger sm" id="deleteBtn">下架路线</button>
+    </div>
+    <div class="json-label">路线数据</div>
+    <pre class="json" id="d-json"></pre>
+  </aside>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="/admin/app.js"></script>
+</body>
+</html>

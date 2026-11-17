@@ -1,0 +1,97 @@
+<view class="detail-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="back" bindtap="onBack" hover-class="press" aria-role="button" aria-label="返回">‹</view>
+      <view class="ttl">{{L.detailTitle}}</view>
+    </view>
+  </view>
+
+  <block wx:if="{{activity}}">
+    <view class="map-hero">
+      <map
+        wx:if="{{hasMap}}"
+        class="detail-map"
+        latitude="{{center.latitude}}"
+        longitude="{{center.longitude}}"
+        scale="{{mapScale}}"
+        markers="{{markers}}"
+        polyline="{{polyline}}"
+        include-points="{{includePoints}}"
+        enable-scroll="{{false}}"
+        enable-zoom="{{false}}"
+        show-location="{{false}}"
+      ></map>
+      <image wx:else class="detail-map fallback" src="{{mapSrc}}" mode="aspectFill"/>
+      <cover-view class="map-tag">{{activity.playName}} · {{activity.pubText}}</cover-view>
+    </view>
+
+    <view class="detail-body">
+      <view class="detail-card">
+        <view class="title">{{activity.title}}</view>
+        <view class="sub">
+          <text class="tag">{{activity.playName}}</text>
+          <text class="tag">{{activity.pointCount}} 个点</text>
+          <text class="tag" wx:if="{{activity.statusText}}">{{activity.statusText}}</text>
+        </view>
+        <view class="stats">
+          <view class="stat"><b>{{activity.pointCount}}</b><text>个站点</text></view>
+          <view class="stat"><b>{{activity.kmText}}</b><text>公里</text></view>
+          <view class="stat"><b>{{activity.playName}}</b><text>玩法</text></view>
+        </view>
+        <view class="desc" wx:if="{{activity.intro}}">{{activity.intro}}</view>
+        <view class="venue" wx:if="{{activity.venueName}}">
+          <text class="venue-label">{{L.venueLabel}}</text>
+          <text class="venue-text">{{activity.venueName}}</text>
+        </view>
+      </view>
+
+      <view class="sec-head">
+        <b>路线站点</b>
+        <text>{{stationHint}}</text>
+      </view>
+      <view class="stations">
+        <view class="station {{item.state}}" wx:for="{{stations}}" wx:key="order">
+          <view class="station-dot">{{item.order}}</view>
+          <view class="station-txt">
+            <b>{{item.name}}</b>
+            <text>{{item.sub}}</text>
+          </view>
+        </view>
+        <view class="reward" wx:if="{{activity.rewardText}}">
+          <text class="gem">◆</text>
+          <text>{{activity.rewardText}}</text>
+        </view>
+      </view>
+
+      <view class="code-card">
+        <view class="code-mid">
+          <text class="code-label">{{L.codeLabel}}</text>
+          <text class="code-big">{{activity.joinCode}}</text>
+        </view>
+        <view class="code-ops">
+          <view class="mini-btn" bindtap="onCopyCode" hover-class="press">{{L.copy}}</view>
+          <view class="mini-btn" wx:if="{{isOwner}}" bindtap="onRegenCode" hover-class="press">{{L.regen}}</view>
+        </view>
+      </view>
+
+      <view class="ops">
+        <button class="op" open-type="share">{{L.share}}</button>
+        <block wx:if="{{isOwner}}">
+          <view class="op" bindtap="onEdit" hover-class="press">{{L.edit}}</view>
+          <view class="op danger" bindtap="onDelete" hover-class="press">{{L.delete}}</view>
+        </block>
+        <block wx:else>
+          <view class="op" bindtap="onFavorite" hover-class="press">{{fav ? L.favOn : L.favAdd}}</view>
+          <view class="op danger" wx:if="{{activity.isPublic}}" bindtap="onReport" hover-class="press">{{L.report}}</view>
+        </block>
+      </view>
+
+      <view class="cta">
+        <view class="cta-btn" bindtap="onPlay" hover-class="press">{{activity.playLabel}}</view>
+        <view class="cta-tiny">{{activity.pubText}}路线 · 口令加入</view>
+      </view>
+    </view>
+  </block>
+
+  <view class="loading" wx:else>加载中…</view>
+</view>

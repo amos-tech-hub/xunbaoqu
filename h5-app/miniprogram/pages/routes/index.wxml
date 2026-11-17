@@ -1,0 +1,64 @@
+<view class="routes-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="back" bindtap="onBack" hover-class="press" aria-role="button" aria-label="返回">‹</view>
+      <view class="ttl">{{L.title}}</view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="sec">
+      <b>{{L.created}}</b>
+      <text>{{L.createdSub}}</text>
+    </view>
+    <block wx:if="{{loading}}">
+      <view class="route skeleton" wx:for="{{[1, 2]}}" wx:key="*this">
+        <view class="sk-line"></view>
+        <view class="sk-line short"></view>
+      </view>
+    </block>
+    <view
+      class="route"
+      wx:for="{{created}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onOpen"
+      hover-class="route-press"
+    >
+      <view class="route-thumb"><view class="rt-line"></view><view class="rt-star">★</view><view class="rt-dot"></view></view>
+      <view class="route-mid">
+        <b>{{item.title}}</b>
+        <text>{{item.sub}} · {{item.code}}</text>
+        <view class="tags">
+          <text class="tag">{{item.playName}}</text>
+          <text class="tag">{{item.visibility === 'public' ? '公开' : '私密'}}</text>
+        </view>
+      </view>
+      <text class="pill {{item.status}}">{{item.statusText}}</text>
+    </view>
+    <view class="empty" wx:if="{{!loading && !created.length}}">
+      {{L.emptyCreated}}<text class="link" bindtap="onCreate" hover-class="press">去创建</text>
+    </view>
+
+    <view class="sec">
+      <b>{{L.joined}}</b>
+      <text>{{L.joinedSub}}</text>
+    </view>
+    <view
+      class="route"
+      wx:for="{{joined}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onOpen"
+      hover-class="route-press"
+    >
+      <view class="route-thumb"><view class="rt-line"></view><view class="rt-star">★</view><view class="rt-dot"></view></view>
+      <view class="route-mid">
+        <b>{{item.title}}</b>
+        <text>{{item.sub}}</text>
+      </view>
+      <text class="pill {{item.status}}">{{item.statusText}}</text>
+    </view>
+    <view class="empty" wx:if="{{!loading && !joined.length}}">{{L.emptyJoined}}</view>
+  </view>
+</view>

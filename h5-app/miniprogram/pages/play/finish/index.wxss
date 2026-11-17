@@ -1,0 +1,167 @@
+/* pages/play/finish/index.wxss — C 寻宝完成 */
+page {
+  background: #F7F2E4;
+}
+
+.finish-page {
+  min-height: 100vh;
+  background: #F7F2E4;
+  color: #2A2A20;
+  box-sizing: border-box;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: #FBF7EA;
+  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  padding-left: 20rpx;
+  box-sizing: border-box;
+}
+
+.back {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  font-size: 46rpx;
+  color: #096540;
+}
+
+.ttl {
+  margin-left: 6rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #096540;
+}
+
+.body {
+  padding: 20rpx 32rpx calc(50rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.celebrate {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 18rpx 22rpx;
+  background: #EAF6ED;
+  border: 1rpx solid #C8E6C9;
+  border-radius: 18rpx;
+}
+
+.celebrate-mark {
+  color: #F7860D;
+  font-size: 30rpx;
+}
+
+.celebrate-text {
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #096540;
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  height: 840rpx;
+  margin-top: 18rpx;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 18rpx;
+  padding: 18rpx 22rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 20rpx;
+}
+
+.code-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.code-label {
+  font-size: 19rpx;
+  color: #8A8A76;
+}
+
+.code-text {
+  margin-top: 2rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+  color: #2A2A20;
+}
+
+.code-copy {
+  flex-shrink: 0;
+  padding: 12rpx 18rpx;
+  background: #EAF6ED;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #096540;
+}
+
+.actions {
+  margin-top: 22rpx;
+}
+
+.cta {
+  height: 96rpx;
+  line-height: 96rpx;
+  text-align: center;
+  background: #096540;
+  border-radius: 999rpx;
+  color: #FFFFFF;
+  font-size: 29rpx;
+  font-weight: 800;
+  box-shadow: 0 6rpx 0 #064A2F;
+}
+
+.cta.off {
+  background: #E9E2D2;
+  color: #A49A82;
+  box-shadow: none;
+}
+
+.ghost {
+  height: 96rpx;
+  line-height: 96rpx;
+  margin-top: 14rpx;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 999rpx;
+  color: #096540;
+  font-size: 27rpx;
+  font-weight: 700;
+  padding: 0;
+}
+
+.ghost::after {
+  border: none;
+}
+
+.tip {
+  margin-top: 14rpx;
+  text-align: center;
+  font-size: 19rpx;
+  color: #8A8A76;
+}

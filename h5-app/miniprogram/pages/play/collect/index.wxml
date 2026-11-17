@@ -1,0 +1,44 @@
+<view class="collect-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="back" bindtap="onBack" hover-class="press" aria-role="button" aria-label="返回">‹</view>
+      <view class="ttl">找到宝藏</view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="center">
+      <view class="stars">
+        <text class="star s1">✦</text>
+        <text class="star s2">✧</text>
+        <text class="star s3">✦</text>
+      </view>
+      <view class="shard">{{symbol}}</view>
+      <view class="title">{{titleText}}</view>
+      <view class="remaining">{{remainText}}</view>
+
+      <view class="prop" wx:if="{{prop}}">
+        <view class="prop-main">{{prop.text}}</view>
+        <view class="prop-count">{{prop.countText}}</view>
+        <view class="prop-ready" wx:if="{{canSynth}}">{{L.synthReady}}</view>
+        <view class="prop-bag" bindtap="onOpenBag" hover-class="press">{{L.openBag}} ›</view>
+      </view>
+
+      <view class="dots">
+        <view class="dot {{d ? 'on' : ''}}" wx:for="{{dots}}" wx:key="index"></view>
+      </view>
+    </view>
+
+    <view class="next" wx:if="{{!isLast && nextClue}}">
+      <text class="next-label">{{L.nextLabel}}</text>
+      <view class="next-clue">{{nextClue}}</view>
+    </view>
+
+    <view class="actions">
+      <view class="cta" wx:if="{{!isLast}}" bindtap="onContinue" hover-class="press">{{L.continue}}</view>
+      <view class="cta" wx:else bindtap="onFinish" hover-class="press">{{L.viewResult}}</view>
+      <view class="ghost" bindtap="onRest" hover-class="press">{{L.rest}}</view>
+      <view class="tip">{{L.restTip}}</view>
+    </view>
+  </view>
+</view>

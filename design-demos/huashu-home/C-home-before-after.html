@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#2a2a20;padding:36px 40px 30px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:13px;margin-bottom:18px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#6f6b55}
+  .head .tag{font-size:10px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .cols{display:flex;gap:34px;align-items:flex-start}
+  .phones{display:flex;gap:18px}
+  .col{width:300px}
+  .lab{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:11px;font-weight:800}
+  .lab b{width:20px;height:20px;border-radius:50%;background:#2a2a20;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+  .lab span{font-size:9px;color:#8a8a76;font-weight:600;margin-left:auto}
+  .phone{width:300px;height:650px;border-radius:24px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff}
+  .phone img{width:100%;height:100%;display:block}
+  .why{font-size:10px;line-height:1.6;color:#5B6B57;margin-top:9px}
+  .why b{color:#0b7a3a}
+  .notes{width:520px;padding-top:2px}
+  .notes h2{font-size:13px;font-weight:800;letter-spacing:.04em;margin:0 0 10px;color:#0b7a3a}
+  .note-list{list-style:none;margin:0;padding:0}
+  .note-list li{position:relative;padding-left:26px;margin-bottom:11px;font-size:10.5px;line-height:1.65;color:#4f5e4b}
+  .note-list li em{position:absolute;left:0;top:0;font-style:normal;font-size:9px;font-weight:800;color:#f7860d}
+  .note-list li b{color:#2a2a20}
+  .foot{margin-top:16px;border-top:1px solid #cfd9c9;padding-top:10px;display:flex;justify-content:space-between;font-size:10px;color:#7b8a76}
+  .foot b{color:#0b7a3a}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>C · 首页打磨 / 专业 · 精细 · 易用</h1><p>不动方向：地图 hero + 续玩 + 双动作 + 玩法 + 路线；只把层级、文案、反馈和可点路径收干净。</p></div>
+    <div class="tag">代码未改 · 只做设计</div>
+  </div>
+  <div class="cols">
+    <div class="phones">
+      <div class="col">
+        <div class="lab"><b>B</b>打磨前 <span>静态高亮</span></div>
+        <div class="phone"><img src="C-home-before-c.png" alt="首页打磨前"></div>
+        <div class="why">玩法 chip 只是「亲子」高亮，下面列表却有爬山；续玩只写「第 3 站 / 共 5 站」；口号里「长沙」和城市 chip 重复。</div>
+      </div>
+      <div class="col">
+        <div class="lab"><b>A</b>打磨后 <span>可点 / 有下一站</span></div>
+        <div class="phone"><img src="C-app-home-c.png" alt="首页打磨后"></div>
+        <div class="why"><b>玩法 chip 是快捷入口</b>：点亲子/城市/爬山/组队直接进发现对应筛选；续玩补「大草坪」；创建给「3 步 / 2 分钟」。</div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>8 处改动</h2>
+      <ul class="note-list">
+        <li><em>01</em><b>玩法 chip 从静态高亮变快捷入口</b>：亲子→发现亲子、城市→城市、组队→组队（空态）、爬山→爬山；首页不再出现「亲子高亮但列表有爬山」，返回也不残留高亮。</li>
+        <li><em>02</em><b>续玩补下一站</b>：「第 3 站 · 大草坪」+ 5 个进度点 +「还剩 2 站」；用户一眼知道下一站去哪，而不是只看第几站。</li>
+        <li><em>03</em><b>动作给预期</b>：创建改「3 步创建，约 2 分钟」；发现改「同城好路线，一键出发」；比「标注点位，发布寻宝」更快判断要不要点。</li>
+        <li><em>04</em><b>口号卡去重</b>：去掉「长沙 ·」，只留「今日路线」；h1 22→21、卡宽 190→184；城市只在 nav 出现一次，顶部不再三层「长沙」。</li>
+        <li><em>05</em><b>路线卡更像可点的列表项</b>：补 chevron「›」；meta 11→12；续玩/动作/口令提示字号微调，正文更易读。</li>
+        <li><em>06</em><b>发现入口重置</b>：「发现路线」「查看全部」进入发现时回到「全部」；只有点 chip 才带对应筛选，不把上次筛选带过去。</li>
+        <li><em>07</em><b>地图信息对齐</b>：地图当前站、图例、5 站·1.4km、续玩卡是同一条路线；比例尺/指北/示意图注记保留，地图仍是 hero。</li>
+        <li><em>08</em><b>首屏入口不藏</b>：tab bar、背包 badge、我创建的、口令仍在；打磨是收层级，不是删功能。</li>
+      </ul>
+      <div class="foot"><span>C-app.html 可点：chip → 发现筛选；续玩 → 现场；创建 → 三步。</span><span><b>白底 · 品牌居中 · 城市在左</b></span></div>
+    </div>
+  </div>
+</body></html>

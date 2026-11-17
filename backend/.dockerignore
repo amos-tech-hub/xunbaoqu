@@ -1,0 +1,6 @@
+.gopath
+.gocache
+data
+*.md
+.env
+.git

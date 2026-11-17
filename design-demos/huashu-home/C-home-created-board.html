@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#2a2a20;padding:36px 40px 30px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:13px;margin-bottom:16px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#6f6b55}
+  .head .tag{font-size:10px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .cols{display:flex;gap:34px;align-items:flex-start}
+  .phones{display:flex;gap:18px}
+  .col{width:300px}
+  .lab{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:11px;font-weight:800}
+  .lab b{width:20px;height:20px;border-radius:50%;background:#2a2a20;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+  .lab span{font-size:9px;color:#8a8a76;font-weight:600;margin-left:auto}
+  .phone{width:300px;height:650px;border-radius:24px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff}
+  .phone img{width:100%;height:100%;display:block}
+  .why{font-size:10px;line-height:1.6;color:#5B6B57;margin-top:9px}
+  .why b{color:#0b7a3a}
+  .notes{width:520px;padding-top:2px}
+  .notes h2{font-size:13px;font-weight:800;letter-spacing:.04em;margin:0 0 10px;color:#0b7a3a}
+  .note-list{list-style:none;margin:0;padding:0}
+  .note-list li{position:relative;padding-left:26px;margin-bottom:10px;font-size:10.5px;line-height:1.65;color:#4f5e4b}
+  .note-list li em{position:absolute;left:0;top:0;font-style:normal;font-size:9px;font-weight:800;color:#f7860d}
+  .note-list li b{color:#2a2a20}
+  .foot{margin-top:14px;border-top:1px solid #cfd9c9;padding-top:10px;display:flex;justify-content:space-between;font-size:10px;color:#7b8a76;line-height:1.6}
+  .foot b{color:#0b7a3a}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>C · 首页 / 我创建的展开</h1><p>首页「我创建的 3」不再跳我的，而是打开底部面板：最近 3 条预览、点行看详情、新建/去我的；发布后新路线 prepend。</p></div>
+    <div class="tag">代码未改 · 只做设计</div>
+  </div>
+  <div class="cols">
+    <div class="phones">
+      <div class="col">
+        <div class="lab"><b>01</b>首页入口 <span>我创建的 3</span></div>
+        <div class="phone"><img src="C-motion-default-c.png" alt="首页"></div>
+        <div class="why">区头 / mini 的「我创建的 3」都是 <b>data-sheet</b>，不跳我的；底部面板在首页上下文里打开。</div>
+      </div>
+      <div class="col">
+        <div class="lab"><b>02</b>我创建的 <span>底部面板</span></div>
+        <div class="phone"><img src="C-home-created-c.png" alt="我创建的"></div>
+        <div class="why">最近 3 条：缩略图/名称/点数/口令/新/已发布；「新建寻宝」进三步，「去我的」看全部；点行看详情。</div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>5 处改动</h2>
+      <ul class="note-list">
+        <li><em>01</em><b>入口</b>：首页区头 + mini 的「我创建的 3」→ 底部面板；不再直接跳「我的」，保留首页上下文。</li>
+        <li><em>02</em><b>面板</b>：标题「我创建的 / 最近 3 条」+ 副标「最近发布 · 口令加入」；3 行：我的秋日寻宝（新）、橘子洲、岳麓山（已发布）。</li>
+        <li><em>03</em><b>行</b>：缩略图 + 名称 + 点数/口令 + 新/已发布 + chevron；点行进详情，tag 切「我创建的 · 公开路线」。</li>
+        <li><em>04</em><b>动作</b>：新建寻宝 → 三步；去「我的」看全部；发布后新路线 prepend、保留最近 3 条，首页/我的/mini 计数 3→4。</li>
+        <li><em>05</em><b>修 sheet bug</b>：`.sheet-wrap` 自身也有 `data-sheet`，点内部按钮会冒泡重新 `openSheet`；改成跳过 `.sheet-wrap`，new/mine 能正常关闭。地图/详情/发布不变，不改代码。</li>
+      </ul>
+      <div class="foot"><span>可点：首页「我创建的 3」→ 面板；行 → 详情；新建 → 三步；去我的 → 我的。</span><span><b>白底 · 品牌居中 · 城市在左</b></span></div>
+    </div>
+  </div>
+</body></html>

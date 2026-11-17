@@ -1,0 +1,375 @@
+/* pages/create/template/index.wxss — C 创建第 1 步：基础信息 + 玩法 + 规则 + 可见性 */
+page {
+  background: #F7F2E4;
+}
+
+.create-page {
+  min-height: 100vh;
+  background: #F7F2E4;
+  color: #2A2A20;
+  box-sizing: border-box;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: #FBF7EA;
+  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
+}
+
+.nav-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-left: 32rpx;
+  padding-right: 32rpx;
+  box-sizing: border-box;
+}
+
+.ttl {
+  flex: 1;
+  min-width: 0;
+  font-size: 32rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: #096540;
+}
+
+.step-pill {
+  flex-shrink: 0;
+  padding: 6rpx 14rpx;
+  background: #EAF6ED;
+  border-radius: 999rpx;
+  font-size: 18rpx;
+  font-weight: 800;
+  color: #096540;
+}
+
+.body {
+  padding: 24rpx 32rpx calc(60rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.kicker {
+  font-size: 19rpx;
+  font-weight: 800;
+  letter-spacing: 3rpx;
+  color: #F7860D;
+}
+
+.h1 {
+  margin-top: 8rpx;
+  font-size: 42rpx;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #2A2A20;
+}
+
+.sub {
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #6F6B55;
+}
+
+.card {
+  margin-top: 18rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(61, 54, 36, 0.05);
+  box-sizing: border-box;
+}
+
+.form {
+  padding: 4rpx 22rpx;
+}
+
+.field {
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F1EAD8;
+}
+
+.field.last {
+  border-bottom: 0;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8rpx;
+  font-size: 19rpx;
+  color: #8A8A76;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  font-size: 27rpx;
+  color: #2A2A20;
+  box-sizing: border-box;
+}
+
+.input {
+  height: 56rpx;
+  line-height: 56rpx;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.textarea {
+  min-height: 70rpx;
+  line-height: 1.5;
+}
+
+.input.focus,
+.textarea.focus {
+  color: #096540;
+}
+
+.ph {
+  color: #A49A82;
+}
+
+.venue-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56rpx;
+}
+
+.venue-name {
+  font-size: 26rpx;
+  color: #2A2A20;
+}
+
+.chev {
+  color: #B7AE98;
+  font-size: 30rpx;
+}
+
+.sec {
+  margin: 30rpx 4rpx 12rpx;
+}
+
+.sec b {
+  font-size: 23rpx;
+  font-weight: 800;
+  letter-spacing: 3rpx;
+  color: #096540;
+}
+
+/* 玩法 */
+.play-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.play-card {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 18rpx 20rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 20rpx;
+  box-sizing: border-box;
+}
+
+.play-card.on {
+  border-color: #1EB64B;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3rpx rgba(30, 182, 75, 0.1);
+}
+
+.play-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #1EB64B;
+  flex-shrink: 0;
+}
+
+.play-mid {
+  flex: 1;
+  min-width: 0;
+}
+
+.play-mid b {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #2A2A20;
+}
+
+.play-mid text {
+  display: block;
+  margin-top: 3rpx;
+  font-size: 19rpx;
+  line-height: 1.4;
+  color: #6F6B55;
+}
+
+.radio {
+  width: 34rpx;
+  height: 34rpx;
+  border: 2rpx solid #D8C9A8;
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.radio.on {
+  border: 10rpx solid #096540;
+}
+
+/* 规则 */
+.rules {
+  padding: 0 22rpx;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #F1EAD8;
+  font-size: 24rpx;
+  color: #2A2A20;
+}
+
+.rule.last {
+  border-bottom: 0;
+}
+
+.rule-val {
+  font-weight: 800;
+  color: #096540;
+}
+
+.rule-mid {
+  flex: 1;
+  min-width: 0;
+}
+
+.rule-desc {
+  display: block;
+  margin-top: 3rpx;
+  font-size: 18rpx;
+  color: #8A8A76;
+}
+
+.switch {
+  width: 76rpx;
+  height: 44rpx;
+  padding: 4rpx;
+  background: #E9E2D2;
+  border-radius: 999rpx;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.switch.on {
+  background: #096540;
+}
+
+.switch-dot {
+  width: 36rpx;
+  height: 36rpx;
+  background: #FFFFFF;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.switch.on .switch-dot {
+  transform: translateX(32rpx);
+}
+
+/* 可见性 */
+.vis-row {
+  display: flex;
+  gap: 14rpx;
+}
+
+.vis-card {
+  flex: 1;
+  padding: 18rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 20rpx;
+  box-sizing: border-box;
+}
+
+.vis-card.on {
+  border-color: #1EB64B;
+  box-shadow: 0 0 0 3rpx rgba(30, 182, 75, 0.1);
+}
+
+.vis-card b {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #2A2A20;
+}
+
+.vis-card text {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  line-height: 1.4;
+  color: #6F6B55;
+}
+
+/* 协议 */
+.agree {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 24rpx;
+  font-size: 19rpx;
+  color: #6F6B55;
+}
+
+.check {
+  width: 30rpx;
+  height: 30rpx;
+  margin-right: 10rpx;
+  border: 2rpx solid #D8C9A8;
+  border-radius: 8rpx;
+  box-sizing: border-box;
+}
+
+.check.on {
+  background: #096540;
+  border-color: #096540;
+}
+
+.agree-link {
+  margin-left: 6rpx;
+  color: #096540;
+  font-weight: 700;
+}
+
+.cta {
+  margin-top: 26rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  text-align: center;
+  background: #096540;
+  border-radius: 999rpx;
+  color: #FFFFFF;
+  font-size: 29rpx;
+  font-weight: 800;
+  box-shadow: 0 6rpx 0 #064A2F;
+}
+
+.cta.off {
+  background: #E9E2D2;
+  color: #A49A82;
+  box-shadow: none;
+}

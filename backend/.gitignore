@@ -1,0 +1,5 @@
+.gopath/
+.gocache/
+data/
+.env
+*.test

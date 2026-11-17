@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=375, initial-scale=1, viewport-fit=cover">
+<title>寻宝趣 · C 户外行动台 · APP 原型</title>
+<style>
+  :root{--green:#1eb64b;--deep:#096540;--orange:#f7860d;--ink:#2a2a20;--cream:#f7f2e4;--paper:#f2edda;--line:#e3d9c1;--muted:#6f6b55;--brown:#c09a68;--soft:#fbf7ea}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:flex-start;padding:36px 0 44px;-webkit-font-smoothing:antialiased}
+  .device{width:375px;height:812px;background:var(--cream);border-radius:36px;overflow:hidden;position:relative;box-shadow:0 30px 70px rgba(20,32,22,.2),0 4px 14px rgba(20,32,22,.1)}
+  .status{position:absolute;top:0;left:0;right:0;height:44px;padding:15px 24px 0 27px;display:flex;justify-content:space-between;align-items:flex-start;font-size:12px;font-weight:700;z-index:60;background:var(--soft)}
+  .status .icons{display:flex;align-items:center;gap:5px}
+  .status .bars{display:flex;align-items:flex-end;gap:2px}
+  .status .bars i{display:block;width:3px;background:var(--ink);border-radius:1px}
+  .status .bars i:nth-child(1){height:4px}.status .bars i:nth-child(2){height:7px}.status .bars i:nth-child(3){height:10px}
+  .status .battery{width:22px;height:10px;border:1px solid var(--ink);border-radius:3px;position:relative;margin-left:2px}
+  .status .battery:after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:var(--ink);border-radius:1px}
+  .status .battery i{display:block;height:100%;width:70%;background:var(--ink);border-radius:1px}
+  .capsule{position:absolute;top:52px;right:10px;width:87px;height:32px;border:.5px solid #e6e6e6;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:space-evenly;z-index:70}
+  .capsule .d{display:flex;gap:3px}.capsule .d i{width:4px;height:4px;border-radius:50%;background:#1d2a1c}
+  .capsule .s{width:.5px;height:18px;background:#e6e6e6}
+  .capsule .r{width:14px;height:14px;border:1.4px solid #1d2a1c;border-radius:50%;position:relative}
+  .capsule .r:after{content:"";position:absolute;inset:2.5px;border:1.4px solid #1d2a1c;border-radius:50%}
+
+  .screen{position:absolute;inset:0;background:var(--cream);display:none;flex-direction:column;overflow:hidden;padding-top:44px}
+  .screen.active{display:flex}
+  .screen::-webkit-scrollbar{display:none}
+  .nav{position:relative;top:auto;left:0;right:0;flex:0 0 44px;height:44px;display:flex;align-items:center;padding:0 100px 0 16px;background:var(--soft);z-index:50;border-bottom:.5px solid rgba(9,101,64,.08)}
+  .nav .brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;transition:opacity .2s ease,transform .2s ease}
+  .nav .brand img{width:27px;height:27px;margin-right:5px}
+  .nav .brand b{font-size:15px;font-weight:800;color:var(--deep)}
+  .city{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 8px;background:#fff;border:.5px solid #e0d7bf;border-radius:999px;font-size:12px;font-weight:600;color:#2d5a3d;cursor:pointer}
+  .city img{width:11px;height:11px}
+  .city i{width:4px;height:4px;border-right:1px solid #6f8f78;border-bottom:1px solid #6f8f78;transform:rotate(45deg);margin-left:2px;margin-top:-2px}
+  .nav .back{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;color:var(--deep);cursor:pointer;margin-left:-6px}
+  .nav .ttl{font-size:15px;font-weight:800;color:var(--deep);margin-left:4px;white-space:nowrap}
+  .nav .right{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+  .nav .help{width:26px;height:26px;border-radius:50%;border:1px solid #d8cba9;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--deep);margin-left:auto;cursor:pointer}
+  .screen[data-screen="detail"] .nav,.screen[data-screen="play"] .nav{padding-right:100px}
+
+  .home-page{padding:0 16px 24px}
+  /* map */
+  .map-wrap{position:relative;height:320px;margin:0 -16px;background:var(--paper);overflow:hidden;transition:height .28s ease}
+  .map-wrap .map-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .map-slogan{position:absolute;left:16px;top:14px;transition:opacity .2s ease,transform .2s ease;width:184px;padding:10px 11px;background:#fff;border:1px solid rgba(227,217,193,.95);border-radius:12px;box-shadow:0 8px 22px rgba(61,54,36,.12)}
+  .map-slogan small{display:block;font-size:10.5px;font-weight:700;letter-spacing:2px;color:#8b7b5f}
+  .map-slogan h1{margin:4px 0 0;font-size:21px;line-height:1.25;font-weight:800;letter-spacing:.5px;color:var(--deep)}
+  .map-slogan h1 em{font-style:normal;color:var(--orange);margin-left:1px}
+  .map-slogan p{margin:4px 0 0;font-size:10.5px;color:var(--muted)}
+  .map-legend{position:absolute;right:12px;top:14px;transition:opacity .2s ease,transform .2s ease;display:flex;flex-direction:column;gap:4px;font-size:8.5px;color:#5f5b48;z-index:2}
+  .map-legend span{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.88);border-radius:4px;padding:2px 4px;white-space:nowrap}
+  .map-legend i{width:6px;height:6px;border-radius:50%;display:block;background:var(--green)}
+  .map-legend .cur i{background:#fff;border:2px solid var(--orange);width:7px;height:7px}
+  .map-legend .end{color:var(--orange)}
+  .map-stat{position:absolute;right:12px;top:68px;transition:opacity .2s ease,transform .2s ease;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:10px;font-weight:800;color:var(--deep);z-index:2;box-shadow:0 2px 8px rgba(61,54,36,.08)}
+  .map-note{position:absolute;left:14px;bottom:34px;transition:opacity .2s ease,transform .2s ease;font-size:9px;color:#7c6f56;z-index:2}
+
+  .resume{position:relative;z-index:3;margin:-26px 0 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 22px rgba(61,54,36,.12)}
+  .resume .n{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .resume .txt{min-width:0;flex:1}
+  .resume b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .resume .meta{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .dots{display:flex;align-items:center;gap:4px}
+  .dots i{width:7px;height:7px;border-radius:50%;border:1px solid #cfd8c0;background:#fff;display:block}
+  .dots i.done{background:var(--deep);border-color:var(--deep)}
+  .dots i.cur{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 2px rgba(247,134,13,.16)}
+  .resume .btn{margin-left:auto;background:var(--deep);color:#fff;font-size:11.5px;font-weight:700;padding:7px 13px;border-radius:999px;white-space:nowrap;cursor:pointer}
+  .resume .btn:active{transform:scale(.96)}
+
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .actions a{flex:1;height:80px;border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#fff;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+  .actions .g{background:var(--green);box-shadow:0 3px 0 #0b7a3a}
+  .actions .o{background:var(--orange);box-shadow:0 3px 0 #c05f00}
+  .actions a:active{transform:scale(.98);box-shadow:none}
+  .actions .top{display:flex;align-items:center;justify-content:space-between}
+  .actions .ic{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.22);border:.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center}
+  .actions .ic img{width:19px;height:19px}
+  .actions .go{font-size:12px;opacity:.85}
+  .actions .txt b{display:block;font-size:14px;font-weight:800;line-height:1.2}
+  .actions .g .txt span{opacity:.95}
+  .actions .txt span{display:block;font-size:11.5px;opacity:.86;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .actions .o .txt span{opacity:1;font-weight:600}
+
+  .cat-head{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 8px}
+  .cat-head h2{font-size:11px;font-weight:800;letter-spacing:2.5px;color:var(--deep);margin:0}
+  .cat-head span{font-size:10px;color:var(--muted)}
+  .cat-head .cat-all{color:var(--deep);font-weight:700;cursor:pointer}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex-shrink:0;display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:12px;color:#5b5b48;cursor:pointer}
+  .chip i{width:5px;height:5px;border-radius:50%;background:var(--green)}
+  .chip:nth-child(2) i{background:var(--orange)}.chip:nth-child(3) i{background:#c9a24a}.chip:nth-child(4) i{background:#7c9a6a}
+  .chip.on{background:#e9f5e4;border-color:#b9d8c2;color:var(--deep);font-weight:700}
+
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 4px;padding:18px 2px 8px;box-shadow:0 1px 0 rgba(61,54,36,.05)}
+  .sec-head h2{font-size:11px;font-weight:800;letter-spacing:2.5px;color:var(--deep);margin:0}
+  .sec-head > span{font-size:10px;color:var(--muted)}
+  .sec-links{display:flex;align-items:center;gap:8px}
+  .sec-link{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--deep);font-weight:700;cursor:pointer;padding:6px 2px;margin:-6px 0}
+  .sec-link b{font-weight:800}
+  .sec-link .mag{width:9px;height:9px;border:1.2px solid #6f8f78;border-radius:50%;position:relative;display:inline-block}
+  .sec-link .mag:after{content:"";position:absolute;right:-3px;bottom:-2px;width:4px;height:1.2px;background:#6f8f78;transform:rotate(45deg)}
+  .sec-sep{width:1px;height:9px;background:#d8cba9}
+  .route{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px;box-shadow:0 2px 8px rgba(61,54,36,.04);text-decoration:none;color:var(--ink);cursor:pointer;transition:background .12s ease,transform .12s ease}
+  .route:active{background:#fbf6e9;transform:scale(.995)}
+  .route .thumb{width:64px;height:54px;border-radius:8px;background:var(--paper);position:relative;overflow:hidden;flex-shrink:0}
+  .route .thumb svg{position:absolute;inset:0;width:100%;height:100%}
+  .route .txt{min-width:0;flex:1}
+  .route b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .route .meta{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+  .route:after{content:"›";font-size:15px;line-height:1;color:#b3a888;flex-shrink:0;margin-left:1px}
+  .chip:active{transform:scale(.97)}
+  .route .tag{font-size:10px;color:#6f6b55;background:#f4f0e2;border-radius:999px;padding:3px 7px;white-space:nowrap;flex-shrink:0}
+  .route-all{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 2px 2px;font-size:11.5px;color:var(--deep);font-weight:700;text-decoration:none;cursor:pointer}
+
+  .join{margin-top:20px;background:#fff;border:1px dashed #d8c9a8;border-radius:14px;padding:13px}
+  .join .jh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+  .join .jh b{font-size:14px;font-weight:800}
+  .join .jh span{font-size:11px;color:var(--muted)}
+  .join-row{display:flex;align-items:center;gap:8px}
+  .code{display:flex;gap:5px;flex:1;justify-content:space-between}
+  .cell{width:34px;height:44px;border:1.5px solid #cbbd9e;border-radius:7px;background:#fbf8ef;display:flex;align-items:center;justify-content:center}
+  .cell.focus{border-color:var(--orange);background:#fff9f0;box-shadow:0 0 0 3px rgba(247,134,13,.12)}
+  .caret{width:1.5px;height:18px;background:var(--orange);animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  .join-btn{width:70px;height:44px;border-radius:7px;background:var(--deep);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .join-btn:active{transform:scale(.97)}
+  .join-hint{margin-top:8px;font-size:11px;color:var(--muted)}
+  .foot{display:flex;justify-content:space-between;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+  .foot b{color:var(--deep)}
+
+  /* tabbar */
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;border-top:.5px solid #e6e0d2;display:flex;align-items:flex-start;padding-top:6px;z-index:55;box-shadow:0 -4px 16px rgba(61,54,36,.05)}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;color:#8a8a76;cursor:pointer;text-decoration:none;position:relative}
+  .tab .badge{position:absolute;left:calc(50% + 5px);top:0;min-width:13px;height:13px;border-radius:999px;background:var(--orange);color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;padding:0 2px;box-sizing:border-box}
+  .tab img{width:22px;height:22px;display:block}
+  .tab.on{color:var(--deep);font-weight:700}
+  .device[data-screen="detail"] .tabbar,.device[data-screen="play"] .tabbar{display:none}
+  .scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:64px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+  .screen[data-screen="detail"] .scroll,.screen[data-screen="play"] .scroll{padding-bottom:0}
+  .screen.active .scroll{animation:screen-in .22s cubic-bezier(.22,1,.36,1)}
+  @keyframes screen-in{from{opacity:.4;transform:translateX(10px)}to{opacity:1;transform:none}}
+  .no-anim *{animation:none!important;transition:none!important}
+  .home-bar{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:110px;height:4px;border-radius:3px;background:rgba(20,32,22,.18);z-index:65;pointer-events:none}
+
+  /* discover */
+  .disc-page{padding:12px 16px 24px}
+  .search-wrap{position:relative}
+  .search-clear{display:none;width:18px;height:18px;border-radius:50%;background:#e9e2d2;color:#6f6b55;font-size:9px;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+  .search-clear.show{display:flex}
+  .search-panel{position:absolute;left:0;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(61,54,36,.14);padding:12px;z-index:30;display:none}
+  .search-panel.open{display:block}
+  .sp-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 7px}
+  .sp-head b{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--deep)}
+  .sp-action{font-size:10px;color:var(--muted);cursor:pointer}
+  .sp-sub{font-size:9px;color:#9a8e74}
+  .sp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .sp-chips:last-child{margin-bottom:0}
+  .sp-chip{font-size:11px;color:#5b5b48;background:#f7f2e4;border:1px solid #e9dfc7;border-radius:999px;padding:6px 10px;cursor:pointer}
+  .sp-chip:active{transform:scale(.97)}
+  .sp-empty{font-size:10px;color:#9a8e74;padding:2px 0}
+  .search{height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;display:flex;align-items:center;padding:0 11px;gap:7px;font-size:12px;color:#8a8a76}
+  .search:focus-within{border-color:#b9d8c2;box-shadow:0 0 0 3px rgba(30,182,75,.08)}
+  .search input{flex:1;min-width:0;height:100%;border:none;outline:none;background:transparent;font:inherit;font-size:12px;color:var(--ink);-webkit-appearance:none}
+  .search input::placeholder{color:#8a8a76}
+  .search input::-webkit-search-cancel-button{-webkit-appearance:none}
+  .search .mag{width:13px;height:13px;border:1.5px solid #9a8e74;border-radius:50%;position:relative}
+  .search .mag:after{content:"";position:absolute;right:-4px;bottom:-3px;width:6px;height:1.5px;background:#9a8e74;transform:rotate(45deg)}
+  .disc-filter{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+  .disc-filter::-webkit-scrollbar{display:none}
+  .disc-map{margin-top:12px;height:150px;border-radius:14px;overflow:hidden;position:relative;border:1px solid var(--line);background:var(--paper)}
+  .disc-map svg{position:absolute;inset:0;width:100%;height:100%}
+  .disc-map .pill{position:absolute;left:10px;bottom:10px;background:#fff;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:700;color:var(--deep);border:1px solid var(--line)}
+  .disc-empty{display:none;align-items:center;gap:10px;background:#fff;border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:8px}
+  .disc-empty.show{display:flex}
+  .disc-empty .etxt{flex:1;min-width:0}
+  .disc-empty .etxt b{display:block;font-size:12px;font-weight:700;color:var(--ink)}
+  .disc-empty .etxt span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+  .disc-empty .ecta{background:var(--deep);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:7px 10px;white-space:nowrap;cursor:pointer}
+  .disc-head{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px 8px}
+  .disc-head b{font-size:14px;font-weight:800}
+  .disc-head span{font-size:10px;color:var(--muted)}
+
+  /* detail */
+  .detail-map{height:230px;margin:0;position:relative;background:var(--paper);overflow:hidden}
+  .detail-map svg{position:absolute;inset:0;width:100%;height:100%}
+  .detail-map .tag{position:absolute;left:16px;top:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:10px;font-weight:700;color:var(--deep)}
+  .detail-body{padding:0 16px 100px}
+  .detail-card{position:relative;margin-top:-28px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 10px 26px rgba(61,54,36,.12);z-index:2}
+  .detail-card h1{font-size:21px;line-height:1.25;font-weight:800;margin:0;color:var(--ink)}
+  .detail-card .sub{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .detail-card .sub span{font-size:10px;color:#6f6b55;background:#f4f0e2;border-radius:999px;padding:3px 8px}
+  .stats{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:12px;padding:11px 0}
+  .stats div{flex:1;text-align:center;border-right:1px solid var(--line)}
+  .stats div:last-child{border-right:0}
+  .stats b{display:block;font-size:15px;font-weight:800;color:var(--deep)}
+  .stats span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+  .detail-desc{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 2px 0}
+  .detail-sec{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 8px}
+  .detail-sec b{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--deep)}
+  .detail-sec span{font-size:10px;color:var(--muted)}
+  .station{position:relative;display:flex;gap:10px;padding:0 0 16px 0}
+  .station:before{content:"";position:absolute;left:9px;top:20px;bottom:-2px;border-left:1px dashed #cfd8c0}
+  .station:last-child:before{display:none}
+  .station .dot{width:19px;height:19px;border-radius:50%;border:1.5px solid #cfd8c0;background:#fff;color:var(--muted);font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1}
+  .station.done .dot{background:var(--deep);border-color:var(--deep);color:#fff}
+  .station.cur .dot{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 0 0 3px rgba(247,134,13,.14)}
+  .station .txt b{display:block;font-size:13px;font-weight:700;color:var(--ink);padding-top:1px}
+  .station .txt span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+  .detail-cta{position:sticky;bottom:0;background:linear-gradient(rgba(247,242,228,0),var(--cream) 30%);padding:10px 16px 18px;z-index:6}
+  .detail-cta .btn{height:50px;border-radius:999px;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;box-shadow:0 6px 18px rgba(9,101,64,.22);cursor:pointer}
+  .detail-cta .btn:active{transform:scale(.985)}
+  .detail-cta .tiny{text-align:center;font-size:10px;color:var(--muted);margin-top:7px}
+
+  /* play */
+  .screen[data-screen="play"]{background:var(--paper);padding-bottom:0}
+  .play-map{position:relative;height:330px;overflow:hidden;background:var(--paper)}
+  .play-map svg{position:absolute;inset:0;width:100%;height:100%}
+  .play-map .dist{position:absolute;left:16px;top:14px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;color:var(--deep);box-shadow:0 4px 12px rgba(61,54,36,.1)}
+  .play-map .you{position:absolute;width:16px;height:16px;border-radius:50%;background:#1e88e5;border:3px solid #fff;box-shadow:0 0 0 6px rgba(30,136,229,.15);left:146px;top:210px}
+  .play-map .you-label{position:absolute;left:104px;top:232px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 6px;font-size:9px;font-weight:700;color:#1e88e5;box-shadow:0 2px 6px rgba(61,54,36,.08)}
+  .play-map .cur4{display:none}
+  .play-map .halo{animation:halo 2.2s ease-in-out infinite}
+  @keyframes halo{0%,100%{opacity:.14}50%{opacity:.34}}
+  .play-map .you{animation:you 2.4s ease-in-out infinite}
+  @keyframes you{0%,100%{box-shadow:0 0 0 6px rgba(30,136,229,.15)}50%{box-shadow:0 0 0 11px rgba(30,136,229,.05)}}
+  .play-map.checked .cur3{display:none}
+  .play-map.checked .cur4{display:block}
+  .play-footnote{text-align:center;font-size:9px;color:#9a8e74;margin-top:9px}
+  .play-sheet{position:relative;margin-top:-28px;background:#fff;border-radius:20px 20px 0 0;padding:10px 16px 18px;min-height:394px;box-shadow:0 -10px 30px rgba(61,54,36,.14);z-index:3}
+  .handle{width:38px;height:4px;border-radius:3px;background:#e0d6c2;margin:0 auto 12px}
+  .play-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--orange)}
+  .play-sheet h2{font-size:22px;line-height:1.25;font-weight:800;margin:4px 0 0;color:var(--ink)}
+  .clue{font-size:14px;line-height:1.7;color:#4a4a3c;margin-top:12px}
+  .reward{display:flex;align-items:center;gap:7px;margin-top:12px;background:#fbf7ec;border:1px solid #ece2cd;border-radius:10px;padding:9px 10px;font-size:11px;color:#6f6b55}
+  .reward .gem{width:14px;height:14px;background:var(--green);transform:rotate(45deg);border-radius:3px;display:block}
+  .play-row{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:11px;color:var(--muted)}
+  .play-row b{font-size:16px;color:var(--deep);font-weight:800}
+  .play-cta{height:52px;border-radius:999px;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;margin-top:12px;cursor:pointer;box-shadow:0 6px 18px rgba(9,101,64,.22);transition:transform .12s ease}
+  .play-cta:active{transform:scale(.985)}
+  .play-cta.done{background:#e9f5e4;color:var(--deep);box-shadow:none;border:1px solid #b9d8c2}
+  .play-link{text-align:center;font-size:10px;color:var(--muted);margin-top:9px}
+  .success{display:none;margin-top:12px;background:#e9f5e4;border:1px solid #b9d8c2;border-radius:10px;padding:9px 10px;font-size:11px;color:var(--deep);font-weight:700}
+  .success.on{display:block;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* bag */
+  .bag-page{padding:12px 16px 24px}
+  .seg{display:flex;background:#efe8d6;border-radius:999px;padding:3px}
+  .seg span{flex:1;text-align:center;font-size:11px;padding:6px 0;border-radius:999px;color:#6f6b55;cursor:pointer}
+  .seg span.on{background:#fff;color:var(--deep);font-weight:800;box-shadow:0 2px 6px rgba(61,54,36,.08)}
+  .bag-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+  .bag-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;position:relative}
+  .bag-card .token{width:38px;height:38px;margin:2px auto 6px;display:flex;align-items:center;justify-content:center}
+  .token.gem{background:var(--green);transform:rotate(45deg);border-radius:6px;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
+  .token.star{color:var(--orange);font-size:34px;line-height:1}
+  .token.stone{width:36px;height:36px;border-radius:50%;background:#d8c9a8;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+  .bag-card b{display:block;font-size:11px;font-weight:700;color:var(--ink)}
+  .bag-card span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+  .bag-card .badge{position:absolute;right:6px;top:6px;font-size:8px;font-weight:700;color:#fff;background:var(--orange);border-radius:999px;padding:1px 4px}
+  .bag-synth{margin-top:14px;background:#fff;border:1px dashed #d8c9a8;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px}
+  .bag-synth .txt{flex:1;font-size:11px;color:var(--muted);line-height:1.6}
+  .bag-synth .txt b{display:block;font-size:12px;color:var(--ink)}
+  .bag-synth .btn{background:var(--deep);color:#fff;font-size:11px;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer}
+  .bag-hint{font-size:10px;color:var(--muted);margin:10px 2px 0}
+  .bag-synth .btn.ghost{background:#f4f0e2;color:#8a7a58;font-weight:700}
+  .bag-sec{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 8px}
+  .bag-sec b{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--deep)}
+  .bag-sec span{font-size:10px;color:var(--muted)}
+  .bag-get{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:7px}
+  .bag-get .g{width:26px;height:26px;border-radius:8px;background:#f4f0e2;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--orange);flex-shrink:0}
+  .bag-get .g.gem{background:var(--green);transform:rotate(45deg);border-radius:5px;width:18px;height:18px;margin:4px}
+  .bag-get .txt, .bag-get div{min-width:0}
+  .bag-get b{display:block;font-size:11px;font-weight:700}
+  .bag-get span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+  .bag-get .plus{margin-left:auto;font-size:11px;font-weight:800;color:var(--deep);flex-shrink:0}
+
+  .atlas{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+  .atlas-slot{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 5px 8px;text-align:center}
+  .atlas-slot .token{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 auto 5px;font-size:20px}
+  .atlas-slot .token.gem{width:20px;height:20px;margin:2px auto 7px;border-radius:4px}
+  .atlas-slot .token.stone{width:22px;height:22px;margin:1px auto 6px}
+  .atlas-slot b{display:block;font-size:9px;color:var(--ink);font-weight:700}
+  .atlas-slot.locked{background:#fbf8ef;border-style:dashed;color:#b3a888}
+  .atlas-slot.locked b{color:#a99a7c}
+  .atlas-slot .q{width:24px;height:24px;border-radius:50%;border:1px dashed #cdbd9e;color:#b3a888;display:flex;align-items:center;justify-content:center;font-size:11px;margin:1px auto 6px;background:#fff}
+
+  /* mine */
+  .mine-page{padding:12px 16px 24px}
+  .profile{display:flex;align-items:center;gap:12px}
+  .avatar{width:58px;height:58px;border-radius:50%;background:#e9f5e4;border:1px solid #cfe4cf;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .avatar img{width:38px;height:38px}
+  .profile b{display:block;font-size:17px;font-weight:800}
+  .profile span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+  .mine-stats{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:14px;padding:11px 0}
+  .mine-stats div{flex:1;text-align:center;border-right:1px solid var(--line)}
+  .mine-stats div:last-child{border-right:0}
+  .mine-stats b{display:block;font-size:15px;font-weight:800;color:var(--deep)}
+  .mine-stats span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+  .mine-sec{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 8px}
+  .mine-sec b{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--deep)}
+  .mine-sec span{font-size:10px;color:var(--muted)}
+  .mine-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:7px;font-size:12px;color:var(--ink);cursor:pointer}
+  .mine-row .ic{width:24px;height:24px;border-radius:7px;background:#f4f0e2;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--deep)}
+  .mine-row .arrow{margin-left:auto;color:#a49a82;font-size:14px}
+  .mine-foot{text-align:center;font-size:10px;color:#9a8e74;margin:26px 0 4px;letter-spacing:.3px}
+
+  .my-route{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+  .my-route .mr-art{width:52px;height:52px;border-radius:8px;overflow:hidden;background:var(--paper);flex-shrink:0}
+  .my-route .mr-art svg{width:100%;height:100%;display:block}
+  .my-route .mr-txt{flex:1;min-width:0}
+  .mr-name{display:flex;align-items:center;gap:5px}
+  .mr-name b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mr-name .new{font-size:8px;font-weight:800;color:#fff;background:var(--orange);border-radius:999px;padding:1px 4px;flex-shrink:0}
+  .my-route .mr-txt>span{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+  .mr-arrow{margin-left:auto;color:#a49a82;font-size:16px;flex-shrink:0}
+  .route .tag.mine{background:#e9f5e4;color:var(--deep);border:1px solid #cfe4cf}
+  .saved{display:inline-block;margin-top:5px;color:var(--deep);font-weight:700}
+
+  .nav .nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:800;color:var(--deep);opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .screen[data-screen="home"].mini .nav .brand{opacity:0;transform:translate(-50%,-50%) translateY(-4px)}
+  .screen[data-screen="home"].mini .nav .nav-title{opacity:1}
+  .home-mini{position:absolute;left:0;right:0;top:88px;height:44px;padding:0 16px;display:none;align-items:center;justify-content:flex-end;background:var(--soft);border-bottom:.5px solid rgba(9,101,64,.08);z-index:16}
+  .home-mini b{font-size:11px;font-weight:800;letter-spacing:2.5px;color:var(--deep)}
+  .screen[data-screen="home"].mini .home-mini{display:flex}
+  .screen[data-screen="home"].map-compact .map-wrap{height:150px}
+  .screen[data-screen="home"].map-compact .map-slogan,
+  .screen[data-screen="home"].map-compact .map-legend,
+  .screen[data-screen="home"].map-compact .map-stat,
+  .screen[data-screen="home"].map-compact .map-note{opacity:0;transform:translateY(-4px);pointer-events:none}
+  .screen[data-screen="home"].scrolled .nav{box-shadow:0 2px 10px rgba(61,54,36,.06)}
+
+  /* create flow */
+  .screen[data-screen="create"],.screen[data-screen="published"]{padding-bottom:0}
+  .device[data-screen="create"] .tabbar,.device[data-screen="published"] .tabbar{display:none}
+  .screen[data-screen="create"] .scroll{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+  .screen[data-screen="published"] .scroll{padding-bottom:0}
+  .screen[data-screen="create"] .create-page{flex:1;overflow-y:auto;scrollbar-width:none;padding:14px 16px 20px}
+  .screen[data-screen="create"] .create-page::-webkit-scrollbar{display:none}
+  .step-label{margin-left:auto;margin-right:2px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px}
+  .step{display:none}
+  .step.active{display:block;animation:step-in .22s ease}
+  @keyframes step-in{from{opacity:.4;transform:translateX(8px)}to{opacity:1;transform:none}}
+  .step-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--orange)}
+  .step-title{font-size:24px;line-height:1.25;font-weight:800;margin:5px 0 0;color:var(--ink)}
+  .step-sub{font-size:11px;line-height:1.6;color:var(--muted);margin:6px 0 0}
+  .tpl-cards{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  .tpl-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;position:relative}
+  .tpl-card.on{border-color:var(--green);background:#f5fbf1;box-shadow:0 0 0 2px rgba(30,182,75,.08)}
+  .tc-art{width:58px;height:58px;border-radius:9px;overflow:hidden;flex-shrink:0;background:var(--paper);display:block}
+  .tc-art svg{width:100%;height:100%;display:block}
+  .tc-txt{flex:1;min-width:0}
+  .tc-txt b{display:block;font-size:14px;font-weight:800}
+  .tc-txt span{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+  .tc-check{width:18px;height:18px;border-radius:50%;border:1.5px solid #d8cba9;color:transparent;font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tpl-card.on .tc-check{background:var(--green);border-color:var(--green);color:#fff}
+  .step-note{font-size:10px;color:#9a8e74;margin-top:12px;line-height:1.6}
+  .create-tip{display:flex;gap:9px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:14px}
+  .create-tip .tip-ic{width:24px;height:24px;border-radius:50%;background:#e9f5e4;color:var(--deep);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+  .create-tip b{display:block;font-size:11px;font-weight:700;color:var(--ink)}
+  .create-tip span{display:block;font-size:9px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .create-map{position:relative;height:230px;margin-top:14px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--paper);cursor:crosshair}
+  .create-map .create-bg,.create-map .pin-layer{position:absolute;inset:0;width:100%;height:100%}
+  .create-map .map-hint{position:absolute;left:8px;top:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:9px;font-weight:700;color:var(--deep);z-index:3;pointer-events:none}
+  .pin{position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--deep);color:var(--deep);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);z-index:4;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(61,54,36,.18)}
+  .pin.start{border-color:var(--green);color:var(--green)}
+  .pin.mid{border-color:var(--orange);color:var(--orange)}
+  .pin.end{border-color:var(--deep);color:var(--deep)}
+  .pin.on{box-shadow:0 0 0 4px rgba(247,134,13,.2),0 2px 6px rgba(61,54,36,.18);transform:translate(-50%,-50%) scale(1.1)}
+  .point-head{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 7px}
+  .point-head b{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--deep)}
+  .point-head span{font-size:10px;color:var(--muted)}
+  .point-list{display:flex;flex-direction:column;gap:6px}
+  .point-row{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+  .point-row.on{border-color:var(--green);background:#f5fbf1}
+  .pd{width:22px;height:22px;border-radius:50%;background:var(--deep);color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pd.mid{background:var(--orange)}.pd.start{background:var(--green)}
+  .point-row .txt{flex:1;min-width:0}
+  .point-row .txt b{display:block;font-size:12px;font-weight:700}
+  .point-row .txt span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+  .point-row .edit{color:#a49a82;font-size:13px}
+  .add-point{height:40px;border:1px dashed #cfc1a3;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--deep);margin-top:8px;cursor:pointer;background:#fbf8ef}
+  .create-cta{position:sticky;bottom:0;background:linear-gradient(rgba(247,242,228,0),var(--cream) 30%);padding:10px 16px 18px;z-index:10}
+  .create-cta .btn{height:50px;border-radius:999px;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;box-shadow:0 6px 18px rgba(9,101,64,.22);cursor:pointer}
+  .create-cta .tiny{text-align:center;font-size:10px;color:var(--muted);margin-top:7px}
+  .pub-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:14px}
+  .field-label{display:block;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;margin:10px 0 5px}
+  .field-label:first-child{margin-top:0}
+  .pub-input{width:100%;height:38px;border:1px solid #d8cba9;border-radius:8px;background:#fbf8ef;padding:0 9px;font:inherit;font-size:12px;color:var(--ink);outline:none}
+  .pub-input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(247,134,13,.1)}
+  .pub-chips{display:flex;gap:6px}
+  .pub-chips .chip{height:28px;font-size:10px}
+  .seg2{display:flex;background:#f0e9d8;border-radius:999px;padding:3px}
+  .seg2 span{flex:1;text-align:center;font-size:10px;padding:5px 0;border-radius:999px;color:var(--muted);cursor:pointer}
+  .seg2 span.on{background:#fff;color:var(--deep);font-weight:800;box-shadow:0 1px 4px rgba(61,54,36,.08)}
+  .pub-code{display:flex;align-items:center;justify-content:space-between;margin-top:12px;background:#fbf8ef;border:1px dashed #d8c9a8;border-radius:9px;padding:8px 10px}
+  .pub-code span{font-size:9px;color:var(--muted);display:block}
+  .pub-code b{font-size:18px;letter-spacing:4px;color:var(--deep);font-weight:800;display:block;margin-top:1px}
+  .pub-code .refresh{font-size:10px;color:var(--orange);font-weight:700;cursor:pointer}
+  .pub-summary{display:flex;gap:6px;margin-top:10px;font-size:10px;color:var(--muted)}
+  .pub-summary span{background:#f4f0e2;border-radius:999px;padding:3px 8px}
+  .published-page{padding:28px 18px 30px;text-align:center}
+  .pub-mark{width:76px;height:76px;border-radius:50%;background:var(--green);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin:10px auto 0;box-shadow:0 10px 24px rgba(30,182,75,.25)}
+  .published-page h1{font-size:24px;font-weight:800;margin:15px 0 0;color:var(--ink)}
+  .published-page .sub{font-size:11px;line-height:1.7;color:var(--muted);margin:7px 0 0}
+  .pub-big-code{margin:18px auto 0;background:#fff;border:1px dashed #d8c9a8;border-radius:14px;padding:13px;max-width:300px}
+  .pub-big-code span{font-size:10px;color:var(--muted)}
+  .pub-big-code b{display:block;font-size:30px;letter-spacing:7px;color:var(--deep);font-weight:800;margin-top:4px}
+  .pub-actions{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+  .pub-actions .btn{height:48px;border-radius:999px;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;cursor:pointer}
+  .pub-actions .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--deep)}
+  .pub-actions .btn.text{background:transparent;color:var(--muted);font-weight:600;height:34px;box-shadow:none;border:none}
+  .published-hint{font-size:9px;color:#9a8e74;margin-top:12px;line-height:1.6}
+
+  .point-sheet{padding-bottom:20px}
+  .pt-type{font-size:10px;color:var(--orange);font-weight:700;margin:-3px 0 10px}
+  .pub-textarea{width:100%;min-height:74px;border:1px solid #d8cba9;border-radius:8px;background:#fbf8ef;padding:8px 9px;font:inherit;font-size:12px;line-height:1.6;color:var(--ink);outline:none;resize:none}
+  .pub-textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(247,134,13,.1)}
+  .clue-count{text-align:right;font-size:9px;color:var(--muted);margin-top:3px}
+  .photo-tile{display:flex;align-items:center;gap:9px;border:1px dashed #cfc1a3;border-radius:9px;background:#fbf8ef;padding:9px 10px;cursor:pointer}
+  .photo-tile .ph-ic{width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--deep);font-size:16px;flex-shrink:0}
+  .photo-tile b{display:block;font-size:11px;font-weight:700;color:var(--ink)}
+  .photo-tile span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+  .pt-actions{margin-top:12px}
+  .pt-actions .btn{height:46px;border-radius:999px;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;cursor:pointer}
+  .pt-delete{text-align:center;font-size:11px;color:#c05f00;margin-top:11px;cursor:pointer}
+
+  .created-sheet .sh{gap:8px}
+  .created-sheet .created-count{font-size:10px;color:var(--muted);font-weight:700;margin-left:auto;margin-right:8px}
+  .created-sub{font-size:10px;color:var(--muted);margin:-2px 0 10px}
+  .created-list{display:flex;flex-direction:column;gap:7px}
+  .created-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 10px;cursor:pointer}
+  .created-row .cr-art{width:48px;height:48px;border-radius:8px;overflow:hidden;background:var(--paper);flex-shrink:0}
+  .created-row .cr-art svg{width:100%;height:100%;display:block}
+  .created-row .cr-txt{flex:1;min-width:0}
+  .cr-name{display:flex;align-items:center;gap:5px}
+  .cr-name b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cr-name .new{font-size:8px;font-weight:800;color:#fff;background:var(--orange);border-radius:999px;padding:1px 4px;flex-shrink:0}
+  .created-tag{font-size:8px;font-weight:700;color:#6f6b55;background:#f4f0e2;border-radius:999px;padding:1px 5px;flex-shrink:0}
+  .created-row .cr-txt>span{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+  .cr-arrow{margin-left:auto;color:#a49a82;font-size:15px;flex-shrink:0}
+  .created-actions{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+  .created-actions .btn{height:44px;border-radius:999px;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;cursor:pointer}
+  .created-actions .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--deep)}
+
+  /* sheets */
+  .sheet-wrap{position:absolute;inset:0;z-index:80;display:none}
+  .sheet-wrap.open{display:block}
+  .scrim{position:absolute;inset:0;background:rgba(12,18,14,.48)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;border-top:3px solid var(--ink);padding:14px 16px 18px;box-shadow:0 -14px 32px rgba(0,0,0,.2);transform:translateY(100%);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+  .sheet-wrap.open .sheet{transform:translateY(0)}
+  .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .sh b{font-size:18px;font-weight:800}
+  .sh .x{width:26px;height:26px;border-radius:50%;background:#f1f5ee;color:#6f806b;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .search2{height:38px;border-bottom:1px solid var(--ink);display:flex;align-items:center;font-size:11px;color:#8a8a76;margin-bottom:12px}
+  .city-grid{display:flex;flex-wrap:wrap;gap:6px}
+  .city-cell{width:calc((100% - 12px)/3);height:34px;border:1px solid #e3eae0;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);cursor:pointer}
+  .city-cell.on{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
+  .map-row{margin-top:12px;border-top:1.5px solid var(--ink);padding-top:10px;display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--deep);cursor:pointer}
+  .tpl-list{display:flex;flex-direction:column;gap:7px}
+  .tpl{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer}
+  .tpl .mini{width:38px;height:38px;border-radius:8px;background:var(--paper);position:relative;overflow:hidden;flex-shrink:0}
+  .tpl .mini:before{content:"";position:absolute;left:7px;top:22px;width:24px;height:2px;background:var(--orange);transform:rotate(-18deg)}
+  .tpl .mini:after{content:"";position:absolute;left:7px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+  .tpl b{display:block;font-size:12px;font-weight:700}.tpl span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+  .tpl.on{border-color:var(--green);background:#f4faf1}
+  .sheet-cta{height:46px;border-radius:999px;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;margin-top:12px;cursor:pointer}
+  .toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%) translateY(8px);background:rgba(20,32,22,.9);color:#fff;font-size:11px;padding:8px 13px;border-radius:999px;opacity:0;pointer-events:none;transition:all .2s ease;z-index:90;white-space:nowrap;max-width:320px}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style></head>
+<body>
+<div class="device" data-screen="home">
+  <div class="status"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i></span><span class="battery"><i></i></span></span></div>
+  <div class="capsule"><div class="d"><i></i><i></i><i></i></div><div class="s"></div><div class="r"></div></div>
+
+  <!-- reusable city map -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="citymap" viewBox="0 0 375 340">
+    <rect width="375" height="340" fill="#f2edda"/>
+    <g stroke="#ddd1b6" stroke-width="1" opacity=".95"><path d="M-20 52 L400 28"/><path d="M-20 96 L400 72"/><path d="M-20 140 L400 116"/><path d="M-20 184 L400 160"/><path d="M-20 228 L400 204"/><path d="M-20 272 L400 248"/><path d="M-20 316 L400 292"/><path d="M46 -20 L72 360"/><path d="M104 -20 L130 360"/><path d="M162 -20 L188 360"/><path d="M220 -20 L246 360"/><path d="M278 -20 L304 360"/><path d="M336 -20 L362 360"/></g>
+    <g fill="none" stroke="#c09a68"><path d="M8 236 C42 206 56 166 44 128 C34 96 50 62 86 44" stroke-width="1.1" opacity=".62"/><path d="M28 252 C66 216 80 174 66 132 C54 96 70 58 110 38" stroke-width="1.1" opacity=".5"/><path d="M52 266 C92 226 104 182 90 138 C76 100 94 64 132 44" stroke-width="1.1" opacity=".42"/><path d="M170 26 C148 58 158 92 140 122 C122 152 136 184 118 218" stroke-width="1.1" opacity=".5"/><path d="M198 18 C174 54 184 88 166 118 C148 148 162 180 144 214" stroke-width="1.1" opacity=".4"/><path d="M232 320 C250 280 242 248 258 220 C274 192 266 160 282 134" stroke-width="1.1" opacity=".4"/><path d="M12 214 C38 196 74 198 96 220 C118 242 102 274 66 282 C34 290 8 266 12 214Z" stroke-width="0" fill="#d8e4c4" opacity=".85"/></g>
+    <path d="M300 -20 C286 40 318 76 304 126 C290 176 318 216 300 340" fill="none" stroke="#bfdde6" stroke-width="34" opacity=".78"/><path d="M300 -20 C286 40 318 76 304 126 C290 176 318 216 300 340" fill="none" stroke="#e9f4f6" stroke-width="4" opacity=".8"/>
+    <path d="M300 166 C310 178 312 198 306 216 C300 232 292 228 291 210 C290 192 292 178 300 166Z" fill="#d8e4c4" stroke="#b9c9a3" stroke-width="1"/>
+    <path d="M18 62 C44 34 92 30 112 56 C132 82 116 118 92 128 C64 140 34 122 26 98Z" fill="#d8e4c4" opacity=".9"/>
+    <path d="M196 26 C224 12 272 18 288 42 C304 66 292 98 266 108 C238 120 208 104 200 78Z" fill="#d8e4c4" opacity=".95" stroke="#b9c9a3" stroke-width="1"/>
+    <path d="M216 100 C226 86 234 80 240 80 C252 80 258 84 264 88 C272 94 274 102 272 108 C270 116 260 122 248 122" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M216 100 C226 86 234 80 240 80 C252 80 258 84 264 88 C272 94 274 102 272 108 C270 116 260 122 248 122" fill="none" stroke="#f7860d" stroke-width="3.2" stroke-dasharray="7 5" stroke-linecap="round"/>
+    <circle cx="216" cy="100" r="6" fill="#1eb64b" stroke="#fff" stroke-width="2"/><circle cx="240" cy="80" r="4.5" fill="#096540" stroke="#fff" stroke-width="2"/><circle cx="264" cy="88" r="10" fill="#f7860d" opacity=".14"/><circle cx="264" cy="88" r="6" fill="#fff" stroke="#f7860d" stroke-width="3"/><circle cx="264" cy="88" r="2.5" fill="#f7860d"/><circle cx="272" cy="108" r="4.5" fill="#fff" stroke="#096540" stroke-width="2"/><circle cx="248" cy="122" r="4.5" fill="#fff" stroke="#096540" stroke-width="2"/><text x="253" y="117" font-size="12" fill="#f7860d">★</text>
+    <g font-family="-apple-system,PingFang SC,sans-serif" font-size="10" fill="#6e735b"><text x="234" y="30">烈士公园</text><text x="44" y="252">岳麓山</text><text x="128" y="264">五一广场</text><text x="292" y="152" transform="rotate(78 292 152)">湘江</text><text x="298" y="204" font-size="9">橘子洲</text></g>
+    
+  </symbol></defs></svg>
+
+  <!-- HOME -->
+  <section class="screen active" data-screen="home">
+    <div class="nav"><div class="city" data-sheet="city"><img src="{{CITYPIN}}"><span class="city-label">长沙</span><i></i></div><div class="brand"><img src="{{LOGO}}"><b>寻宝趣</b></div><div class="nav-title">同城路线</div></div>
+    <div class="home-mini"><div class="sec-links"><span class="sec-link" data-sheet="created">我创建的 <b id="homeMiniCount">3</b></span><span class="sec-sep"></span><span class="sec-link sec-search" data-go="discover" data-reset="1" data-focus="search"><span class="mag"></span>搜索</span></div></div>
+    <div class="scroll" id="homeScroll">
+    <div class="home-page">
+      <div class="map-wrap">
+        <svg class="map-svg" viewBox="0 0 375 340" preserveAspectRatio="xMidYMin slice"><use href="#citymap"/></svg>
+        <div class="map-legend"><span><i></i>起点</span><span class="cur"><i></i>当前</span><span class="end">★ 终点</span></div>
+        <div class="map-stat">5 站 · 1.4km</div>
+        <div class="map-note">示意图 · 非导航地图</div>
+        <div class="map-slogan"><small>今日路线</small><h1>不知道去哪？<br>寻宝去<em>！</em></h1><p>选一条路线，边走边找。</p></div>
+      </div>
+      <div class="resume" data-go="play"><div class="n">3</div><div class="txt"><b>烈士公园 · 秋日寻宝</b><div class="meta"><span>第 3 站 · 大草坪</span><span class="dots"><i class="done"></i><i class="done"></i><i class="cur"></i><i></i><i></i></span><span>还剩 2 站</span></div></div><div class="btn">继续 →</div></div>
+      <div class="actions">
+        <a class="g" data-go="create"><div class="top"><span class="ic"><img src="{{CREATE}}"></span><span class="go">→</span></div><div class="txt"><b>创建寻宝</b><span>3 步创建，约 2 分钟</span></div></a>
+        <a class="o" data-go="discover" data-reset="1"><div class="top"><span class="ic"><img src="{{DISCOVER}}"></span><span class="go">→</span></div><div class="txt"><b>发现路线</b><span>同城好路线，一键出发</span></div></a>
+      </div>
+      <div class="cat-head"><h2>按玩法</h2><span class="cat-all" data-go="discover" data-reset="1">全部 →</span></div>
+      <div class="chips"><span class="chip" data-home-filter="亲子"><i></i>亲子寻宝</span><span class="chip" data-home-filter="城市"><i></i>城市藏宝</span><span class="chip" data-home-filter="组队"><i></i>多人组队</span><span class="chip" data-home-filter="爬山"><i></i>爬山徒步</span></div>
+      <div class="sec-head"><h2>同城路线 · 长沙</h2><div class="sec-links"><span class="sec-link" data-sheet="created">我创建的 <b id="homeCreatedCount">3</b></span><span class="sec-sep"></span><span class="sec-link sec-search" data-go="discover" data-reset="1" data-focus="search"><span class="mag"></span>搜索</span></div></div>
+      <a class="route" data-route="烈士公园 · 秋日寻宝" data-go="detail"><div class="thumb"><svg viewBox="0 0 64 54"><rect width="64" height="54" fill="#f2edda"/><path d="M4 44 C18 36 22 24 36 20 C48 16 52 10 62 8" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M10 50 C24 40 28 30 40 26 C50 22 54 16 62 16" fill="none" stroke="#c09a68" stroke-width="1" opacity=".45"/><path d="M8 44 C22 34 26 26 38 24 C48 22 52 16 58 14" fill="none" stroke="#fff" stroke-width="5"/><path d="M8 44 C22 34 26 26 38 24 C48 22 52 16 58 14" fill="none" stroke="#f7860d" stroke-width="2.4"/><circle cx="8" cy="44" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="txt"><b>烈士公园 · 秋日寻宝</b><span class="meta">5 个点 · 1.4km · 约 1 小时</span></div><span class="tag">亲子</span></a>
+      <a class="route" data-route="岳麓山 · 枫叶寻宝" data-go="detail"><div class="thumb"><svg viewBox="0 0 64 54"><rect width="64" height="54" fill="#f2edda"/><path d="M4 46 C18 38 20 26 30 22 C42 18 44 10 58 8" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M10 50 C22 42 26 30 34 26 C44 22 48 16 58 16" fill="none" stroke="#c09a68" stroke-width="1" opacity=".45"/><path d="M10 48 C22 40 26 30 34 26 C44 22 48 16 58 16" fill="none" stroke="#fff" stroke-width="5"/><path d="M10 48 C22 40 26 30 34 26 C44 22 48 16 58 16" fill="none" stroke="#f7860d" stroke-width="2.4"/><circle cx="10" cy="48" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="txt"><b>岳麓山 · 枫叶寻宝</b><span class="meta">6 个点 · 2.4km · 约 2 小时</span></div><span class="tag">爬山</span></a>
+      <a class="route-all" data-go="discover" data-reset="1"><span>查看全部同城路线</span><span>→</span></a>
+      <section class="join"><div class="jh"><b>有口令？直接进</b><span>6 位数字</span></div><div class="join-row"><div class="code"><span class="cell focus"><i class="caret"></i></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></div><div class="join-btn" data-toast="口令由路线创建者提供，向组织者索取">加入</div></div><div class="join-hint">口令由路线创建者提供，向组织者索取</div></section>
+      <div class="foot"><span>寻宝趣 · <b>长沙</b></span><span>示例路线 · 地图为示意图 · 商家活动筹备中</span></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- DISCOVER -->
+  <section class="screen" data-screen="discover">
+    <div class="nav"><div class="back" data-back>‹</div><div class="ttl">发现路线</div></div>
+    <div class="scroll">
+    <div class="disc-page">
+      <div class="search-wrap">
+        <div class="search"><span class="mag"></span><input id="discSearch" type="search" inputmode="search" placeholder="搜路线、地点、玩法" autocomplete="off" aria-label="搜索路线"><span class="search-clear" id="searchClear" aria-label="清空">✕</span></div>
+        <div class="search-panel" id="searchPanel">
+          <div class="sp-head"><b>最近搜索</b><span class="sp-action" id="clearHistory">清空</span></div>
+          <div class="sp-chips" id="recentChips"><span class="sp-empty">搜过的路线会出现在这里</span></div>
+          <div class="sp-head"><b>热门搜索</b><span class="sp-sub">大家都在找</span></div>
+          <div class="sp-chips"><span class="sp-chip" data-hot="烈士公园">烈士公园</span><span class="sp-chip" data-hot="橘子洲">橘子洲</span><span class="sp-chip" data-hot="岳麓山">岳麓山</span><span class="sp-chip" data-hot="观鸟">观鸟</span></div>
+        </div>
+      </div>
+      <div class="disc-filter"><span class="chip on" data-filter="all"><i></i>全部</span><span class="chip" data-filter="亲子"><i></i>亲子</span><span class="chip" data-filter="城市"><i></i>城市</span><span class="chip" data-filter="爬山"><i></i>爬山</span><span class="chip" data-filter="组队"><i></i>组队</span></div>
+      <div class="disc-map"><svg viewBox="0 0 343 150" preserveAspectRatio="none">
+        <rect width="343" height="150" fill="#f2edda"/>
+        <g stroke="#ddd1b6" stroke-width="1" opacity=".9"><path d="M-20 30 L360 18"/><path d="M-20 68 L360 56"/><path d="M-20 106 L360 94"/><path d="M-20 144 L360 132"/><path d="M40 -10 L56 160"/><path d="M96 -10 L112 160"/><path d="M152 -10 L168 160"/><path d="M208 -10 L224 160"/><path d="M264 -10 L280 160"/><path d="M320 -10 L336 160"/></g>
+        <path d="M278 -10 C264 34 288 62 274 100 C260 134 280 150 270 160" fill="none" stroke="#bfdde6" stroke-width="24" opacity=".8"/>
+        <path d="M28 112 C50 96 80 98 96 114 C112 130 96 150 66 152 C38 154 18 136 28 112Z" fill="#d8e4c4" opacity=".8"/>
+        <path d="M200 26 C222 16 258 20 268 38 C278 56 266 74 244 78 C220 82 198 68 200 48Z" fill="#d8e4c4" opacity=".9"/>
+        <path d="M62 62 C92 52 124 70 154 82 C188 96 220 70 248 62 C276 54 296 70 312 82" fill="none" stroke="#fff" stroke-width="5"/><path d="M62 62 C92 52 124 70 154 82 C188 96 220 70 248 62 C276 54 296 70 312 82" fill="none" stroke="#f7860d" stroke-width="2.4" stroke-dasharray="6 5"/>
+        <g font-family="-apple-system,PingFang SC,sans-serif" font-size="9" fill="#6e735b"><text x="24" y="74">岳麓山</text><text x="244" y="30">烈士公园</text><text x="288" y="130">橘子洲</text><text x="160" y="136" font-size="8" fill="#8a7c5f">五一大道</text></g>
+        <g><circle cx="62" cy="62" r="8" fill="#fff" stroke="#096540" stroke-width="2"/><text x="59" y="65" font-size="8" font-weight="700" fill="#096540">1</text>
+          <circle cx="154" cy="82" r="8" fill="#fff" stroke="#f7860d" stroke-width="2"/><text x="151" y="85" font-size="8" font-weight="700" fill="#f7860d">2</text>
+          <circle cx="248" cy="62" r="8" fill="#fff" stroke="#096540" stroke-width="2"/><text x="245" y="65" font-size="8" font-weight="700" fill="#096540">3</text>
+          <circle cx="312" cy="82" r="8" fill="#fff" stroke="#096540" stroke-width="2"/><text x="309" y="85" font-size="8" font-weight="700" fill="#096540">4</text></g>
+      </svg><span class="pill">长沙 · 公开路线</span></div>
+      <div class="disc-group" data-group="mine">
+      <div class="disc-head"><b>我创建的</b><span>最近发布</span></div>
+      <a class="route" id="discoverMine" data-tag="亲子" data-go="detail" data-route="我的秋日寻宝" data-created="1"><div class="thumb"><svg viewBox="0 0 64 54"><rect width="64" height="54" fill="#f2edda"/><path d="M4 44 C18 36 22 24 36 20 C48 16 52 10 62 8" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M8 44 C22 34 26 26 38 24 C48 22 52 16 58 14" fill="none" stroke="#fff" stroke-width="5"/><path d="M8 44 C22 34 26 26 38 24 C48 22 52 16 58 14" fill="none" stroke="#f7860d" stroke-width="2.4"/><circle cx="8" cy="44" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="txt"><b id="discoverMineName">我的秋日寻宝</b><span class="meta" id="discoverMineMeta">3 个点 · 口令 482916</span></div><span class="tag mine" id="discoverMineTag">我创建的</span></a>
+      </div>
+      <div class="disc-group" data-group="all">
+      <div class="disc-head"><b>同城路线</b><span>按距离排序</span></div>
+      <a class="route" data-route="烈士公园 · 秋日寻宝" data-tag="亲子" data-go="detail"><div class="thumb"><svg viewBox="0 0 64 54"><rect width="64" height="54" fill="#f2edda"/><path d="M4 44 C18 36 22 24 36 20 C48 16 52 10 62 8" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M8 44 C22 34 26 26 38 24 C48 22 52 16 58 14" fill="none" stroke="#fff" stroke-width="5"/><path d="M8 44 C22 34 26 26 38 24 C48 22 52 16 58 14" fill="none" stroke="#f7860d" stroke-width="2.4"/><circle cx="8" cy="44" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="txt"><b>烈士公园 · 秋日寻宝</b><span class="meta">5 个点 · 1.4km · 约 1 小时</span></div><span class="tag">亲子</span></a>
+      <a class="route" data-route="岳麓山 · 枫叶寻宝" data-tag="爬山" data-go="detail"><div class="thumb"><svg viewBox="0 0 64 54"><rect width="64" height="54" fill="#f2edda"/><path d="M4 46 C18 38 20 26 30 22 C42 18 44 10 58 8" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M10 48 C22 40 26 30 34 26 C44 22 48 16 58 16" fill="none" stroke="#fff" stroke-width="5"/><path d="M10 48 C22 40 26 30 34 26 C44 22 48 16 58 16" fill="none" stroke="#f7860d" stroke-width="2.4"/><circle cx="10" cy="48" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="txt"><b>岳麓山 · 枫叶寻宝</b><span class="meta">6 个点 · 2.4km · 约 2 小时</span></div><span class="tag">爬山</span></a>
+      <a class="route" data-route="橘子洲 · 江风寻宝" data-tag="城市" data-go="detail"><div class="thumb"><svg viewBox="0 0 64 54"><rect width="64" height="54" fill="#f2edda"/><path d="M6 46 C18 32 30 36 38 26 C46 16 50 20 58 12" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M8 44 C18 30 30 34 38 24 C46 14 50 18 58 12" fill="none" stroke="#fff" stroke-width="5"/><path d="M8 44 C18 30 30 34 38 24 C46 14 50 18 58 12" fill="none" stroke="#f7860d" stroke-width="2.4"/><circle cx="8" cy="44" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="txt"><b>橘子洲 · 江风寻宝</b><span class="meta">4 个点 · 1.1km · 约 45 分钟</span></div><span class="tag">城市</span></a>
+      <a class="route" data-route="洋湖湿地 · 观鸟寻宝" data-tag="亲子" data-go="detail"><div class="thumb"><svg viewBox="0 0 64 54"><rect width="64" height="54" fill="#f2edda"/><path d="M4 42 C16 30 28 34 36 24 C44 14 50 18 60 12" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M6 44 C16 32 28 36 36 26 C44 16 50 20 60 14" fill="none" stroke="#fff" stroke-width="5"/><path d="M6 44 C16 32 28 36 36 26 C44 16 50 20 60 14" fill="none" stroke="#f7860d" stroke-width="2.4"/><circle cx="6" cy="44" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="txt"><b>洋湖湿地 · 观鸟寻宝</b><span class="meta">5 个点 · 1.8km · 约 1.5 小时</span></div><span class="tag">亲子</span></a>
+      </div>
+      <div class="disc-empty"><div class="etxt"><b>这个玩法还没有公开路线</b><span>换个玩法，或者自己发起一条</span></div><div class="ecta" data-go="create">创建一条 →</div></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- DETAIL -->
+  <section class="screen" data-screen="detail">
+    <div class="nav"><div class="back" data-back>‹</div><div class="ttl" id="detailTitle">路线详情</div></div>
+    <div class="scroll">
+    <div class="detail-map"><svg viewBox="0 0 375 230" preserveAspectRatio="none">
+      <rect width="375" height="230" fill="#f2edda"/>
+      <g stroke="#ddd1b6" stroke-width="1" opacity=".9"><path d="M-20 34 L400 22"/><path d="M-20 78 L400 66"/><path d="M-20 122 L400 110"/><path d="M-20 166 L400 154"/><path d="M-20 210 L400 198"/><path d="M44 -10 L60 240"/><path d="M104 -10 L120 240"/><path d="M164 -10 L180 240"/><path d="M224 -10 L240 240"/><path d="M284 -10 L300 240"/><path d="M344 -10 L360 240"/></g>
+      <g fill="none" stroke="#c09a68" opacity=".5"><path d="M20 214 C52 190 64 154 50 120 C38 92 56 60 90 44"/><path d="M44 226 C78 198 90 162 74 126 C60 94 78 60 114 42"/><path d="M196 236 C222 204 214 176 230 150 C246 124 240 96 256 74"/></g>
+      <path d="M330 -10 C316 40 342 74 328 120 C314 164 340 200 324 240" fill="none" stroke="#bfdde6" stroke-width="28" opacity=".8"/>
+      <path d="M196 26 C224 12 272 18 288 42 C304 66 292 98 266 108 C238 120 208 104 200 78Z" fill="#d8e4c4" opacity=".95" stroke="#b9c9a3" stroke-width="1"/>
+      <path d="M60 170 C90 146 124 148 146 166 C168 184 150 212 120 214 C90 216 46 196 60 170Z" fill="#d8e4c4" opacity=".85"/>
+      <path d="M60 170 C122 148 182 154 240 132 C286 114 306 92 330 74" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <path d="M60 170 C122 148 182 154 240 132 C286 114 306 92 330 74" fill="none" stroke="#f7860d" stroke-width="3.2" stroke-dasharray="7 5" stroke-linecap="round"/>
+      <circle cx="60" cy="170" r="6" fill="#1eb64b" stroke="#fff" stroke-width="2"/>
+      <circle cx="120" cy="154" r="4.5" fill="#096540" stroke="#fff" stroke-width="2"/>
+      <circle cx="180" cy="146" r="10" fill="#f7860d" opacity=".14"/><circle cx="180" cy="146" r="6" fill="#fff" stroke="#f7860d" stroke-width="3"/><circle cx="180" cy="146" r="2.5" fill="#f7860d"/>
+      <circle cx="240" cy="132" r="4.5" fill="#fff" stroke="#096540" stroke-width="2"/>
+      <circle cx="330" cy="74" r="4.5" fill="#fff" stroke="#096540" stroke-width="2"/><text x="335" y="69" font-size="12" fill="#f7860d">★</text>
+      <g font-family="-apple-system,PingFang SC,sans-serif" font-size="10" fill="#6e735b"><text x="228" y="32">烈士公园</text><text x="158" y="182">大草坪</text><text x="292" y="60" font-size="9">终点</text><text x="330" y="150" transform="rotate(78 330 150)" font-size="9">湘江</text></g>
+    </svg><span class="tag" id="detailTag">亲子 · 公开路线</span></div>
+    <div class="detail-body">
+      <div class="detail-card"><h1 id="detailName">烈士公园 · 秋日寻宝</h1><div class="sub"><span>亲子</span><span>5 个点</span><span>约 1 小时</span><span>示例路线</span></div>
+        <div class="stats"><div><b>5</b><span>个站点</span></div><div><b>1.4</b><span>公里</span></div><div><b>1h</b><span>预计用时</span></div></div>
+        <div class="detail-desc">沿湖走一圈，找 5 个秋天。到点后才会解锁下一句线索，终点有一枚森林宝石。</div>
+      </div>
+      <div class="detail-sec"><b>路线站点</b><span>第 3 站进行中</span></div>
+      <div class="station done"><div class="dot">1</div><div class="txt"><b>东门集合</b><span>已打卡 · 找到那棵大银杏</span></div></div>
+      <div class="station done"><div class="dot">2</div><div class="txt"><b>湖边凉亭</b><span>已打卡 · 数一数柱子上的字</span></div></div>
+      <div class="station cur"><div class="dot">3</div><div class="txt"><b>大草坪</b><span>现在在这里 · 找最大的香樟树</span></div></div>
+      <div class="station"><div class="dot">4</div><div class="txt"><b>香樟树</b><span>到达后解锁线索</span></div></div>
+      <div class="station"><div class="dot">5</div><div class="txt"><b>终点 · 儿童乐园</b><span>到达后解锁线索</span></div></div>
+    </div>
+    <div class="detail-cta"><div class="btn" data-go="play">继续第 3 站</div><div class="tiny">公开路线 · 口令加入</div></div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" data-screen="play">
+    <div class="nav"><div class="back" data-back>‹</div><div class="ttl" id="playProgress">第 3 站 / 共 5 站</div><div class="help" id="playHelp">?</div></div>
+    <div class="scroll play-scroll">
+    <div class="play-map"><svg viewBox="0 0 375 330" preserveAspectRatio="none">
+      <rect width="375" height="330" fill="#f2edda"/>
+      <g stroke="#ddd1b6" stroke-width="1" opacity=".9"><path d="M-20 38 L400 22"/><path d="M-20 88 L400 72"/><path d="M-20 138 L400 122"/><path d="M-20 188 L400 172"/><path d="M-20 238 L400 222"/><path d="M-20 288 L400 272"/><path d="M42 -10 L58 350"/><path d="M102 -10 L118 350"/><path d="M162 -10 L178 350"/><path d="M222 -10 L238 350"/><path d="M282 -10 L298 350"/><path d="M342 -10 L358 350"/></g>
+      <g fill="none" stroke="#c09a68" opacity=".5"><path d="M20 300 C54 268 60 232 46 198 C34 170 50 142 82 124"/><path d="M40 318 C76 284 84 246 68 212 C54 180 70 150 104 132"/><path d="M300 320 C274 288 284 258 266 232 C248 206 258 176 240 152"/></g>
+      <path d="M40 30 C90 8 150 24 186 58 C222 92 214 142 250 174 C286 206 300 246 286 292 C240 316 160 318 104 300 C54 284 20 248 18 196 C16 144 16 60 40 30Z" fill="#d8e4c4" opacity=".9" stroke="#b9c9a3" stroke-width="1"/>
+      <path d="M270 200 C292 206 306 224 302 246 C298 266 280 276 260 270 C240 264 232 244 238 226 C244 208 252 198 270 200Z" fill="#bfdde6" opacity=".8"/>
+      <path d="M32 300 C72 286 98 258 126 232 C154 206 176 204 198 192 C226 176 244 158 268 152 C292 146 314 124 340 104" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+      <path d="M32 300 C72 286 98 258 126 232 C154 206 176 204 198 192 C226 176 244 158 268 152 C292 146 314 124 340 104" fill="none" stroke="#f7860d" stroke-width="3.6" stroke-dasharray="8 6" stroke-linecap="round"/>
+      <circle cx="32" cy="300" r="6" fill="#1eb64b" stroke="#fff" stroke-width="2"/>
+      <circle cx="98" cy="252" r="4.5" fill="#096540" stroke="#fff" stroke-width="2"/>
+      <g class="cur3"><circle class="halo" cx="198" cy="192" r="12" fill="#f7860d" opacity=".14"/><circle cx="198" cy="192" r="7" fill="#fff" stroke="#f7860d" stroke-width="3.5"/><circle cx="198" cy="192" r="3" fill="#f7860d"/></g>
+      <g class="cur4"><circle class="halo" cx="268" cy="152" r="12" fill="#f7860d" opacity=".14"/><circle cx="268" cy="152" r="7" fill="#fff" stroke="#f7860d" stroke-width="3.5"/><circle cx="268" cy="152" r="3" fill="#f7860d"/></g>
+      <circle cx="340" cy="104" r="4.5" fill="#fff" stroke="#096540" stroke-width="2"/><text x="345" y="99" font-size="12" fill="#f7860d">★</text>
+      <g font-family="-apple-system,PingFang SC,sans-serif" font-size="10" fill="#6e735b"><text x="160" y="166">大草坪</text><text x="264" y="132">香樟树</text><text x="38" y="322" font-size="9">北门</text><text x="262" y="250" font-size="9" fill="#6f8f9a">湖</text></g>
+    </svg><span class="dist" id="playDist">距离 120 米</span><span class="you"></span><span class="you-label">你在这里</span></div>
+    <div class="play-sheet">
+      <div class="handle"></div><div class="play-kicker" id="playKicker">第 3 站 · 大草坪</div><h2 id="playTitle">找那棵最大的香樟树</h2>
+      <div class="clue" id="playClue">看看树下的石头，上面刻着什么字？找到后点「我到了」。</div>
+      <div class="reward"><span class="gem"></span><span id="playReward">本站掉落：森林宝石碎片 ×1</span></div>
+      <div class="success" id="playSuccess">打卡成功 · 获得森林宝石碎片 ×1</div>
+      <div class="play-row"><span>当前距离</span><b id="playMeters">120 米</b></div>
+      <div class="play-cta" id="playCta">我到了</div>
+      <div class="play-link" data-toast="走到站点 20 米内就能打卡；定位不准可用家长确认">定位不准？家长确认到达</div>
+      <div class="play-footnote">退出不会丢进度 · 打卡只在现场生效</div>
+    </div>
+    </div>
+  </section>
+
+  <!-- BAG -->
+  <section class="screen" data-screen="bag">
+    <div class="nav"><div class="ttl">我的背包</div></div>
+    <div class="scroll">
+    <div class="bag-page">
+      <div class="seg"><span class="on">碎片</span><span>道具</span><span>合成</span></div>
+      <div class="bag-grid">
+        <div class="bag-card"><div class="token gem"></div><b>森林宝石</b><span>× 2</span></div>
+        <div class="bag-card"><div class="token star">★</div><b>星星勋章</b><span>× 1</span></div>
+        <div class="bag-card"><div class="token stone"></div><b>宝藏碎片</b><span>× 4</span></div>
+      </div>
+      <div class="bag-synth"><div class="txt"><b>再攒 1 个就能合成</b>森林宝石 2/3 · 还差 1 个碎片</div><div class="btn ghost" data-toast="还差 1 个森林宝石碎片">还差 1 个</div></div>
+      <div class="bag-hint">碎片每 3 个同类可合成 1 个完整道具 · 示例数据</div>
+      <div class="bag-sec"><b>最近获得</b><span>本周</span></div>
+      <div class="bag-get"><span class="g gem"></span><div><b>森林宝石碎片</b><span>烈士公园 · 第 2 站 · 今天 10:24</span></div><span class="plus">+1</span></div>
+      <div class="bag-get"><span class="g star">★</span><div><b>星星勋章碎片</b><span>橘子洲 · 江风寻宝 · 昨天 16:08</span></div><span class="plus">+1</span></div>
+      <div class="bag-sec"><b>碎片图鉴</b><span>3 / 6</span></div>
+      <div class="atlas">
+        <div class="atlas-slot"><span class="token gem"></span><b>森林宝石</b></div>
+        <div class="atlas-slot"><span class="token star">★</span><b>星星勋章</b></div>
+        <div class="atlas-slot"><span class="token stone"></span><b>宝藏碎片</b></div>
+        <div class="atlas-slot locked"><span class="q">?</span><b>待发现</b></div>
+        <div class="atlas-slot locked"><span class="q">?</span><b>待发现</b></div>
+        <div class="atlas-slot locked"><span class="q">?</span><b>待发现</b></div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- MINE -->
+  <section class="screen" data-screen="mine">
+    <div class="nav"><div class="ttl">我的</div></div>
+    <div class="scroll">
+    <div class="mine-page">
+      <div class="profile"><div class="avatar"><img src="{{LOGO}}"></div><div><b>寻宝探索者</b><span>本地记录 · 无需登录</span></div></div>
+      <div class="mine-stats"><div><b id="createdCount">3</b><span>创建路线</span></div><div><b>2</b><span>完成寻宝</span></div><div><b>12</b><span>收集碎片</span></div></div>
+      <div class="mine-sec"><b>我创建的</b><span>最近发布</span></div>
+      <div class="my-route" id="myRouteCard" data-go="detail" data-route="我的秋日寻宝" data-created="1"><div class="mr-art"><svg viewBox="0 0 52 52"><rect width="52" height="52" fill="#f2edda"/><path d="M4 42 C16 36 20 26 32 22 C42 18 46 12 52 10" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M6 42 C18 34 22 26 34 22 C44 18 48 12 52 10" fill="none" stroke="#fff" stroke-width="4"/><path d="M6 42 C18 34 22 26 34 22 C44 18 48 12 52 10" fill="none" stroke="#f7860d" stroke-width="2.2"/><circle cx="6" cy="42" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="mr-txt"><div class="mr-name"><b id="myRouteName">我的秋日寻宝</b><span class="new" id="myRouteNew">新</span></div><span id="myRouteMeta">3 个点 · 口令 482916</span></div><span class="mr-arrow">›</span></div>
+      <div class="mine-sec"><b>我的收藏</b><span>查看全部</span></div>
+      <div class="mine-row" data-go="detail"><span class="ic">★</span>烈士公园 · 秋日寻宝<span class="arrow">›</span></div>
+      <div class="mine-row" data-go="detail"><span class="ic">★</span>橘子洲 · 江风寻宝<span class="arrow">›</span></div>
+      <div class="mine-sec"><b>更多</b><span></span></div>
+      <div class="mine-row" data-toast="帮助中心：创建 / 参加 / 打卡 / 背包"><span class="ic">?</span>帮助中心<span class="arrow">›</span></div>
+      <div class="mine-row" data-toast="寻宝趣 v1.0 · 周末不知道去哪？寻宝去！"><span class="ic">i</span>关于寻宝趣<span class="arrow">›</span></div>
+      <div class="mine-row" data-toast="只在打卡时获取位置，不记录路线"><span class="ic">·</span>隐私说明<span class="arrow">›</span></div>
+      <div class="mine-foot">商家活动功能筹备中 · 寻宝趣 v1.0</div>
+    </div>
+    </div>
+  </section>
+
+  <!-- CREATE FLOW -->
+  <section class="screen" data-screen="create">
+    <div class="nav"><div class="back" id="createBack">‹</div><div class="ttl">创建寻宝</div><div class="step-label" id="createStepLabel">1 / 3</div></div>
+    <div class="scroll">
+      <div class="create-page">
+        <div class="step active" data-step="1">
+          <div class="step-kicker">STEP 1 · 选模板</div>
+          <h1 class="step-title">想做什么样的寻宝？</h1>
+          <p class="step-sub">先选一个模板，点位和线索都可以改。</p>
+          <div class="tpl-cards">
+            <button class="tpl-card on" data-tpl="公园寻宝"><span class="tc-art"><svg viewBox="0 0 58 58"><rect width="58" height="58" fill="#f2edda"/><path d="M4 46 C16 40 22 28 34 24 C44 20 48 12 56 10" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M6 44 C18 38 24 26 36 22 C46 18 50 10 56 8" fill="none" stroke="#fff" stroke-width="4"/><path d="M6 44 C18 38 24 26 36 22 C46 18 50 10 56 8" fill="none" stroke="#f7860d" stroke-width="2.2"/><circle cx="6" cy="44" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></span><span class="tc-txt"><b>公园寻宝</b><span>适合 3—8 岁 · 默认 3 个点</span></span><span class="tc-check">✓</span></button>
+            <button class="tpl-card" data-tpl="徒步寻宝"><span class="tc-art"><svg viewBox="0 0 58 58"><rect width="58" height="58" fill="#f2edda"/><path d="M4 48 C16 36 18 22 30 18 C42 14 44 8 56 6" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M8 50 C18 38 20 24 32 20 C42 16 46 10 56 8" fill="none" stroke="#fff" stroke-width="4"/><path d="M8 50 C18 38 20 24 32 20 C42 16 46 10 56 8" fill="none" stroke="#f7860d" stroke-width="2.2"/><circle cx="8" cy="50" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></span><span class="tc-txt"><b>徒步寻宝</b><span>适合大孩子 · 默认 5 个点</span></span><span class="tc-check">✓</span></button>
+            <button class="tpl-card" data-tpl="生日惊喜"><span class="tc-art"><svg viewBox="0 0 58 58"><rect width="58" height="58" fill="#f2edda"/><path d="M6 46 C18 40 22 28 34 24 C44 20 48 12 56 10" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M6 46 C18 40 22 28 34 24 C44 20 48 12 56 10" fill="none" stroke="#fff" stroke-width="4"/><path d="M6 46 C18 40 22 28 34 24 C44 20 48 12 56 10" fill="none" stroke="#f7860d" stroke-width="2.2"/><circle cx="34" cy="24" r="4" fill="#f7860d" stroke="#fff" stroke-width="1.5"/><text x="30" y="28" font-size="5" fill="#fff">★</text></svg></span><span class="tc-txt"><b>生日惊喜</b><span>终点藏彩蛋 · 默认 4 个点</span></span><span class="tc-check">✓</span></button>
+          </div>
+          <div class="step-note">之后可以加自己的点位、改线索；发布时可以设口令。</div>
+          <div class="create-tip"><span class="tip-ic">✦</span><div><b>一条能分享的路线</b><span>发布后生成 6 位口令，朋友输入就能加入。</span></div></div>
+        </div>
+        <div class="step" data-step="2">
+          <div class="step-kicker">STEP 2 · 标点位</div>
+          <h1 class="step-title">把藏宝点放到地图上</h1>
+          <p class="step-sub">点地图任意位置添加点位；点列表里的点位可以改名/写线索。</p>
+          <div class="create-map" id="createMap">
+            <svg class="create-bg" viewBox="0 0 343 230" preserveAspectRatio="none">
+              <rect width="343" height="230" fill="#f2edda"/>
+              <g stroke="#ddd1b6" stroke-width="1" opacity=".9"><path d="M-20 30 L360 18"/><path d="M-20 68 L360 56"/><path d="M-20 106 L360 94"/><path d="M-20 144 L360 132"/><path d="M-20 182 L360 170"/><path d="M-20 220 L360 208"/><path d="M40 -10 L56 240"/><path d="M100 -10 L116 240"/><path d="M160 -10 L176 240"/><path d="M220 -10 L236 240"/><path d="M280 -10 L296 240"/></g>
+              <g fill="none" stroke="#c09a68" opacity=".5"><path d="M18 208 C50 180 56 148 44 116 C34 88 52 58 86 42"/><path d="M40 220 C72 192 80 160 66 126 C54 94 72 62 108 44"/><path d="M250 224 C276 196 268 166 286 138 C304 110 296 84 312 62"/></g>
+              <path d="M28 40 C86 12 160 18 214 52 C268 86 282 142 254 184 C210 230 120 230 68 196 C24 168 6 84 28 40Z" fill="#d8e4c4" opacity=".9" stroke="#b9c9a3" stroke-width="1"/>
+              <path d="M250 148 C274 154 290 174 286 196 C282 216 264 226 244 220 C224 214 216 194 222 176 C228 158 234 144 250 148Z" fill="#bfdde6" opacity=".8"/>
+              <g font-family="-apple-system,PingFang SC,sans-serif" font-size="9" fill="#6e735b"><text x="152" y="110">大草坪</text><text x="248" y="238" font-size="8">湖</text><text x="20" y="224" font-size="8">东门</text><text x="286" y="34" font-size="8">北门</text></g>
+            </svg>
+            <svg class="pin-layer" id="pinLayer" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="createLine" points="" fill="none" stroke="#f7860d" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+            <div class="map-hint">＋ 点地图添加点位</div>
+          </div>
+          <div class="point-head"><b>路线点位</b><span id="pointCount">3 个</span></div>
+          <div class="point-list" id="pointList"></div>
+          <div class="add-point" id="addPoint">＋ 继续添加点位</div>
+        </div>
+        <div class="step" data-step="3">
+          <div class="step-kicker">STEP 3 · 发布</div>
+          <h1 class="step-title">给路线起个名字</h1>
+          <p class="step-sub">发布后，朋友用口令就能加入。</p>
+          <div class="pub-card">
+            <label class="field-label">路线名称</label>
+            <input class="pub-input" id="routeName" value="烈士公园 · 秋日寻宝">
+            <label class="field-label">玩法</label>
+            <div class="pub-chips"><span class="chip on">亲子</span><span class="chip">城市</span><span class="chip">爬山</span></div>
+            <label class="field-label">谁可以加入</label>
+            <div class="seg2"><span class="on">公开</span><span>仅口令</span></div>
+            <div class="pub-code"><div><span>加入口令</span><b id="createCode">482916</b></div><span class="refresh" id="refreshCode">换一个</span></div>
+          </div>
+          <div class="pub-summary"><span id="pubPoints">3 个点</span><span>约 1 小时</span><span id="pubVis">公开</span></div>
+          <div class="step-note">发布后仍可编辑点位和线索。</div>
+          <div class="create-tip"><span class="tip-ic">✦</span><div><b>发布后会生成一条公开路线</b><span>口令 6 位；朋友输入口令即可加入，不需要加好友。</span></div></div>
+        </div>
+      </div>
+      <div class="create-cta"><div class="btn" id="createNext">下一步 · 标点位</div><div class="tiny" id="createHint">模板：公园寻宝</div></div>
+    </div>
+  </section>
+
+  <!-- PUBLISHED -->
+  <section class="screen" data-screen="published">
+    <div class="nav"><div class="ttl">发布成功</div><div class="step-label" data-go="home">完成</div></div>
+    <div class="scroll">
+      <div class="published-page">
+        <div class="pub-mark">✓</div>
+        <h1>寻宝已发布</h1>
+        <p class="sub">把口令发给朋友，或者直接分享这条路线。<br><span class="saved">已保存到「我的」和「发现」</span></p>
+        <div class="pub-big-code"><span>加入口令</span><b id="publishedCode">482916</b></div>
+        <div class="pub-actions"><div class="btn" data-toast="打开微信转发给朋友或群（原型不接分享）">分享给朋友</div><div class="btn ghost" id="publishedView" data-go="detail">查看路线</div><div class="btn text" data-go="home">回到首页</div></div>
+        <div class="published-hint"><b id="publishedName">烈士公园 · 秋日寻宝</b> · <span id="publishedPoints">3 个点</span><br>朋友在首页「有口令？直接进」输入口令</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="home-bar"></div>
+  <nav class="tabbar">
+    <a class="tab on" data-tab="home" data-off="{{TAB_HOME}}" data-on="{{TAB_HOME_ON}}"><img src="{{TAB_HOME_ON}}">首页</a>
+    <a class="tab" data-tab="create" data-off="{{TAB_CREATE}}" data-on="{{TAB_CREATE_ON}}"><img src="{{TAB_CREATE}}">创建</a>
+    <a class="tab" data-tab="bag" data-off="{{TAB_BAG}}" data-on="{{TAB_BAG_ON}}"><img src="{{TAB_BAG}}"><span class="badge">2</span>背包</a>
+    <a class="tab" data-tab="mine" data-off="{{TAB_ME}}" data-on="{{TAB_ME_ON}}"><img src="{{TAB_ME}}">我的</a>
+  </nav>
+
+  <!-- CREATED SHEET -->
+  <div class="sheet-wrap" data-sheet="created"><div class="scrim" data-close></div><div class="sheet created-sheet">
+    <div class="sh"><b>我创建的</b><span class="created-count">最近 3 条</span><span class="x" data-close>✕</span></div>
+    <div class="created-sub">最近发布 · 口令加入</div>
+    <div class="created-list" id="createdSheetList">
+      <div class="created-row" data-created-route="我的秋日寻宝"><div class="cr-art"><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#f2edda"/><path d="M4 40 C16 34 20 24 32 20 C40 17 44 12 48 10" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M6 40 C18 32 22 24 34 20 C42 17 46 12 48 10" fill="none" stroke="#fff" stroke-width="4"/><path d="M6 40 C18 32 22 24 34 20 C42 17 46 12 48 10" fill="none" stroke="#f7860d" stroke-width="2.2"/><circle cx="6" cy="40" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="cr-txt"><div class="cr-name"><b>我的秋日寻宝</b><span class="new">新</span></div><span>3 个点 · 口令 482916</span></div><span class="cr-arrow">›</span></div>
+      <div class="created-row" data-created-route="橘子洲 · 江风寻宝"><div class="cr-art"><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#f2edda"/><path d="M4 40 C16 30 28 34 36 24 C42 17 46 18 48 14" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M6 40 C16 30 28 34 36 24 C42 17 46 18 48 14" fill="none" stroke="#fff" stroke-width="4"/><path d="M6 40 C16 30 28 34 36 24 C42 17 46 18 48 14" fill="none" stroke="#f7860d" stroke-width="2.2"/><circle cx="6" cy="40" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="cr-txt"><div class="cr-name"><b>橘子洲 · 江风寻宝</b><span class="created-tag">已发布</span></div><span>4 个点 · 口令 731204</span></div><span class="cr-arrow">›</span></div>
+      <div class="created-row" data-created-route="岳麓山 · 枫叶寻宝"><div class="cr-art"><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#f2edda"/><path d="M4 42 C16 34 20 22 30 18 C40 14 44 8 48 6" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M8 44 C18 36 22 22 32 18 C42 14 46 8 48 8" fill="none" stroke="#fff" stroke-width="4"/><path d="M8 44 C18 36 22 22 32 18 C42 14 46 8 48 8" fill="none" stroke="#f7860d" stroke-width="2.2"/><circle cx="8" cy="44" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="cr-txt"><div class="cr-name"><b>岳麓山 · 枫叶寻宝</b><span class="created-tag">已发布</span></div><span>6 个点 · 口令 528610</span></div><span class="cr-arrow">›</span></div>
+    </div>
+    <div class="created-actions"><div class="btn" data-created-new>＋ 新建寻宝</div><div class="btn ghost" data-created-mine>去「我的」看全部 →</div></div>
+  </div></div>
+
+  <!-- CITY SHEET -->
+  <div class="sheet-wrap" data-sheet="city"><div class="scrim" data-close></div><div class="sheet">
+    <div class="sh"><b>选择城市</b><span class="x" data-close>✕</span></div>
+    <div class="search2">搜索城市，没有就直接输入</div>
+    <div class="city-grid">
+      <span class="city-cell">北京</span><span class="city-cell">上海</span><span class="city-cell">广州</span>
+      <span class="city-cell">深圳</span><span class="city-cell">杭州</span><span class="city-cell">南京</span>
+      <span class="city-cell">成都</span><span class="city-cell">重庆</span><span class="city-cell on">长沙</span>
+    </div>
+    <div class="map-row" data-toast="地图选点：在地图上选择城市"><span>📍 在地图上选点</span><span>›</span></div>
+  </div></div>
+
+  <!-- POINT SHEET -->
+  <div class="sheet-wrap" data-sheet="point"><div class="scrim" data-close></div><div class="sheet point-sheet">
+    <div class="sh"><b id="pointSheetTitle">第 2 个点位</b><span class="x" data-close>✕</span></div>
+    <div class="pt-type" id="pointSheetType">藏宝点 · 到达后解锁线索</div>
+    <label class="field-label">点位名称</label>
+    <input class="pub-input" id="pointName" placeholder="例如：大草坪">
+    <label class="field-label">线索</label>
+    <textarea class="pub-textarea" id="pointClue" maxlength="80" placeholder="到了这里，让寻宝人找什么？"></textarea>
+    <div class="clue-count"><span id="clueCount">0</span> / 80</div>
+    <label class="field-label">现场照片（可选）</label>
+    <div class="photo-tile" id="pointPhoto"><span class="ph-ic">＋</span><div><b>添加照片</b><span>让寻宝人更好认</span></div></div>
+    <div class="pt-actions"><div class="btn" id="pointSave">保存点位</div></div>
+    <div class="pt-delete" id="pointDelete">删除这个点位</div>
+  </div></div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+  const device=document.querySelector('.device');
+  const screens=[...document.querySelectorAll('.screen')];
+  let stack=['home'];
+  let current='home';
+  function render(name){
+    screens.forEach(s=>s.classList.toggle('active',s.dataset.screen===name));
+    device.dataset.screen=name;
+    const sc=screens.find(s=>s.dataset.screen===name);
+    if(sc){const scroll=sc.querySelector('.scroll'); if(scroll) scroll.scrollTop=0;}
+    const tabName = name==='bag'?'bag' : name==='mine'?'mine' : (name==='home'||name==='discover')?'home' : '';
+    document.querySelectorAll('.tab').forEach(t=>{
+      const on=t.dataset.tab===tabName;
+      t.classList.toggle('on',on);
+      const img=t.querySelector('img');
+      if(img) img.src = on ? t.dataset.on : t.dataset.off;
+    });
+    current=name;
+  }
+  function go(name,reset){
+    if(reset){ stack=[name]; }
+    else if(name!==current){ stack.push(name); }
+    if(name==='create') setStep(1);
+    render(name);
+  }
+  function back(){ if(stack.length>1){ stack.pop(); render(stack[stack.length-1]); } else { stack=['home']; render('home'); } }
+  document.querySelectorAll('[data-back]').forEach(el=>el.addEventListener('click',back));
+  document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>{
+    const name=el.dataset.go;
+    if(el.dataset.route){
+      const t=el.dataset.route; const n=document.getElementById('detailName'); if(n) n.textContent=t;
+      const tag=document.getElementById('detailTag'); if(tag) tag.textContent = el.dataset.created ? '我创建的 · 公开路线' : '亲子 · 公开路线';
+    }
+    go(name);
+    if(name==='discover' && el.dataset.reset==='1') resetDiscoverFilter();
+    if(name==='discover' && el.dataset.focus==='search'){ const s=document.getElementById('discSearch'); if(s) setTimeout(()=>s.focus(),60); }
+  }));
+  document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>{
+    const tab=el.dataset.tab;
+    if(tab==='create'){ go('create', true); return; }
+    stack=[tab]; render(tab);
+  }));
+  function openSheet(name){ document.querySelectorAll('.sheet-wrap').forEach(s=>s.classList.toggle('open',s.dataset.sheet===name)); }
+  function closeSheets(){ document.querySelectorAll('.sheet-wrap').forEach(s=>s.classList.remove('open')); }
+  document.querySelectorAll('[data-sheet]').forEach(el=>{ if(el.classList.contains('sheet-wrap')) return; el.addEventListener('click',()=>openSheet(el.dataset.sheet)); });
+  document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',closeSheets));
+  const toastEl=document.getElementById('toast'); let toastTimer;
+  function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.classList.remove('on'),1900); }
+  document.querySelectorAll('[data-toast]').forEach(el=>el.addEventListener('click',()=>toast(el.dataset.toast)));
+  document.querySelectorAll('.city-cell').forEach(el=>el.addEventListener('click',()=>{
+    document.querySelectorAll('.city-cell').forEach(c=>c.classList.remove('on')); el.classList.add('on');
+    document.querySelectorAll('.city-label').forEach(c=>c.textContent=el.textContent);
+    closeSheets(); toast('已切换城市：'+el.textContent);
+  }));
+  const playCta=document.getElementById('playCta');
+  if(playCta) playCta.addEventListener('click',()=>{
+    if(playCta.classList.contains('done')){ go('detail',true); return; }
+    playCta.classList.add('done'); playCta.textContent='已打卡 · 前往第 4 站';
+    document.querySelector('.play-map').classList.add('checked');
+    document.getElementById('playSuccess').classList.add('on');
+    document.getElementById('playKicker').textContent='第 3 站 · 已打卡';
+    document.getElementById('playDist').textContent='下一站 · 约 260 米';
+    document.getElementById('playMeters').textContent='260 米';
+    document.getElementById('playProgress').textContent='第 4 站 / 共 5 站';
+    toast('打卡成功 · 获得森林宝石碎片 ×1');
+  });
+  document.getElementById('playHelp').addEventListener('click',()=>toast('走到绿色站点 20 米内点「我到了」；退出不会丢进度'));
+  document.querySelectorAll('.seg span').forEach(el=>el.addEventListener('click',()=>{ document.querySelectorAll('.seg span').forEach(s=>s.classList.remove('on')); el.classList.add('on'); toast('切换：'+el.textContent); }));
+  function applyDiscoverFilters(){
+    const active=document.querySelector('.disc-filter .chip.on');
+    const f=active?active.dataset.filter:'all';
+    const raw=((document.getElementById('discSearch')?.value)||'').trim();
+    const q=raw.toLowerCase();
+    let count=0;
+    document.querySelectorAll('.disc-page .route').forEach(r=>{
+      const title=(r.dataset.route||'').toLowerCase();
+      const tag=r.dataset.tag||'';
+      const show=(f==='all'||tag===f)&&(!q||title.includes(q));
+      r.style.display=show?'':'none';
+      if(show) count++;
+    });
+    document.querySelectorAll('.disc-group').forEach(g=>{
+      const any=[...g.querySelectorAll('.route')].some(r=>r.style.display!=='none');
+      g.style.display=any?'':'none';
+    });
+    const empty=document.querySelector('.disc-empty');
+    if(empty){
+      empty.classList.toggle('show', count===0);
+      const t=empty.querySelector('.etxt b'), sub=empty.querySelector('.etxt span');
+      if(q){ if(t) t.textContent='没有找到「'+raw+'」的路线'; if(sub) sub.textContent='换个关键词，或者自己发起一条'; }
+      else { if(t) t.textContent='这个玩法还没有公开路线'; if(sub) sub.textContent='换个玩法，或者自己发起一条'; }
+    }
+  }
+  document.querySelectorAll('.disc-filter .chip').forEach(chip=>chip.addEventListener('click',()=>{
+    document.querySelectorAll('.disc-filter .chip').forEach(c=>c.classList.remove('on'));
+    chip.classList.add('on');
+    applyDiscoverFilters();
+  }));
+  const discSearchInput=document.getElementById('discSearch');
+  if(discSearchInput) discSearchInput.addEventListener('input',applyDiscoverFilters);
+
+  let searchHistory=[];
+  function renderSearchHistory(){
+    const box=document.getElementById('recentChips'); if(!box) return;
+    const clearBtn=document.getElementById('clearHistory'); if(clearBtn) clearBtn.style.display=searchHistory.length?'':'none';
+    if(!searchHistory.length){ box.innerHTML='<span class="sp-empty">搜过的路线会出现在这里</span>'; return; }
+    box.innerHTML=searchHistory.map(q=>'<span class="sp-chip" data-recent="'+q.replace(/"/g,'&quot;')+'">'+q+'</span>').join('');
+    box.querySelectorAll('[data-recent]').forEach(el=>el.addEventListener('click',()=>{ const q=el.dataset.recent; setSearch(q); addSearch(q); }));
+  }
+  function addSearch(q){
+    q=(q||'').trim(); if(!q) return;
+    searchHistory=[q,...searchHistory.filter(x=>x!==q)].slice(0,5);
+    renderSearchHistory();
+  }
+  function openSearchPanel(){
+    const p=document.getElementById('searchPanel'), s=document.getElementById('discSearch');
+    if(!p || !s) return; if(s.value.trim()) return; p.classList.add('open');
+  }
+  function closeSearchPanel(){ const p=document.getElementById('searchPanel'); if(p) p.classList.remove('open'); }
+  function setSearch(q){
+    const s=document.getElementById('discSearch'); if(!s) return;
+    s.value=q; const c=document.getElementById('searchClear'); if(c) c.classList.add('show');
+    applyDiscoverFilters(); closeSearchPanel(); s.blur();
+  }
+  if(discSearchInput){
+    discSearchInput.addEventListener('focus',openSearchPanel);
+    discSearchInput.addEventListener('input',()=>{
+      const c=document.getElementById('searchClear'); if(c) c.classList.toggle('show',!!discSearchInput.value.trim());
+      if(discSearchInput.value.trim()){ closeSearchPanel(); applyDiscoverFilters(); }
+      else { openSearchPanel(); applyDiscoverFilters(); }
+    });
+    discSearchInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ addSearch(discSearchInput.value); closeSearchPanel(); discSearchInput.blur(); }});
+  }
+  const searchClearBtn=document.getElementById('searchClear');
+  if(searchClearBtn) searchClearBtn.addEventListener('click',()=>{ if(discSearchInput){ discSearchInput.value=''; searchClearBtn.classList.remove('show'); applyDiscoverFilters(); openSearchPanel(); discSearchInput.focus(); } });
+  const clearHistoryBtn=document.getElementById('clearHistory');
+  if(clearHistoryBtn) clearHistoryBtn.addEventListener('click',()=>{ searchHistory=[]; renderSearchHistory(); });
+  document.querySelectorAll('[data-hot]').forEach(el=>el.addEventListener('click',()=>{ const q=el.dataset.hot; setSearch(q); addSearch(q); }));
+  document.addEventListener('click',e=>{ if(!e.target.closest('.search-wrap')) closeSearchPanel(); });
+  renderSearchHistory();
+
+
+
+  /* create flow */
+  let createStep=1, selectedTemplate='公园寻宝', selectedPoint=-1;
+  let points=[
+    {name:'东门',type:'起点',x:16,y:70,clue:'在东门集合，拍一张全家福再出发'},
+    {name:'大草坪',type:'藏宝点',x:48,y:46,clue:'找到最大的香樟树，看看树下的石头上刻着什么'},
+    {name:'儿童乐园',type:'终点',x:82,y:24,clue:'终点在儿童乐园，找戴帽子的工作人员对暗号'}
+  ];
+  let editingPoint=-1;
+  function updateClueCount(){ const el=document.getElementById('pointClue'), c=document.getElementById('clueCount'); if(el&&c) c.textContent=el.value.length; }
+  function openPoint(i){
+    if(i<0 || i>=points.length) return;
+    editingPoint=i; selectedPoint=i;
+    const pt=points[i], isStart=i===0, isEnd=i===points.length-1;
+    const t=document.getElementById('pointSheetTitle'); if(t) t.textContent='第 '+(i+1)+' 个点位';
+    const ty=document.getElementById('pointSheetType'); if(ty) ty.textContent=isStart?'起点 · 集合点':isEnd?'终点 · 终点宝藏':'藏宝点 · 到达后解锁线索';
+    const n=document.getElementById('pointName'); if(n) n.value=pt.name;
+    const cl=document.getElementById('pointClue'); if(cl) cl.value=pt.clue||'';
+    updateClueCount();
+    const d=document.getElementById('pointDelete'); if(d) d.style.display=(isStart||isEnd)?'none':'block';
+    openSheet('point');
+  }
+  function updatePublishSummary(){
+    const c=document.getElementById('pubPoints'); if(c) c.textContent=points.length+' 个点';
+    const d=document.getElementById('createHint'); if(d && createStep===2) d.textContent='已标 '+points.length+' 个点';
+  }
+  function renderPoints(){
+    const map=document.getElementById('createMap'), list=document.getElementById('pointList'), line=document.getElementById('createLine');
+    if(!map || !list) return;
+    map.querySelectorAll('.pin').forEach(p=>p.remove());
+    list.innerHTML='';
+    points.forEach((pt,i)=>{
+      const isStart=i===0, isEnd=i===points.length-1;
+      const type=isStart?'起点':isEnd?'终点':'藏宝点';
+      const pin=document.createElement('button');
+      pin.className='pin '+(isStart?'start':isEnd?'end':'mid')+(selectedPoint===i?' on':'');
+      pin.textContent=String(i+1); pin.style.left=pt.x+'%'; pin.style.top=pt.y+'%';
+      pin.addEventListener('click',ev=>{ev.stopPropagation(); selectedPoint=i; renderPoints();});
+      map.appendChild(pin);
+      const row=document.createElement('div');
+      row.className='point-row'+(selectedPoint===i?' on':'');
+      row.innerHTML='<span class="pd '+(isStart?'start':isEnd?'':'mid')+'">'+(i+1)+'</span><div class="txt"><b>'+pt.name+'</b><span>'+type+' · '+(isStart?'集合点':isEnd?'终点宝藏':'到达后解锁线索')+'</span></div><span class="edit">›</span>';
+      row.addEventListener('click',()=>{selectedPoint=i; renderPoints(); openPoint(i);});
+      list.appendChild(row);
+    });
+    if(line) line.setAttribute('points', points.map(pt=>pt.x+','+pt.y).join(' '));
+    const count=document.getElementById('pointCount'); if(count) count.textContent=points.length+' 个';
+    const sum=document.getElementById('pubPoints'); if(sum) sum.textContent=points.length+' 个点';
+    const hint=document.getElementById('createHint'); if(hint && createStep===2) hint.textContent='已标 '+points.length+' 个点';
+  }
+  function setStep(n){
+    createStep=n;
+    document.querySelectorAll('.screen[data-screen="create"] .step').forEach(el=>el.classList.toggle('active',+el.dataset.step===n));
+    const label=document.getElementById('createStepLabel'); if(label) label.textContent=n+' / 3';
+    const btn=document.getElementById('createNext'); if(btn) btn.textContent = n===1?'下一步 · 标点位' : n===2?'下一步 · 发布' : '发布寻宝';
+    const hint=document.getElementById('createHint');
+    if(hint) hint.textContent = n===1 ? '模板：'+selectedTemplate : n===2 ? '已标 '+points.length+' 个点' : '公开 · 口令 '+(document.getElementById('createCode')?.textContent||'482916');
+    const sc=document.querySelector('.screen[data-screen="create"] .scroll'); if(sc) sc.scrollTop=0;
+    if(n===2) renderPoints();
+    if(n===3) updatePublishSummary();
+  }
+  document.querySelectorAll('.tpl-card').forEach(card=>card.addEventListener('click',()=>{
+    document.querySelectorAll('.tpl-card').forEach(c=>c.classList.remove('on')); card.classList.add('on');
+    selectedTemplate=card.dataset.tpl;
+    const hint=document.getElementById('createHint'); if(hint && createStep===1) hint.textContent='模板：'+selectedTemplate;
+  }));
+  const createMapEl=document.getElementById('createMap');
+  if(createMapEl){
+    createMapEl.addEventListener('click',e=>{
+      if(e.target.closest('.pin')) return;
+      const r=createMapEl.getBoundingClientRect();
+      let x=((e.clientX-r.left)/r.width)*100, y=((e.clientY-r.top)/r.height)*100;
+      x=Math.min(94,Math.max(6,x)); y=Math.min(90,Math.max(10,y));
+      points.splice(points.length-1,0,{name:'新点位 '+(points.length+1),type:'藏宝点',x:Math.round(x),y:Math.round(y),clue:''});
+      selectedPoint=points.length-2; renderPoints(); toast('已添加点位，记得改名字');
+    });
+  }
+  const addPointBtn=document.getElementById('addPoint');
+  if(addPointBtn) addPointBtn.addEventListener('click',()=>{
+    points.splice(points.length-1,0,{name:'新点位 '+(points.length+1),type:'藏宝点',x:46,y:58,clue:''});
+    selectedPoint=points.length-2; renderPoints(); toast('已添加点位，记得改名字');
+  });
+  const createBack=document.getElementById('createBack');
+  if(createBack) createBack.addEventListener('click',()=>{ if(createStep>1) setStep(createStep-1); else back(); });
+  const createNext=document.getElementById('createNext');
+  if(createNext) createNext.addEventListener('click',()=>{
+    if(createStep<3){ setStep(createStep+1); return; }
+    const name=(document.getElementById('routeName')?.value||'我的寻宝').trim()||'我的寻宝';
+    const code=document.getElementById('createCode')?.textContent||'482916';
+    const pn=document.getElementById('publishedName'); if(pn) pn.textContent=name;
+    const pc=document.getElementById('publishedCode'); if(pc) pc.textContent=code;
+    const pp=document.getElementById('publishedPoints'); if(pp) pp.textContent=points.length+' 个点';
+    const myName=document.getElementById('myRouteName'); if(myName) myName.textContent=name;
+    const dName=document.getElementById('discoverMineName'); if(dName) dName.textContent=name;
+    const meta=points.length+' 个点 · 口令 '+code;
+    const myMeta=document.getElementById('myRouteMeta'); if(myMeta) myMeta.textContent=meta;
+    const dMeta=document.getElementById('discoverMineMeta'); if(dMeta) dMeta.textContent=meta;
+    const dTag=document.getElementById('discoverMineTag'); if(dTag) dTag.textContent='我创建的 · 新';
+    const myCard=document.getElementById('myRouteCard'); if(myCard) myCard.dataset.route=name;
+    const dCard=document.getElementById('discoverMine'); if(dCard) dCard.dataset.route=name;
+    const pv=document.getElementById('publishedView'); if(pv){ pv.dataset.route=name; pv.dataset.created='1'; }
+    const cc=document.getElementById('createdCount'); if(cc) cc.textContent=String((parseInt(cc.textContent||'3',10)||3)+1);
+    const hc=document.getElementById('homeCreatedCount'); if(hc) hc.textContent=String((parseInt(hc.textContent||'3',10)||3)+1);
+    const hm=document.getElementById('homeMiniCount'); if(hm) hm.textContent=String((parseInt(hm.textContent||'3',10)||3)+1);
+    const list=document.getElementById('createdSheetList');
+    if(list){
+      const row=document.createElement('div'); row.className='created-row'; row.dataset.createdRoute=name;
+      row.innerHTML='<div class="cr-art"><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#f2edda"/><path d="M4 40 C16 34 20 24 32 20 C40 17 44 12 48 10" fill="none" stroke="#c09a68" stroke-width="1" opacity=".7"/><path d="M6 40 C18 32 22 24 34 20 C42 17 46 12 48 10" fill="none" stroke="#fff" stroke-width="4"/><path d="M6 40 C18 32 22 24 34 20 C42 17 46 12 48 10" fill="none" stroke="#f7860d" stroke-width="2.2"/><circle cx="6" cy="40" r="3" fill="#1eb64b" stroke="#fff" stroke-width="1.5"/></svg></div><div class="cr-txt"><div class="cr-name"><b>'+name+'</b><span class="new">新</span></div><span>'+points.length+' 个点 · 口令 '+code+'</span></div><span class="cr-arrow">›</span>';
+      row.addEventListener('click',()=>openCreatedDetail(name));
+      list.prepend(row);
+      while(list.children.length>3) list.lastElementChild.remove();
+    }
+    go('published');
+  });
+  const refreshCode=document.getElementById('refreshCode');
+  if(refreshCode) refreshCode.addEventListener('click',()=>{
+    const code=String(Math.floor(100000+Math.random()*900000));
+    const el=document.getElementById('createCode'); if(el) el.textContent=code;
+    const hint=document.getElementById('createHint'); if(hint && createStep===3) hint.textContent='公开 · 口令 '+code;
+    toast('口令已更新：'+code);
+  });
+  document.querySelectorAll('.pub-chips .chip').forEach(chip=>chip.addEventListener('click',()=>{document.querySelectorAll('.pub-chips .chip').forEach(c=>c.classList.remove('on'));chip.classList.add('on');}));
+  document.querySelectorAll('.seg2 span').forEach(el=>el.addEventListener('click',()=>{
+    document.querySelectorAll('.seg2 span').forEach(x=>x.classList.remove('on')); el.classList.add('on');
+    const v=document.querySelector('.seg2 span.on'); if(v) {const pv=document.getElementById('pubVis'); if(pv) pv.textContent=v.textContent; const hint=document.getElementById('createHint'); if(hint && createStep===3) hint.textContent=v.textContent+' · 口令 '+(document.getElementById('createCode')?.textContent||'482916');}
+  }));
+  renderPoints();
+  const clueInput=document.getElementById('pointClue');
+  if(clueInput) clueInput.addEventListener('input',updateClueCount);
+  const pointSave=document.getElementById('pointSave');
+  if(pointSave) pointSave.addEventListener('click',()=>{
+    if(editingPoint<0) return;
+    const name=((document.getElementById('pointName')?.value)||'').trim()||'未命名点位';
+    const clue=((document.getElementById('pointClue')?.value)||'').trim();
+    points[editingPoint].name=name; points[editingPoint].clue=clue;
+    closeSheets(); renderPoints(); toast('点位已保存');
+  });
+  const pointDelete=document.getElementById('pointDelete');
+  if(pointDelete) pointDelete.addEventListener('click',()=>{
+    if(editingPoint>0 && editingPoint<points.length-1){
+      points.splice(editingPoint,1); editingPoint=-1; selectedPoint=-1;
+      closeSheets(); renderPoints(); toast('已删除点位');
+    }
+  });
+  const pointPhoto=document.getElementById('pointPhoto');
+  if(pointPhoto) pointPhoto.addEventListener('click',()=>toast('原型不接相册；真机用 wx.chooseMedia 拍一张'));
+
+  function openCreatedDetail(name){
+    const n=document.getElementById('detailName'); if(n) n.textContent=name;
+    const tag=document.getElementById('detailTag'); if(tag) tag.textContent='我创建的 · 公开路线';
+    closeSheets(); go('detail');
+  }
+  document.querySelectorAll('[data-created-route]').forEach(row=>row.addEventListener('click',()=>openCreatedDetail(row.dataset.createdRoute)));
+  document.querySelectorAll('[data-created-new]').forEach(el=>el.addEventListener('click',()=>{ closeSheets(); go('create', true); }));
+  document.querySelectorAll('[data-created-mine]').forEach(el=>el.addEventListener('click',()=>{ closeSheets(); go('mine', true); }));
+
+  function applyDiscoverFilter(f){
+    const chip=document.querySelector('.disc-filter .chip[data-filter="'+f+'"]');
+    if(!chip) return;
+    document.querySelectorAll('.disc-filter .chip').forEach(c=>c.classList.remove('on'));
+    chip.classList.add('on');
+    const s=document.getElementById('discSearch'); if(s) s.value='';
+    applyDiscoverFilters();
+  }
+  function resetDiscoverFilter(){
+    const chip=document.querySelector('.disc-filter .chip[data-filter="all"]');
+    if(chip){ document.querySelectorAll('.disc-filter .chip').forEach(c=>c.classList.remove('on')); chip.classList.add('on'); }
+    const s=document.getElementById('discSearch'); if(s) s.value='';
+    applyDiscoverFilters();
+  }
+  document.querySelectorAll('.home-page .chip[data-home-filter]').forEach(ch=>ch.addEventListener('click',()=>{
+    const f=ch.dataset.homeFilter;
+    go('discover');
+    applyDiscoverFilter(f);
+  }));
+
+  const homeScrollEl=document.getElementById('homeScroll');
+  if(homeScrollEl){
+    homeScrollEl.addEventListener('scroll',()=>{
+      const screen=homeScrollEl.closest('.screen'); if(!screen) return;
+      const s=homeScrollEl.scrollTop;
+      screen.classList.toggle('scrolled', s>6);
+      screen.classList.toggle('map-compact', s>36);
+      screen.classList.toggle('mini', s>120);
+    });
+  }
+
+  const params=new URLSearchParams(location.search);
+  if(params.get('noanim')==='1') device.classList.add('no-anim');
+  const init=params.get('screen')||'home';
+  stack=[init]; render(init);
+  const filterParam=params.get('filter');
+  if(filterParam){ const chip=[...document.querySelectorAll('.disc-filter .chip')].find(c=>c.dataset.filter===filterParam); if(chip) chip.click(); }
+  const qParam=params.get('q');
+  if(qParam){ const s=document.getElementById('discSearch'); if(s){ s.value=qParam; applyDiscoverFilters(); } }
+  if(params.get('screen')==='discover' && params.get('panel')==='search'){ setTimeout(()=>openSearchPanel(),30); }
+  if(params.get('screen')==='create' && params.get('step')) setStep(Number(params.get('step')));
+  const scrollParam=Number(params.get('scroll')||0);
+  if(scrollParam){ const h=document.getElementById('homeScroll'); if(h){ h.scrollTop=scrollParam; h.dispatchEvent(new Event('scroll')); } }
+  if(params.get('screen')==='create' && params.get('step')==='2' && params.get('point')!==null) openPoint(Number(params.get('point')));
+  if(params.get('sheet')) openSheet(params.get('sheet'));
+  if(params.get('checked')==='1'){ playCta.click(); }
+</script>
+</body></html>

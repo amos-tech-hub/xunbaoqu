@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#142016;padding:38px 44px 34px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:14px;margin-bottom:24px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#5B6B57}
+  .head .tag{font-size:11px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 10px}
+  .cols{display:flex;gap:38px;align-items:flex-start}
+  .col{width:300px}
+  .lab{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:800}
+  .lab b{width:20px;height:20px;border-radius:50%;background:#22301f;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .lab span{font-size:10px;color:#7b8a76;font-weight:600;margin-left:auto}
+  .phone{width:300px;height:650px;border-radius:24px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff}
+  .phone img{width:100%;height:100%;display:block}
+  .why{margin-top:12px;font-size:11px;line-height:1.7;color:#5B6B57}
+  .why b{color:#0b7a3a}
+  .old .why{color:#7b8a76}
+  .list{margin:0;padding:0;list-style:none;font-size:11px;line-height:1.55;color:#5B6B57}
+  .list li{position:relative;padding-left:24px;margin-bottom:7px}
+  .list li em{position:absolute;left:0;top:0;font-style:normal;font-size:10px;font-weight:800;color:#f7860d}
+  .foot{margin-top:24px;border-top:1px solid #cfd9c9;padding-top:12px;font-size:10px;color:#7b8a76;display:flex;justify-content:space-between}
+  .foot b{color:#0b7a3a}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>A · 图形路线牌 / 细化前后</h1><p>方向不变：品牌绿大块 + 强符号 + 编号路线表；只把每一层做扎实。</p></div>
+    <div class="tag">用户选定 A</div>
+  </div>
+  <div class="cols">
+    <div class="col old">
+      <div class="lab"><b>A</b>选定方向 <span>方向稿</span></div>
+      <div class="phone"><img src="dir-1-first.png" alt="方向 A 方向稿首屏"></div>
+      <div class="why"><b>骨架已经成立</b><br>绿块 + 巨针/星、两条动作条、编号路线表。作为方向稿够用，但动作条、续玩和列表还停在“排上去”的层度。</div>
+    </div>
+    <div class="col">
+      <div class="lab"><b>A+</b>细化后 <span>本次交付</span></div>
+      <div class="phone"><img src="A-final-first.png" alt="方向 A 细化后首屏"></div>
+      <ul class="list">
+        <li><em>01</em>首屏 hero 380px；星洞加奶油描边，虚线路径延长到动作条后面。</li>
+        <li><em>02</em>动作条加 01/02 序号、竖分隔、按压态；级别从“两个按钮”变成“两步行动”。</li>
+        <li><em>03</em>续玩改成 5 个进度点：2 完成 + 1 当前 + 2 待走，另给“还剩 2 站”。</li>
+        <li><em>04</em>玩法改成四等分筛选 tab，橙色下划线标当前玩法。</li>
+        <li><em>05</em>路线表加虚线站点轨、右侧“点数 / 公里”数据列，箭头后退让出呼吸。</li>
+        <li><em>06</em>口令改成 6 格输入，首格聚焦；加入按钮和输入同高。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>细化稿：A-final.html / A-final.png　·　组件与状态：A-states.png　·　代码未改</span><span><b>两轮打磨 · 白底 / 品牌居中 / 城市在左</b></span></div>
+</body></html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#e8ece5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#2a2a20;padding:36px 40px 30px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #cfd9c9;padding-bottom:13px;margin-bottom:16px}
+  .head h1{font-size:24px;letter-spacing:.03em;margin:0 0 6px;font-weight:800}
+  .head p{margin:0;font-size:12px;color:#6f6b55}
+  .head .tag{font-size:10px;color:#0b7a3a;background:#e9f7ee;border:1px solid #cfe9d8;border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .cols{display:flex;gap:32px;align-items:flex-start}
+  .phones{display:flex;gap:18px}
+  .col{width:300px}
+  .lab{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:11px;font-weight:800}
+  .lab b{width:20px;height:20px;border-radius:50%;background:#2a2a20;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+  .lab span{font-size:9px;color:#8a8a76;font-weight:600;margin-left:auto}
+  .phone{width:300px;height:650px;border-radius:24px;overflow:hidden;border:1px solid #d5ded0;box-shadow:0 14px 32px rgba(24,34,26,.12);background:#fff}
+  .phone img{width:100%;height:100%;display:block}
+  .why{font-size:10px;line-height:1.6;color:#5B6B57;margin-top:9px}
+  .why b{color:#0b7a3a}
+  .notes{width:440px;padding-top:2px}
+  .notes h2{font-size:13px;font-weight:800;letter-spacing:.04em;margin:0 0 10px;color:#0b7a3a}
+  .note-list{list-style:none;margin:0;padding:0}
+  .note-list li{position:relative;padding-left:26px;margin-bottom:10px;font-size:10.5px;line-height:1.65;color:#4f5e4b}
+  .note-list li em{position:absolute;left:0;top:0;font-style:normal;font-size:9px;font-weight:800;color:#f7860d}
+  .note-list li b{color:#2a2a20}
+  .foot{margin-top:14px;border-top:1px solid #cfd9c9;padding-top:10px;font-size:10px;color:#7b8a76;line-height:1.6}
+  .foot b{color:#0b7a3a}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>C · 首页第二轮 / 搜索 · 我创建的 · 空态</h1><p>首页同城路线区头加「我创建的 3 / 搜索」；搜索是真输入，和玩法筛选叠加；空态分搜索/玩法两种。</p></div>
+    <div class="tag">代码未改 · 只做设计</div>
+  </div>
+  <div class="cols">
+    <div class="phones">
+      <div class="col">
+        <div class="lab"><b>01</b>首页区头 <span>两个真入口</span></div>
+        <div class="phone"><img src="C-r2-home-c.png" alt="首页第二轮"></div>
+        <div class="why">同城路线区头右侧从「示例路线」换成 <b>我创建的 3 | 搜索</b>；我创建的去「我的」，搜索去发现。</div>
+      </div>
+      <div class="col">
+        <div class="lab"><b>02</b>搜索有结果 <span>烈士</span></div>
+        <div class="phone"><img src="C-r2-search-c.png" alt="搜索烈士"></div>
+        <div class="why">搜索是真 input；按标题过滤；<b>我创建的整组自动隐藏</b>，不留空标题；和玩法 chip 叠加。</div>
+      </div>
+      <div class="col">
+        <div class="lab"><b>03</b>搜索空态 <span>雪山</span></div>
+        <div class="phone"><img src="C-r2-empty-c.png" alt="搜索空态"></div>
+        <div class="why">空态文案区分：<b>「没有找到『雪山』的路线」</b> vs 玩法空态「这个玩法还没有公开路线」；都保留创建入口。</div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>7 处改动</h2>
+      <ul class="note-list">
+        <li><em>01</em><b>区头两个真入口</b>：我创建的 3 → 我的；搜索 → 发现。示例路线从区头移到页脚，区头让给操作。</li>
+        <li><em>02</em><b>搜索是真 input</b>：type=search、输入即过滤标题；和玩法 chip 叠加，不是两套筛选。</li>
+        <li><em>03</em><b>空态分两种</b>：搜索无结果用「没有找到『xx』的路线 / 换个关键词」；玩法无结果用「这个玩法还没有公开路线 / 换个玩法」；都保留「创建一条」。</li>
+        <li><em>04</em><b>分组跟着卡片隐藏</b>：搜索「烈士」时「我创建的」整组消失；搜索「我的」时「同城路线」整组消失，不留空标题。</li>
+        <li><em>05</em><b>搜索状态有边界</b>：首页 chip 进发现会清旧搜索；发现内切 chip 保留搜索；发现/查看全部重置时清搜索。</li>
+        <li><em>06</em><b>首页创建数同步</b>：区头「我创建的 3」发布后变 4，和「我的」统计一致；发布成功页仍写「已保存到我的/发现」。</li>
+        <li><em>07</em><b>限制</b>：搜索是本地示例数据；地图静态；照片/发布仍不接后端。不改代码。</li>
+      </ul>
+      <div class="foot"><span>可点：首页「我创建的」→ 我的；「搜索」→ 发现输入框；chip 进筛选；搜索「烈士/雪山」看结果/空态。</span><br><b>白底 · 品牌居中 · 城市在左</b></div>
+    </div>
+  </div>
+</body></html>

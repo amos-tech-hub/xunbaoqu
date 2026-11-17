@@ -1,0 +1,18 @@
+# 依赖与构建产物
+node_modules/
+dist/
+miniprogram_npm/
+
+# IDE / 系统
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# 微信开发者工具私有配置（含本机路径/appid 偏好）
+project.private.config.json
+
+# 临时与日志
+*.log
+*.dmg
+.codebuddy/

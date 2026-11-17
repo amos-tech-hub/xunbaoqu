@@ -1,0 +1,69 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/discover/index",
+    "pages/create/template/index",
+    "pages/routes/index",
+    "pages/bag/index",
+    "pages/mine/index",
+    "pages/create/points/index",
+    "pages/create/clues/index",
+    "pages/activity/detail/index",
+    "pages/play/index",
+    "pages/play/collect/index",
+    "pages/play/finish/index"
+  ],
+  "window": {
+    "backgroundColor": "@bgColor",
+    "backgroundTextStyle": "@bgTxtStyle",
+    "navigationBarBackgroundColor": "@navBgColor",
+    "navigationBarTitleText": "寻宝趣",
+    "navigationBarTextStyle": "@navTxtStyle"
+  },
+  "tabBar": {
+    "color": "@tabColor",
+    "selectedColor": "@tabSelectedColor",
+    "backgroundColor": "@tabBgColor",
+    "borderStyle": "@tabBorderStyle",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "images/tab_home.png",
+        "selectedIconPath": "images/tab_home_on.png"
+      },
+      {
+        "pagePath": "pages/create/template/index",
+        "text": "创建",
+        "iconPath": "images/tab_create.png",
+        "selectedIconPath": "images/tab_create_on.png"
+      },
+      {
+        "pagePath": "pages/bag/index",
+        "text": "背包",
+        "iconPath": "images/tab_bag.png",
+        "selectedIconPath": "images/tab_bag_on.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "images/tab_me.png",
+        "selectedIconPath": "images/tab_me_on.png"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于自动识别所在城市、到达宝藏点时打卡"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "chooseLocation"
+  ],
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "lazyCodeLoading": "requiredComponents"
+}

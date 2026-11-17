@@ -1,0 +1,210 @@
+/* pages/play/collect/index.wxss — C 打卡成功 */
+page {
+  background: #F7F2E4;
+}
+
+.collect-page {
+  min-height: 100vh;
+  background: #F7F2E4;
+  color: #2A2A20;
+  box-sizing: border-box;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: #FBF7EA;
+  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  padding-left: 20rpx;
+  box-sizing: border-box;
+}
+
+.back {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  font-size: 46rpx;
+  color: #096540;
+}
+
+.ttl {
+  margin-left: 6rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #096540;
+}
+
+.body {
+  padding: 40rpx 32rpx calc(50rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.center {
+  text-align: center;
+}
+
+.stars {
+  position: relative;
+  height: 40rpx;
+}
+
+.star {
+  position: absolute;
+  color: #F7860D;
+  font-size: 24rpx;
+}
+
+.s1 { left: 26%; top: 8rpx; }
+.s2 { left: 50%; top: 0; font-size: 18rpx; color: #C09A68; }
+.s3 { left: 70%; top: 14rpx; font-size: 20rpx; }
+
+.shard {
+  width: 150rpx;
+  height: 150rpx;
+  line-height: 146rpx;
+  margin: 10rpx auto 0;
+  border-radius: 44rpx;
+  background: linear-gradient(150deg, #FFF6DC 0%, #EAF6ED 100%);
+  border: 2rpx solid #F0DFB4;
+  color: #F7860D;
+  font-size: 64rpx;
+  font-weight: 800;
+  box-shadow: 0 14rpx 34rpx rgba(247, 134, 13, 0.16);
+  transform: rotate(-6deg);
+}
+
+.title {
+  margin-top: 26rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #2A2A20;
+}
+
+.remaining {
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: #6F6B55;
+}
+
+.prop {
+  margin-top: 22rpx;
+  padding: 18rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 20rpx;
+  text-align: left;
+}
+
+.prop-main {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #2A2A20;
+}
+
+.prop-count {
+  margin-top: 3rpx;
+  font-size: 19rpx;
+  color: #6F6B55;
+}
+
+.prop-ready {
+  display: inline-block;
+  margin-top: 8rpx;
+  padding: 3rpx 10rpx;
+  border-radius: 999rpx;
+  background: #F7860D;
+  color: #FFFFFF;
+  font-size: 17rpx;
+  font-weight: 700;
+}
+
+.prop-bag {
+  float: right;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #096540;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8rpx;
+  margin-top: 26rpx;
+}
+
+.dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #E3D9C1;
+}
+
+.dot.on {
+  background: #096540;
+}
+
+.next {
+  margin-top: 26rpx;
+  padding: 18rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 20rpx;
+}
+
+.next-label {
+  font-size: 19rpx;
+  color: #8A8A76;
+}
+
+.next-clue {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  line-height: 1.55;
+  color: #2A2A20;
+}
+
+.actions {
+  margin-top: 30rpx;
+}
+
+.cta {
+  height: 96rpx;
+  line-height: 96rpx;
+  text-align: center;
+  background: #096540;
+  border-radius: 999rpx;
+  color: #FFFFFF;
+  font-size: 29rpx;
+  font-weight: 800;
+  box-shadow: 0 6rpx 0 #064A2F;
+}
+
+.ghost {
+  height: 96rpx;
+  line-height: 96rpx;
+  margin-top: 14rpx;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1rpx solid #E3D9C1;
+  border-radius: 999rpx;
+  color: #096540;
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+.tip {
+  margin-top: 14rpx;
+  text-align: center;
+  font-size: 19rpx;
+  color: #8A8A76;
+}

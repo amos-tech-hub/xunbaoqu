@@ -1,0 +1,9 @@
+{
+  "name": "treasure",
+  "version": "1.0.0",
+  "description": "寻宝趣业务云函数：活动、口令、寻宝进度、打卡、埋点",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

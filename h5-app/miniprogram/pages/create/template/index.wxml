@@ -1,0 +1,118 @@
+<view class="create-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="ttl">{{L.title}}</view>
+      <view class="step-pill">1 / 3</view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="kicker">STEP 1 · 基础信息</view>
+    <view class="h1">先说说这条寻宝</view>
+    <view class="sub">{{L.subtitle}}</view>
+
+    <view class="card form">
+      <view class="field">
+        <text class="label">{{L.nameLabel}}</text>
+        <input
+          class="input {{focusField === 'title' ? 'focus' : ''}}"
+          value="{{form.title}}"
+          maxlength="20"
+          confirm-type="done"
+          placeholder="{{L.namePh}}"
+          placeholder-class="ph"
+          data-field="title"
+          bindinput="onInput"
+          bindfocus="onFieldFocus"
+          bindblur="onFieldBlur"
+        />
+      </view>
+      <view class="field">
+        <text class="label">{{L.introLabel}}</text>
+        <textarea
+          class="textarea {{focusField === 'intro' ? 'focus' : ''}}"
+          value="{{form.intro}}"
+          maxlength="60"
+          placeholder="{{L.introPh}}"
+          placeholder-class="ph"
+          data-field="intro"
+          bindinput="onInput"
+          bindfocus="onFieldFocus"
+          bindblur="onFieldBlur"
+          auto-height
+        />
+      </view>
+      <view class="field last" bindtap="onPickVenue" hover-class="press">
+        <text class="label">{{L.venueLabel}}</text>
+        <view class="venue-row">
+          <text class="{{form.venueName ? 'venue-name' : 'ph'}}">{{form.venueName || L.venuePh}}</text>
+          <text class="chev">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="sec"><b>{{L.playLabel}}</b></view>
+    <view class="play-list">
+      <view
+        class="play-card {{item.selected ? 'on' : ''}}"
+        wx:for="{{playTypes}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onSelectPlay"
+        hover-class="press"
+      >
+        <view class="play-dot"></view>
+        <view class="play-mid">
+          <b>{{item.name}}</b>
+          <text>{{item.desc}}</text>
+        </view>
+        <view class="radio {{item.selected ? 'on' : ''}}"></view>
+      </view>
+    </view>
+
+    <view class="sec"><b>{{L.rulesLabel}}</b></view>
+    <view class="card rules">
+      <view class="rule">
+        <text>{{L.ruleRadius}}</text>
+        <text class="rule-val">{{L.ruleRadiusVal}}</text>
+      </view>
+      <view class="rule last" bindtap="onToggleRepeat" hover-class="press">
+        <view class="rule-mid">
+          <text>{{L.ruleRepeat}}</text>
+          <text class="rule-desc">{{L.ruleRepeatDesc}}</text>
+        </view>
+        <view class="switch {{form.repeatable ? 'on' : ''}}"><view class="switch-dot"></view></view>
+      </view>
+    </view>
+
+    <view class="sec"><b>{{L.visLabel}}</b></view>
+    <view class="vis-row">
+      <view
+        class="vis-card {{form.visibility === 'public' ? 'on' : ''}}"
+        data-v="public"
+        bindtap="onVisibility"
+        hover-class="press"
+      >
+        <b>{{L.visPublic}}</b>
+        <text>{{L.visPublicDesc}}</text>
+      </view>
+      <view
+        class="vis-card {{form.visibility === 'private' ? 'on' : ''}}"
+        data-v="private"
+        bindtap="onVisibility"
+        hover-class="press"
+      >
+        <b>{{L.visPrivate}}</b>
+        <text>{{L.visPrivateDesc}}</text>
+      </view>
+    </view>
+
+    <view class="agree">
+      <view class="check {{form.safetyAgreed ? 'on' : ''}}" bindtap="onToggleAgree"></view>
+      <text class="agree-text" bindtap="onToggleAgree">{{L.agree}}</text>
+      <text class="agree-link" catchtap="onShowAgreement">{{L.agreeLink}}</text>
+    </view>
+
+    <view class="cta {{canNext ? '' : 'off'}}" bindtap="onNext" hover-class="press">{{L.next}}</view>
+  </view>
+</view>

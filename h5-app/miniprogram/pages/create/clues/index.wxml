@@ -1,0 +1,115 @@
+<view class="clues-page" style="padding-top: {{navTotal}}px">
+  <view class="nav" style="padding-top: {{statusH}}px">
+    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
+      <view class="back" bindtap="onBack" hover-class="press" aria-role="button" aria-label="返回">‹</view>
+      <view class="ttl">写线索</view>
+      <view class="step-pill">3 / 3</view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="kicker">STEP 3 · 线索与奖励</view>
+    <view class="h1">最后一步，写线索</view>
+
+    <view class="card field-card">
+      <text class="label">{{L.titleLabel}}</text>
+      <input
+        class="field-input {{focusField === 'title' ? 'focus' : ''}}"
+        maxlength="20"
+        confirm-type="done"
+        placeholder="{{L.titlePlaceholder}}"
+        value="{{title}}"
+        bindinput="onTitleInput"
+        data-field="title"
+        bindfocus="onFieldFocus"
+        bindblur="onFieldBlur"
+      />
+    </view>
+
+    <view class="sec">
+      <b>每个点的线索</b>
+      <text>{{points.length}} 个点</text>
+    </view>
+
+    <view class="card point-card" wx:for="{{points}}" wx:key="order" wx:for-index="pIdx">
+      <view class="point-head">
+        <view class="point-no">{{item.order}}</view>
+        <view class="point-name">{{item.name}}</view>
+      </view>
+
+      <view class="chips">
+        <view
+          class="chip {{item.clueType === tp.id ? 'on' : ''}}"
+          wx:for="{{types}}"
+          wx:for-item="tp"
+          wx:key="id"
+          data-idx="{{pIdx}}"
+          data-type="{{tp.id}}"
+          bindtap="onTypeSelect"
+          hover-class="press"
+        >{{tp.name}}</view>
+      </view>
+
+      <block wx:for="{{types}}" wx:for-item="tp" wx:key="id">
+        <view class="slots" wx:if="{{item.clueType === tp.id}}">
+          <input
+            class="slot-input {{focusField === pIdx + '-A' ? 'focus' : ''}}"
+            maxlength="20"
+            confirm-type="done"
+            placeholder="{{tp.slots[0].hint}}"
+            value="{{item.slots.A}}"
+            data-idx="{{pIdx}}"
+            data-slot="A"
+            data-field="{{pIdx}}-A"
+            bindinput="onSlotInput"
+            bindfocus="onFieldFocus"
+            bindblur="onFieldBlur"
+          />
+          <input
+            wx:if="{{tp.twoSlots}}"
+            class="slot-input {{focusField === pIdx + '-B' ? 'focus' : ''}}"
+            maxlength="20"
+            confirm-type="done"
+            placeholder="{{tp.slots[1].hint}}"
+            value="{{item.slots.B}}"
+            data-idx="{{pIdx}}"
+            data-slot="B"
+            data-field="{{pIdx}}-B"
+            bindinput="onSlotInput"
+            bindfocus="onFieldFocus"
+            bindblur="onFieldBlur"
+          />
+        </view>
+      </block>
+
+      <view class="preview">
+        <text class="preview-label">{{L.previewLabel}}</text>
+        <view class="preview-text">{{item.preview || L.emptyClue}}</view>
+      </view>
+    </view>
+
+    <view class="card field-card">
+      <text class="label">{{L.collectibleLabel}}</text>
+      <view class="chips">
+        <view
+          class="chip {{collectible === c.id ? 'on' : ''}}"
+          wx:for="{{collectibles}}"
+          wx:key="id"
+          data-id="{{c.id}}"
+          bindtap="onCollectibleSelect"
+          hover-class="press"
+        >{{c.name}}</view>
+      </view>
+      <text class="label reward-label">{{L.rewardLabel}}</text>
+      <input
+        class="field-input"
+        maxlength="40"
+        placeholder="{{L.rewardPlaceholder}}"
+        value="{{reward}}"
+        bindinput="onRewardInput"
+      />
+    </view>
+
+    <view class="publish" bindtap="onPublish" hover-class="press">{{L.publish}}</view>
+  </view>
+</view>
