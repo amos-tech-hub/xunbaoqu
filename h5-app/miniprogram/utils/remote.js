@@ -9,6 +9,7 @@
  */
 const api = require("../config/api.js");
 const store = require("./store.js");
+const auth = require("./auth.js");
 
 const GAMEPLAY = { onsite: 1, plan: 2, team: 3, hike: 4 };
 const PLAY_TYPE = { 1: "onsite", 2: "plan", 3: "team", 4: "hike" };
@@ -41,20 +42,28 @@ function toLocal(route, myId) {
         order: p.order || 1,
         name: p.name || "",
         clueText: p.clue || "",
+        pointType: p.pointType || "",
         latitude: loc.latitude,
         longitude: loc.longitude,
         propId,
         itemId: p.itemId || "",
         rewardText: p.rewardType === "physical" ? p.itemName || "" : "",
         rewardType: p.rewardType || "none",
+        photoUrl: p.imageUrls && p.imageUrls[0]
+          ? p.imageUrls[0].indexOf("http") === 0
+            ? p.imageUrls[0]
+            : api.BASE_URL + p.imageUrls[0]
+          : "",
       };
     });
   const distanceM = points.length > 1 ? store.routeDistanceOf(points) : 0;
-  const isMine = !!(myId && route.creatorId === myId);
+  const uid = myId || (auth && auth.getUserId ? auth.getUserId() : "");
+  const isMine = !!(uid && route.creatorId === uid);
 
   return {
     id: route.id,
     remote: true,
+    mode: route.mode === "random" ? "random" : "sequential",
     title: route.title || "",
     playType: PLAY_TYPE[route.gameplay] || "plan",
     template: PLAY_TYPE[route.gameplay] || "plan",
@@ -75,7 +84,7 @@ function toLocal(route, myId) {
     points,
     pointCount: points.length,
     distanceM,
-    rewardText: (points.find((p) => p.rewardText) || {}).rewardText || "",
+    rewardText: route.rewardText || (points.find((p) => p.rewardText) || {}).rewardText || "",
     collectibleTheme: "shard",
     scope: "private",
     audience: "family",
@@ -92,25 +101,40 @@ function toLocal(route, myId) {
 /** 本地活动 → 创建/更新路线的请求体 */
 function toRemoteBody(activity) {
   const playType = activity.playType || activity.template || "plan";
+  // 实物奖励只允许现场玩法（1 现场实物 / 3 多人轮换），虚拟玩法 2/4 只能发碎片/道具
+  const physicalAllowed = playType === "onsite" || playType === "team";
   const propIds = [];
   const points = (activity.points || []).map((p, i) => {
-    const propId = p.propId || "";
+    // 新模型：pointType=physical 是“找到实物后确认”，不参与 20 米打卡；
+    // 老数据没有 pointType，仍按“打卡 + 可选实物奖励”兼容。
+    const isPhysicalType = physicalAllowed && p.pointType === "physical";
+    const propId = isPhysicalType ? "" : p.propId || "";
     if (propId && propIds.indexOf(propId) === -1) propIds.push(propId);
-    const isPhysical = !propId && !!p.rewardText;
+    const legacyPhysical = !p.pointType && physicalAllowed && !propId && !!p.rewardText;
     const meta = propId ? store.getProp(propId) : null;
     return {
       id: p.id || "p" + (i + 1),
       order: p.order || i + 1,
       name: p.name || "",
       clue: p.clueText || "",
+      pointType: isPhysicalType ? "physical" : "checkin",
       location: {
         latitude: Number(p.latitude),
         longitude: Number(p.longitude),
       },
-      rewardType: propId ? "fragment" : isPhysical ? "physical" : "none",
-      itemId: propId ? fragmentId(propId) : "",
-      itemName: propId ? (meta ? meta.name + "碎片" : "碎片") : p.rewardText || "",
-      fragmentQty: propId ? 1 : 0,
+      imageUrls: isPhysicalType && p.photoUrl ? [p.photoUrl] : [],
+      rewardType: isPhysicalType ? "physical" : propId ? "fragment" : legacyPhysical ? "physical" : "none",
+      itemId: isPhysicalType ? "" : propId ? fragmentId(propId) : "",
+      itemName: isPhysicalType
+        ? p.rewardText || "实物奖品"
+        : propId
+        ? meta
+          ? meta.name + "碎片"
+          : "碎片"
+        : legacyPhysical
+        ? p.rewardText
+        : "",
+      fragmentQty: isPhysicalType ? 0 : propId ? 1 : 0,
     };
   });
   const start = activity.start || (points[0] && points[0].location) || null;
@@ -118,8 +142,10 @@ function toRemoteBody(activity) {
   return {
     title: activity.title || "",
     description: activity.intro || "",
+    rewardText: activity.rewardText || "",
     gameplay: GAMEPLAY[playType] || 2,
     visibility: activity.visibility === "public" ? "public" : "private",
+    mode: activity.mode || "sequential",
     city: activity.city || "长沙市",
     placeName: activity.venueName || activity.startName || "",
     center: start ? { latitude: Number(start.latitude), longitude: Number(start.longitude) } : { latitude: 0, longitude: 0 },
@@ -136,6 +162,22 @@ function toRemoteBody(activity) {
       };
     }),
   };
+}
+
+// 补发队列重放：已登录才执行；串行逐条，失败的留到下次（发布失败进队列的唯一出口）
+function flushPendingUploads() {
+  if (!auth.isLoggedIn()) return Promise.resolve(0);
+  return store.listPendingUploads().then((list) => {
+    const run = (i) => {
+      const item = list[i];
+      if (!item) return Promise.resolve(i);
+      return createRoute(item.payload)
+        .then(() => store.removePendingUpload(item.code))
+        .then(() => run(i + 1))
+        .catch(() => i); // 仍失败：保留队列，下次再试
+    };
+    return run(0);
+  });
 }
 
 // ---------- 用户 ----------
@@ -176,7 +218,36 @@ function deleteRoute(id) {
   return api.request("/v1/routes/" + id, { method: "DELETE" });
 }
 
+/** 换口令：云端路线由服务端生成新的 6 位口令，返回更新后的路线 */
+function regenShareCode(id) {
+  return api.request("/v1/routes/" + id + "/share-code", { method: "PATCH" });
+}
+
 /** 分享码取路线（不需要登录，打卡时再说） */
+// 首页轮播图（后台可配）；相对地址拼上 API 域名
+function getBanners() {
+  return api
+    .request("/v1/banners?limit=6")
+    .then((r) =>
+      (r.items || []).map((b) => ({
+        id: b.id,
+        title: b.title || "",
+        imageUrl: b.imageUrl || "",
+        linkType: b.linkType || "none",
+        linkValue: b.linkValue || "",
+      }))
+    )
+    .then((list) =>
+      list.map((b) => {
+        if (b.imageUrl && b.imageUrl.indexOf("/") === 0) {
+          b.imageUrl = api.BASE_URL + b.imageUrl;
+        }
+        return b;
+      })
+    )
+    .catch(() => []);
+}
+
 function getSharedRoute(code) {
   return api.request("/v1/share/" + encodeURIComponent(code)).then((r) => toLocal(r));
 }
@@ -304,7 +375,10 @@ module.exports = {
   getRoute,
   updateRoute,
   deleteRoute,
+  regenShareCode,
   getSharedRoute,
+  getBanners,
+  flushPendingUploads,
   myRoutes,
   myParticipations,
   joinRoute,

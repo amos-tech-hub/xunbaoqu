@@ -1,0 +1,30 @@
+<view class="col-page">
+  <view class="body">
+    <view class="sub">{{L.sub}}</view>
+    <view class="total">{{L.totalLabel}} {{total}}</view>
+
+    <view class="grid">
+      <view class="cell {{item.count > 0 ? '' : 'locked'}}" wx:for="{{items}}" wx:key="id" bindtap="onPreview" data-index="{{index}}" hover-class="press">
+        <image class="fig" src="{{item.img}}" mode="aspectFit" lazy-load />
+        <view class="name">{{item.name}}</view>
+        <view class="count" wx:if="{{item.count > 0}}">{{item.countText}}</view>
+        <view class="count" wx:else>{{L.none}}</view>
+        <view class="synth" wx:if="{{item.canSynth}}">✦ 可合成</view>
+      </view>
+    </view>
+
+    <view class="rule">{{L.synthRule}}</view>
+  </view>
+</view>
+
+<view class="viewer" wx:if="{{previewIndex >= 0}}" bindtap="onClosePreview" catchtouchmove="onStop">
+  <swiper class="viewer-swiper" current="{{previewIndex}}" bindchange="onSwiperChange">
+    <swiper-item wx:for="{{items}}" wx:key="id">
+      <image class="viewer-img" src="{{item.img}}" mode="aspectFit" />
+    </swiper-item>
+  </swiper>
+  <view class="viewer-caption">
+    <view class="viewer-name">{{items[previewIndex].name}}</view>
+    <view class="viewer-hint">{{previewIndex + 1}} / {{items.length}} · 点击任意处关闭</view>
+  </view>
+</view>

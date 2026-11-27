@@ -11,7 +11,9 @@
     "pages/activity/detail/index",
     "pages/play/index",
     "pages/play/collect/index",
-    "pages/play/finish/index"
+    "pages/play/finish/index",
+    "pages/profile/index",
+    "pages/collection/index"
   ],
   "window": {
     "backgroundColor": "@bgColor",

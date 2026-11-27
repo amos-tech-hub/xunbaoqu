@@ -1,0 +1,14 @@
+{
+  "name": "cth-scripts",
+  "private": true,
+  "description": "小程序测试防线（位于包体目录之外，不影响上传体积）",
+  "scripts": {
+    "lint": "eslint --no-eslintrc --env es2021,browser --global \"wx,Page,App,getApp,require,module,exports,Component,Behavior,getCurrentPages\" --rule '{\"no-undef\":\"error\",\"no-unused-vars\":[\"error\",{\"args\":\"none\",\"varsIgnorePattern\":\"^_\"}]}' ../miniprogram/pages ../miniprogram/utils ../miniprogram/config",
+    "boot": "node tests/boot_smoke.js",
+    "regress": "node tests/random_test.js && node tests/photo_test3.js && node tests/photo_link_test.js && node tests/city_test.js && node tests/lcheck_test.js",
+    "all": "npm run lint && npm run boot && npm run regress"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0"
+  }
+}

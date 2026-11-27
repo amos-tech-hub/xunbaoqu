@@ -119,6 +119,15 @@ function getUserId() {
   return (u && u.id) || "";
 }
 
+// 归属判断：creatorId 精确匹配优先；旧数据（无 creatorId）按 ownerType 兜底；
+// 种子/官方路线（act_seed_ 前缀）永远不算「我创建的」
+function isMine(activity) {
+  if (!activity) return false;
+  if (String(activity.id || "").indexOf("act_seed") === 0) return false;
+  if (activity.creatorId) return activity.creatorId === getUserId();
+  return activity.ownerType !== "platform";
+}
+
 function logout() {
   api.setToken("");
   return saveUser(null);
@@ -128,4 +137,4 @@ function isLoggedIn() {
   return !!api.getToken();
 }
 
-module.exports = { login, ensureLogin, requireLogin, logout, getUserId, cachedUser, isLoggedIn };
+module.exports = { login, ensureLogin, requireLogin, logout, getUserId, cachedUser, saveUser, isLoggedIn, isMine };

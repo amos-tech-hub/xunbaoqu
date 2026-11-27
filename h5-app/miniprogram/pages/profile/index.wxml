@@ -1,0 +1,36 @@
+<view class="profile-page">
+  
+
+  <view class="body">
+    <!-- 头像：居中大图 + 下方提示，微信官方 chooseAvatar 通道 -->
+    <view class="card avatar-card">
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="选择头像" hover-class="press">
+        <image class="avatar" src="{{avatarUrl || '/images/logo.png'}}" mode="{{avatarUrl ? 'aspectFill' : 'aspectFit'}}"/>
+        <text class="avatar-hint">{{L.avatarChange}}</text>
+      </button>
+    </view>
+
+    <!-- 昵称：type=nickname 走微信安全键盘 -->
+    <view class="card field-card">
+      <text class="label">{{L.nickLabel}}</text>
+      <input
+        class="nick-input"
+        type="nickname"
+        value="{{nickname}}"
+        placeholder="{{L.nickPlaceholder}}"
+        placeholder-class="nick-ph"
+        maxlength="20"
+        bindinput="onNickInput"
+        bindblur="onNickBlur"
+      />
+      <view class="clear {{nickname ? 'show' : ''}}" bindtap="onClearNick" aria-role="button" aria-label="清空昵称" hover-class="press">✕</view>
+    </view>
+
+    <view class="tip">{{L.tip}}</view>
+  </view>
+
+  <!-- 底部固定保存，单手可达 -->
+  <view class="footer">
+    <view class="save {{dirty ? '' : 'off'}}" hover-class="{{dirty ? 'press' : ''}}" bindtap="onSave">{{L.save}}</view>
+  </view>
+</view>

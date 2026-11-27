@@ -8,7 +8,9 @@
  * 失败统一 reject { code, status?, message? }：
  *   unauthorized / not_found / too_far / not_enough_fragments / network / http_<status>
  */
-const BASE_URL = "http://127.0.0.1:8080";
+// 本地开发：模拟器用 127.0.0.1，真机调试换成 Mac 的局域网 IP（ifconfig 查询，需同一 Wi-Fi）
+// 上线前换成正式 https 域名并加入小程序后台 request/uploadFile 合法域名
+const BASE_URL = "http://192.168.31.90:8080";
 const TIMEOUT = 8000;
 const TOKEN_KEY = "cb_token";
 

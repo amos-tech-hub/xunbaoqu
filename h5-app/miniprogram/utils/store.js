@@ -91,13 +91,13 @@ function routeDistanceOf(points) {
 
 // ---------- 虚拟道具与碎片（玩法2：集齐 N 个同类碎片合成 1 个完整道具） ----------
 const PROPS = [
-  { id: "robot", name: "机器人", emoji: "🤖" },
-  { id: "car", name: "小汽车", emoji: "🚗" },
-  { id: "plane", name: "飞机", emoji: "✈️" },
-  { id: "house", name: "房子", emoji: "🏠" },
-  { id: "plant", name: "绿植", emoji: "🌱" },
-  { id: "battery", name: "能量电池", emoji: "🔋" },
-  { id: "badge", name: "徽章", emoji: "🎖" },
+  { id: "robot", name: "机器人", emoji: "🤖", img: "/images/props/robot.jpg" },
+  { id: "car", name: "小汽车", emoji: "🚗", img: "/images/props/car.jpg" },
+  { id: "plane", name: "飞机", emoji: "✈️", img: "/images/props/plane.jpg" },
+  { id: "house", name: "房子", emoji: "🏠", img: "/images/props/house.jpg" },
+  { id: "plant", name: "绿植", emoji: "🌱", img: "/images/props/plant.jpg" },
+  { id: "battery", name: "能量电池", emoji: "🔋", img: "/images/props/battery.jpg" },
+  { id: "badge", name: "徽章", emoji: "🎖", img: "/images/props/badge.jpg" },
 ];
 const SYNTH_NEED = 3;
 
@@ -319,6 +319,16 @@ function saveRun(run) {
   });
 }
 
+// 取消当次寻宝：仅把进行中的 run 标记为 cancelled（历史保留，各处按 status==="active" 过滤）
+function cancelRun(activityId) {
+  return getRun(activityId).then(function (run) {
+    if (!run) return null;
+    run.status = "cancelled";
+    run.cancelledAt = Date.now();
+    return saveRun(run);
+  });
+}
+
 function deleteRunsByActivity(activityId) {
   return listRuns().then(function (list) {
     var next = list.filter(function (r) {
@@ -411,7 +421,7 @@ function makeSeed(id, title, playType, code, status, visibility, venueName) {
     rewardText: playType === "onsite" ? "终点有实物小奖励" : "",
     collectibleTheme: "shard",
     scope: "private",
-    ownerType: "user",
+    ownerType: "platform",
     venueId: null,
     themeId: "default",
     safetyAgreed: true,
@@ -516,6 +526,7 @@ module.exports = {
   getLastRun: getLastRun,
   saveRun: saveRun,
   deleteRunsByActivity: deleteRunsByActivity,
+  cancelRun: cancelRun,
   getDraft: getDraft,
   patchDraft: patchDraft,
   clearDraft: clearDraft,
