@@ -28,4 +28,4 @@ ENABLE_DEV_LOGIN=false
 docker compose --profile tls up -d --build
 ```
 
-小程序的 request 合法域名必须使用已备案的 HTTPS 域名。后台入口为 `/admin/`；新版管理 API 支持路线下架和举报处理。
+小程序的 request 合法域名必须使用已备案的 HTTPS 域名。后台入口为 `/admin/`；新版管理 API 支持路线下架、举报处理，以及首页轮播图的上传、排序和上下架。

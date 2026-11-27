@@ -15,21 +15,18 @@ import (
 	"math"
 	"net/http"
 	"net/url"
-	"os"
-	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
+	"cangbaojia/backend/internal/media"
 	"cangbaojia/backend/internal/store"
 	"cangbaojia/backend/internal/webx"
 	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
 )
 
 type userKey struct{}
-
-var mediaNameRE = regexp.MustCompile(`^[a-f0-9]{32}\.(jpg|png|webp)$`)
 
 func (s *Server) registerMVP(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/auth/wechat", s.wechatLogin)
@@ -38,9 +35,11 @@ func (s *Server) registerMVP(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me", s.auth(s.getMe))
 	mux.HandleFunc("PATCH /v1/me", s.auth(s.updateMe))
 	mux.HandleFunc("GET /v1/routes", s.listPublicRoutes)
+	mux.HandleFunc("GET /v1/banners", s.listBanners)
 	mux.HandleFunc("POST /v1/routes", s.auth(s.createRoute))
 	mux.HandleFunc("GET /v1/routes/{id}", s.optionalAuth(s.getRoute))
 	mux.HandleFunc("PATCH /v1/routes/{id}", s.auth(s.updateRoute))
+	mux.HandleFunc("PATCH /v1/routes/{id}/share-code", s.auth(s.regenerateShareCode))
 	mux.HandleFunc("DELETE /v1/routes/{id}", s.auth(s.deleteRoute))
 	mux.HandleFunc("GET /v1/share/{code}", s.optionalAuth(s.getSharedRoute))
 	mux.HandleFunc("GET /v1/me/routes", s.auth(s.myRoutes))
@@ -130,7 +129,7 @@ func (s *Server) userFromRequest(r *http.Request) (store.User, bool) {
 
 func (s *Server) wechatLogin(w http.ResponseWriter, r *http.Request) {
 	if s.cfg.WeChatAppID == "" || s.cfg.WeChatSecret == "" {
-		webx.Fail(w, 503, "wechat_not_configured", "服务端未配置微信登录")
+		webx.Fail(w, 503, "wechat_not_configured", "服务端未配置微信登录：请填写 WECHAT_APP_ID/WECHAT_APP_SECRET；本地联调可开启 ENABLE_DEV_LOGIN 走 dev 登录")
 		return
 	}
 	var req struct{ Code, Nickname, AvatarURL string }
@@ -221,13 +220,32 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 }
 
 type routeReq struct {
-	Title, Description, Visibility, City, PlaceName, CoverURL string
-	Gameplay                                                  int
-	Center                                                    store.GeoPoint
-	Tags                                                      []string
-	AgreementAccepted                                         bool
-	Points                                                    []store.RoutePoint
-	SynthesisRules                                            []store.SynthesisRule
+	Title, Description, RewardText, Mode, Visibility, City, PlaceName, CoverURL string
+	Gameplay                                                              int
+	Center                                                                store.GeoPoint
+	Tags                                                                  []string
+	AgreementAccepted                                                     bool
+	Points                                                                []store.RoutePoint
+	SynthesisRules                                                        []store.SynthesisRule
+}
+
+func normalizeRoute(req *routeReq) {
+	for i := range req.Points {
+		p := &req.Points[i]
+		p.PointType = strings.ToLower(strings.TrimSpace(p.PointType))
+		if p.PointType == "" {
+			// 老数据/老客户端没有 pointType：沿用原来的打卡 + 可选奖励
+			p.PointType = "checkin"
+		}
+		if p.PointType == "physical" {
+			p.RewardType = "physical"
+			if strings.TrimSpace(p.ItemName) == "" {
+				p.ItemName = "实物奖品"
+			}
+			p.ItemID = ""
+			p.FragmentQty = 0
+		}
+	}
 }
 
 func validateRoute(req routeReq) error {
@@ -235,8 +253,18 @@ func validateRoute(req routeReq) error {
 	if req.Title == "" || len([]rune(req.Title)) > 40 {
 		return errors.New("路线名称必填且不能超过 40 字")
 	}
+	if len([]rune(req.RewardText)) > 40 {
+		return errors.New("终点奖励不能超过 40 字")
+	}
 	if req.Gameplay < 1 || req.Gameplay > 4 {
 		return errors.New("gameplay 必须是 1—4")
+	}
+	req.Mode = strings.ToLower(strings.TrimSpace(req.Mode))
+	if req.Mode == "" {
+		req.Mode = "sequential"
+	}
+	if req.Mode != "sequential" && req.Mode != "random" {
+		req.Mode = "sequential"
 	}
 	if req.Visibility != "public" && req.Visibility != "private" {
 		return errors.New("visibility 必须是 public 或 private")
@@ -259,6 +287,14 @@ func validateRoute(req routeReq) error {
 		if p.Location.Latitude < -90 || p.Location.Latitude > 90 || p.Location.Longitude < -180 || p.Location.Longitude > 180 {
 			return errors.New("第 " + strconv.Itoa(i+1) + " 个点坐标无效")
 		}
+		if p.PointType != "" && p.PointType != "checkin" && p.PointType != "physical" {
+			return errors.New("点位完成方式只能是 checkin 或 physical")
+		}
+		if p.PointType == "physical" && (req.Gameplay == 2 || req.Gameplay == 4) {
+			return errors.New("虚拟玩法不能设置实物点位")
+		}
+		// 参与规则：虚拟玩法(2/4) 只能自动发放 item/fragment/none；
+		// 现场玩法(1/3) 额外允许 physical（打卡范围内 + 实物奖品现场领取）
 		if (req.Gameplay == 2 || req.Gameplay == 4) && p.RewardType != "item" && p.RewardType != "fragment" && p.RewardType != "none" {
 			return errors.New("虚拟玩法 rewardType 必须是 item、fragment 或 none")
 		}
@@ -280,6 +316,7 @@ func (s *Server) createRoute(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &req, s.cfg.MaxPayload) {
 		return
 	}
+	normalizeRoute(&req)
 	if err := validateRoute(req); err != nil {
 		webx.Fail(w, 422, "invalid_route", err.Error())
 		return
@@ -288,7 +325,7 @@ func (s *Server) createRoute(w http.ResponseWriter, r *http.Request) {
 		webx.Fail(w, 401, "login_required", "创建路线需要微信登录")
 		return
 	}
-	route := store.Route{CreatorID: u.ID, ShareCode: randomCode(), Title: strings.TrimSpace(req.Title), Description: req.Description, Gameplay: req.Gameplay, Visibility: req.Visibility, City: req.City, PlaceName: req.PlaceName, Center: req.Center, CoverURL: req.CoverURL, Tags: req.Tags, AgreementAccepted: true, Points: req.Points, SynthesisRules: req.SynthesisRules}
+	route := store.Route{CreatorID: u.ID, ShareCode: randomCode(), Title: strings.TrimSpace(req.Title), Description: req.Description, RewardText: strings.TrimSpace(req.RewardText), Gameplay: req.Gameplay, Mode: req.Mode, Visibility: req.Visibility, City: req.City, PlaceName: req.PlaceName, Center: req.Center, CoverURL: req.CoverURL, Tags: req.Tags, AgreementAccepted: true, Points: req.Points, SynthesisRules: req.SynthesisRules}
 	if req.Gameplay == 3 {
 		route.CurrentHiderID = &u.ID
 	}
@@ -296,6 +333,12 @@ func (s *Server) createRoute(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		internal(w)
 		return
+	}
+	// 玩法3：发起人就是第一位藏宝人，先把创建者加入进度表，成员列表才不会漏掉他
+	if req.Gameplay == 3 {
+		if _, e := s.st.JoinRoute(r.Context(), u.ID, out.ID); e == nil {
+			out.ParticipantCount = 1
+		}
 	}
 	webx.JSON(w, 201, out)
 }
@@ -307,8 +350,22 @@ func routeID(w http.ResponseWriter, r *http.Request) (bson.ObjectID, bool) {
 	}
 	return id, true
 }
-func canRead(r store.Route, u store.User, hasUser bool) bool {
-	return r.Status == "published" && (r.Visibility == "public" || (hasUser && r.CreatorID == u.ID))
+func (s *Server) canRead(ctx context.Context, r store.Route, u store.User, hasUser bool) bool {
+	if r.Status != "published" {
+		return false
+	}
+	if r.Visibility == "public" {
+		return true
+	}
+	if !hasUser {
+		return false
+	}
+	if r.CreatorID == u.ID {
+		return true
+	}
+	// 私密路线允许已加入的成员读取，玩法3轮换/多设备续玩都依赖这个
+	_, err := s.st.Progress(ctx, u.ID, r.ID)
+	return err == nil
 }
 func (s *Server) getRoute(w http.ResponseWriter, rq *http.Request) {
 	id, ok := routeID(w, rq)
@@ -321,7 +378,7 @@ func (s *Server) getRoute(w http.ResponseWriter, rq *http.Request) {
 		return
 	}
 	u, has := userOfRequest(rq)
-	if !canRead(r, u, has) {
+	if !s.canRead(rq.Context(), r, u, has) {
 		webx.Fail(w, 403, "forbidden", "无权查看这条私密路线，请使用分享链接")
 		return
 	}
@@ -341,7 +398,9 @@ func (s *Server) listPublicRoutes(w http.ResponseWriter, r *http.Request) {
 	size, _ := strconv.Atoi(q.Get("size"))
 	filter := bson.M{"visibility": "public", "status": "published"}
 	if city := strings.TrimSpace(q.Get("city")); city != "" {
-		filter["city"] = city
+		// 前端可能传「长沙」也可能传「长沙市」；库里两种历史数据都要能命中
+		base := strings.TrimSuffix(city, "市")
+		filter["city"] = bson.M{"$in": []string{city, base, base + "市"}}
 	}
 	if g, err := strconv.Atoi(q.Get("gameplay")); err == nil && g > 0 {
 		filter["gameplay"] = g
@@ -376,11 +435,12 @@ func (s *Server) updateRoute(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &req, s.cfg.MaxPayload) {
 		return
 	}
+	normalizeRoute(&req)
 	if err := validateRoute(req); err != nil {
 		webx.Fail(w, 422, "invalid_route", err.Error())
 		return
 	}
-	set := bson.M{"title": strings.TrimSpace(req.Title), "description": req.Description, "gameplay": req.Gameplay, "visibility": req.Visibility, "city": req.City, "place_name": req.PlaceName, "center": req.Center, "cover_url": req.CoverURL, "tags": req.Tags, "agreement_accepted": true, "points": req.Points, "synthesis_rules": req.SynthesisRules}
+	set := bson.M{"title": strings.TrimSpace(req.Title), "description": req.Description, "reward_text": strings.TrimSpace(req.RewardText), "gameplay": req.Gameplay, "mode": req.Mode, "visibility": req.Visibility, "city": req.City, "place_name": req.PlaceName, "center": req.Center, "cover_url": req.CoverURL, "tags": req.Tags, "agreement_accepted": true, "points": req.Points, "synthesis_rules": req.SynthesisRules}
 	out, err := s.st.UpdateRoute(r.Context(), id, u.ID, set)
 	if err != nil {
 		webx.Fail(w, 404, "not_found", "路线不存在或不属于你")
@@ -388,6 +448,41 @@ func (s *Server) updateRoute(w http.ResponseWriter, r *http.Request) {
 	}
 	webx.JSON(w, 200, out)
 }
+
+// regenerateShareCode 换一个 6 位口令；新口令与现有路线冲突时重试。
+func (s *Server) regenerateShareCode(w http.ResponseWriter, r *http.Request) {
+	id, ok := routeID(w, r)
+	if !ok {
+		return
+	}
+	u, _ := userOfRequest(r)
+	route, err := s.st.RouteByID(r.Context(), id)
+	if err != nil {
+		webx.Fail(w, 404, "not_found", "路线不存在")
+		return
+	}
+	if route.CreatorID != u.ID {
+		webx.Fail(w, 403, "forbidden", "只有路线创建者可以更换口令")
+		return
+	}
+	for i := 0; i < 10; i++ {
+		code := randomCode()
+		if _, err := s.st.RouteByShareCode(r.Context(), code); !errors.Is(err, store.ErrNotFound) {
+			continue
+		}
+		out, err := s.st.UpdateRoute(r.Context(), id, u.ID, bson.M{"share_code": code})
+		if err == nil {
+			webx.JSON(w, 200, out)
+			return
+		}
+		if !mongo.IsDuplicateKeyError(err) {
+			webx.Fail(w, 500, "internal", "更换口令失败")
+			return
+		}
+	}
+	webx.Fail(w, 500, "internal", "生成新口令失败，请重试")
+}
+
 func (s *Server) deleteRoute(w http.ResponseWriter, r *http.Request) {
 	id, ok := routeID(w, r)
 	if !ok {
@@ -447,8 +542,19 @@ func (s *Server) participants(w http.ResponseWriter, r *http.Request) {
 		webx.Fail(w, 404, "not_found", "路线不存在")
 		return
 	}
-	if route.Gameplay != 3 || (route.CreatorID != u.ID && (route.CurrentHiderID == nil || *route.CurrentHiderID != u.ID)) {
-		webx.Fail(w, 403, "forbidden", "只有组队发起人或当前藏宝人可查看成员")
+	if route.Gameplay != 3 {
+		webx.Fail(w, 403, "forbidden", "只有组队玩法可以查看成员")
+		return
+	}
+	allowed := route.CreatorID == u.ID || (route.CurrentHiderID != nil && *route.CurrentHiderID == u.ID)
+	if !allowed {
+		// 普通队员也能看到队伍名单，轮换面板/成员昵称依赖这个
+		if _, err := s.st.Progress(r.Context(), u.ID, id); err == nil {
+			allowed = true
+		}
+	}
+	if !allowed {
+		webx.Fail(w, 403, "forbidden", "请先加入这条队伍路线")
 		return
 	}
 	items, err := s.st.Participants(r.Context(), id)
@@ -525,14 +631,18 @@ func (s *Server) checkIn(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	d := distanceMeters(store.GeoPoint{Latitude: req.Latitude, Longitude: req.Longitude}, point.Location)
-	threshold := 20.
-	if req.Accuracy > 20 && req.Accuracy <= 100 {
-		threshold = req.Accuracy
-	}
-	if d > threshold {
-		webx.JSON(w, 422, map[string]any{"error": map[string]any{"code": "too_far", "message": "距离点位太远", "distanceMeters": math.Round(d), "allowedMeters": math.Round(threshold)}})
-		return
+	d := 0.0
+	// 实物点靠“找到实物”确认，不做 20 米距离校验；打卡点沿用原规则
+	if point.PointType != "physical" {
+		d = distanceMeters(store.GeoPoint{Latitude: req.Latitude, Longitude: req.Longitude}, point.Location)
+		threshold := 20.
+		if req.Accuracy > 20 && req.Accuracy <= 100 {
+			threshold = req.Accuracy
+		}
+		if d > threshold {
+			webx.JSON(w, 422, map[string]any{"error": map[string]any{"code": "too_far", "message": "距离点位太远", "distanceMeters": math.Round(d), "allowedMeters": math.Round(threshold)}})
+			return
+		}
 	}
 	p, complete, err := s.st.CheckIn(r.Context(), u.ID, route, *point)
 	if err != nil {
@@ -545,7 +655,12 @@ func (s *Server) checkIn(w http.ResponseWriter, r *http.Request) {
 	if point.RewardType == "fragment" {
 		_ = s.st.AddInventory(r.Context(), u.ID, point.ItemID, point.ItemName, "fragment", maxInt(point.FragmentQty, 1))
 	}
-	webx.JSON(w, 200, map[string]any{"ok": true, "distanceMeters": math.Round(d), "progress": p, "routeCompleted": complete, "reward": point})
+	// 显式奖励结构：fragment/item=自动发放；physical=实物奖品（现场领取，不进虚拟背包）
+	reward := map[string]any{"type": point.RewardType, "name": point.ItemName}
+	if point.RewardType == "physical" {
+		reward["hint"] = "实物奖品请到现场领取"
+	}
+	webx.JSON(w, 200, map[string]any{"ok": true, "distanceMeters": math.Round(d), "pointType": point.PointType, "progress": p, "routeCompleted": complete, "reward": reward})
 }
 
 func (s *Server) favorite(w http.ResponseWriter, r *http.Request)   { s.setFavorite(w, r, true) }
@@ -676,7 +791,7 @@ func (s *Server) posterSpec(w http.ResponseWriter, r *http.Request) {
 		}
 		saved = poster
 	}
-	webx.JSON(w, 200, map[string]any{"template": req.Template, "poster": saved, "route": map[string]any{"id": route.ID, "title": route.Title, "coverUrl": route.CoverURL, "placeName": route.PlaceName, "pointCount": len(route.Points)}, "user": map[string]any{"nickname": u.Nickname, "avatarUrl": u.AvatarURL}, "achievement": map[string]any{"completed": len(p.CompletedPoint), "total": len(route.Points), "completedAt": p.CompletedAt}, "miniProgram": map[string]any{"page": "pages/route/detail?id=" + route.ID.Hex(), "scene": "r=" + route.ShareCode}})
+	webx.JSON(w, 200, map[string]any{"template": req.Template, "poster": saved, "route": map[string]any{"id": route.ID, "title": route.Title, "coverUrl": route.CoverURL, "placeName": route.PlaceName, "pointCount": len(route.Points)}, "user": map[string]any{"nickname": u.Nickname, "avatarUrl": u.AvatarURL}, "achievement": map[string]any{"completed": len(p.CompletedPoint), "total": len(route.Points), "completedAt": p.CompletedAt}, "miniProgram": map[string]any{"page": "pages/home/index", "scene": "code=" + route.ShareCode}})
 }
 
 func (s *Server) wechatAccessToken(ctx context.Context) (string, error) {
@@ -743,7 +858,7 @@ func (s *Server) miniProgramCode(w http.ResponseWriter, r *http.Request) {
 		webx.Fail(w, 502, "wechat_unavailable", "获取微信小程序码失败")
 		return
 	}
-	body, _ := json.Marshal(map[string]any{"scene": "r=" + route.ShareCode, "page": "pages/route/detail", "check_path": false, "env_version": s.cfg.WeChatEnv, "width": 430})
+	body, _ := json.Marshal(map[string]any{"scene": "code=" + route.ShareCode, "page": "pages/home/index", "check_path": false, "env_version": s.cfg.WeChatEnv, "width": 430})
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.weixin.qq.com/wxa/getwxacodeunlimit?access_token="+url.QueryEscape(token), bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := http.DefaultClient.Do(req)
@@ -818,66 +933,32 @@ func (s *Server) saveWorld(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) uploadMedia(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
-	if err := r.ParseMultipartForm(6 << 20); err != nil {
-		webx.Fail(w, 413, "file_too_large", "图片不能超过 5MB")
-		return
-	}
-	file, _, err := r.FormFile("file")
-	if err != nil {
-		webx.Fail(w, 400, "file_required", "请使用 file 字段上传图片")
-		return
-	}
-	defer file.Close()
-	head := make([]byte, 512)
-	n, err := io.ReadFull(file, head)
-	if err != nil && err != io.ErrUnexpectedEOF {
-		webx.Fail(w, 400, "bad_file", "无法读取图片")
-		return
-	}
-	head = head[:n]
-	mime := http.DetectContentType(head)
-	ext := map[string]string{"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[mime]
-	if ext == "" {
-		webx.Fail(w, 415, "unsupported_image", "只支持 JPEG、PNG、WebP")
-		return
-	}
-	var id [16]byte
-	if _, err = rand.Read(id[:]); err != nil {
-		internal(w)
-		return
-	}
-	name := hex.EncodeToString(id[:]) + "." + ext
-	if err = os.MkdirAll(s.cfg.MediaDir, 0750); err != nil {
-		internal(w)
-		return
-	}
-	path := filepath.Join(s.cfg.MediaDir, name)
-	out, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0640)
-	if err != nil {
-		internal(w)
-		return
-	}
-	defer out.Close()
-	if _, err = out.Write(head); err == nil {
-		_, err = io.Copy(out, io.LimitReader(file, 5<<20))
-	}
-	if err != nil {
-		_ = os.Remove(path)
-		internal(w)
+	name, mime, ok := media.Save(w, r, s.cfg.MediaDir)
+	if !ok {
 		return
 	}
 	webx.JSON(w, 201, map[string]any{"url": "/media/" + name, "name": name, "contentType": mime})
 }
 func (s *Server) getMedia(w http.ResponseWriter, r *http.Request) {
-	name := r.PathValue("name")
-	if !mediaNameRE.MatchString(name) {
-		webx.Fail(w, 404, "not_found", "图片不存在")
+	media.Serve(w, r, s.cfg.MediaDir)
+}
+
+// listBanners 公开轮播图：运营后台配置、仅返回已上架，按排序值升序。
+// 无需登录，首页首屏即可请求；imageUrl 为相对地址时前端需拼上 API 域名。
+func (s *Server) listBanners(w http.ResponseWriter, r *http.Request) {
+	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	if limit <= 0 {
+		limit = 10
+	}
+	if limit > 20 {
+		limit = 20
+	}
+	items, err := s.st.PublicBanners(r.Context(), limit)
+	if err != nil {
+		internal(w)
 		return
 	}
-	path := filepath.Join(s.cfg.MediaDir, name)
-	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	http.ServeFile(w, r, path)
+	webx.JSON(w, 200, map[string]any{"items": items, "total": len(items)})
 }
 
 func (s *Server) listByFilter(w http.ResponseWriter, r *http.Request, f bson.M) {

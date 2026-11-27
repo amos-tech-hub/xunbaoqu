@@ -79,6 +79,7 @@ Content-Type: application/json
 {
   "title":"烈士公园寻宝",
   "description":"适合亲子周末游玩",
+  "rewardText":"终点有一份小惊喜",
   "gameplay":2,
   "visibility":"public",
   "city":"长沙市",
@@ -89,6 +90,7 @@ Content-Type: application/json
   "agreementAccepted":true,
   "points":[{
     "id":"p1","order":1,"name":"第一站","clue":"找到湖边的亭子",
+    "pointType":"checkin",
     "imageUrls":["https://..."],
     "location":{"latitude":28.2135,"longitude":113.007},
     "rewardType":"fragment","itemId":"car_fragment","itemName":"汽车碎片","fragmentQty":1
@@ -99,15 +101,19 @@ Content-Type: application/json
 }
 ```
 
-`visibility` 为 `public` 或 `private`；`rewardType` 为 `physical`、`item`、`fragment` 或 `none`。返回路线对象，其中 `id` 是路线 ID，`shareCode` 用于私密分享。
+`visibility` 为 `public` 或 `private`；`rewardType` 为 `physical`、`item`、`fragment` 或 `none`。`pointType` 为 `checkin`（默认，20 米内打卡）或 `physical`（找到实物后直接确认，不校验距离）；`physical` 仅现场玩法（`gameplay` 1/3）可配，服务端会自动把该点的 `rewardType` 设为 `physical`。`rewardText` 是路线级终点奖励文案（最多 40 字）。`physical` 只允许现场玩法（`gameplay` 1/3），虚拟玩法（2/4）只能发 `item`、`fragment` 或 `none`。`physical` 点位的奖品名写在 `itemName`（前端「实物奖品」输入框，30 字内）。返回路线对象，其中 `id` 是路线 ID，`shareCode` 是 6 位大写字母/数字口令，用于私密分享。
 
 ### `GET /v1/routes/{id}`
 
-获取公开路线详情；创建者携带 token 后也可读取自己的私密路线。
+获取路线详情。公开路线无需登录；私密路线仅创建者或已加入的成员可读。
 
 ### `PATCH /v1/routes/{id}`
 
 更新本人路线。请求体与创建路线一致。
+
+### `PATCH /v1/routes/{id}/share-code`
+
+创建者换一个 6 位口令，返回更新后的路线对象（`shareCode` 为新口令）。新口令与现有路线冲突时服务端自动重试。
 
 ### `DELETE /v1/routes/{id}`
 
@@ -133,7 +139,7 @@ Content-Type: application/json
 
 ### `GET /v1/routes/{id}/participants`
 
-玩法 3 的成员列表。仅组队发起人或当前藏宝人可以读取。
+玩法 3 的成员列表。组队发起人、当前藏宝人和已加入的队员都可以读取。
 
 ### `POST /v1/routes/{id}/rotation`
 
@@ -155,7 +161,24 @@ Content-Type: application/json
 {"latitude":28.21351,"longitude":113.00701,"accuracy":12}
 ```
 
-服务端用 Haversine 距离校验。默认允许 20 米；当客户端定位精度为 20–100 米时，以 accuracy 作为容差。成功后自动发放虚拟道具或碎片，并返回 `routeCompleted`。
+服务端用 Haversine 距离校验。默认允许 20 米；当客户端定位精度为 20–100 米时，以 accuracy 作为容差。`pointType=physical` 的点位跳过距离校验（前端让用户找到实物后点确认，`latitude`/`longitude` 可传 0）。成功后自动发放虚拟道具或碎片，并返回 `routeCompleted` 与显式奖励结构 `reward`：
+
+```json
+{
+  "ok": true,
+  "distanceMeters": 6.3,
+  "pointType": "checkin",
+  "routeCompleted": false,
+  "progress": {"completedPointIds": ["p1"], "totalPoints": 5},
+  "reward": {"type": "fragment", "name": "汽车碎片"}
+}
+```
+
+`reward.type` 与点位配置的 `rewardType` 一致：
+
+- `fragment` / `item`：打卡范围内自动发放，已写入背包，前端提示「获得 xx」。
+- `physical`：实物奖品，**不会写入虚拟背包**；`reward.name` 是奖品名，前端展示现场领取引导（向路线创建者出示页面）。仅现场玩法（`gameplay` 1/3）的点位可以配置。
+- `none`：该点位无奖励。
 
 ## 4 收藏
 
@@ -217,7 +240,57 @@ Content-Type: application/json
 
 我的海报相册。查询参数：`page`、`size`。
 
-## 7 运维和管理后台
+## 7 轮播图
+
+首页首屏轮播图由运营后台配置。读取接口公开，不需要登录。
+
+### `GET /v1/banners`
+
+查询参数：`limit` 可选，默认 10，最大 20。只返回已上架，排序值小的在前。
+
+```json
+{
+  "items": [
+    {
+      "id": "65f0c2a8f1b2c3d4e5f60718",
+      "title": "国庆寻宝季",
+      "imageUrl": "/media/0123456789abcdef0123456789abcdef.png",
+      "linkType": "route",
+      "linkValue": "65f0aaaaf1b2c3d4e5f60718",
+      "sort": 0,
+      "status": "published",
+      "createdAt": "2026-11-17T14:00:00Z",
+      "updatedAt": "2026-11-17T14:00:00Z"
+    }
+  ],
+  "total": 1
+}
+```
+
+- `imageUrl`：`/media/...` 是相对地址，小程序端要拼上 API 域名（`BASE_URL + imageUrl`）；也可能是完整 `https://` 地址。
+- `linkType`：
+  - `none`：不跳转，只展示图片。
+  - `route`：`linkValue` 是路线 ID，前端跳 `pages/activity/detail/index?id={linkValue}`。
+  - `page`：`linkValue` 是小程序页面路径，如 `/pages/discover/index`。
+- 没有配置轮播时返回 `{"items":[],"total":0}`，前端应回退到本地默认首屏，避免空白。
+
+小程序端接入示例（`utils/remote.js`）：
+
+```js
+function listBanners() {
+  return api.request("/v1/banners?limit=10").then((r) =>
+    (r.items || []).map((b) => ({
+      id: b.id,
+      title: b.title || "",
+      image: /^https?:\/\//.test(b.imageUrl) ? b.imageUrl : api.BASE_URL + b.imageUrl,
+      linkType: b.linkType || "none",
+      linkValue: b.linkValue || "",
+    }))
+  );
+}
+```
+
+## 8 运维和管理后台
 
 ### `GET /health`
 
@@ -236,7 +309,30 @@ Content-Type: application/json
 - `GET /admin/api/users/{id}`：用户详情及路线、参与、背包、海报统计
 - `GET /admin/api/logs`：管理操作日志
 
-## 8 环境变量
+### 轮播图管理
+
+- `POST /admin/api/banners/upload`：`multipart/form-data` 的 `file` 字段上传图片，支持 JPEG、PNG、WebP，单张最大 5MB。返回 `{"url":"/media/xxx.png","name":"xxx.png","contentType":"image/png"}`。
+- `GET /admin/api/banners`：全部轮播（含下架），返回 `{"items":[...],"total":n}`。
+- `POST /admin/api/banners`：新增轮播，最多 30 张。body：
+
+```json
+{
+  "title": "国庆寻宝季",
+  "imageUrl": "/media/xxx.png",
+  "linkType": "route",
+  "linkValue": "路线 ID",
+  "sort": 0,
+  "status": "published"
+}
+```
+
+`sort` 省略时自动排到最后；`status` 省略默认 `published`；`linkType` 省略默认 `none`。
+
+- `PATCH /admin/api/banners/{id}`：局部更新，可只传 `{"status":"offline"}`。
+- `PUT /admin/api/banners/order`：重排，body 为 `{"ids":["id1","id2"]}`，按数组顺序写入排序值。
+- `DELETE /admin/api/banners/{id}`：删除配置。已上传的图片文件不会自动删除，避免同一张图被路线复用时失效。
+
+## 9 环境变量
 
 生产环境新增必填：`WECHAT_APP_ID`、`WECHAT_APP_SECRET`、`SESSION_SECRET`。可选：`AUTH_TTL_DAYS=30`。生产环境务必保持 `ENABLE_DEV_LOGIN=false`。
 

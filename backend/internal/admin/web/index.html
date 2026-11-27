@@ -41,6 +41,7 @@
     <nav class="tabs">
       <button class="tab active" data-view="overview">概览</button>
       <button class="tab" data-view="acts">路线</button>
+      <button class="tab" data-view="banners">轮播图</button>
       <button class="tab" data-view="reports">举报</button>
       <button class="tab" data-view="users">用户</button>
       <button class="tab" data-view="logs">操作日志</button>
@@ -92,6 +93,78 @@
             <button class="btn ghost sm" id="nextBtn">下一页</button>
           </span>
         </div>
+      </div>
+    </section>
+
+    <!-- 轮播图 -->
+    <section class="view" id="view-banners" hidden>
+      <div class="card banner-editor">
+        <div class="card-head">
+          <h3 id="bannerFormTitle">新增轮播图</h3>
+          <span class="muted">显示在首页首屏；建议 750×420（约 16:9），单张 ≤5MB</span>
+        </div>
+        <div class="banner-form">
+          <div class="banner-pick-col">
+            <input type="file" id="bannerFile" accept="image/jpeg,image/png,image/webp" hidden>
+            <button type="button" class="banner-pick" id="bannerPick" aria-label="选择轮播图图片">
+              <img id="bannerPreview" alt="" hidden>
+              <span class="banner-pick-hint" id="bannerPickHint">点击上传图片</span>
+            </button>
+            <p class="banner-tip">JPEG / PNG / WebP，≤5MB</p>
+          </div>
+          <div class="banner-fields">
+            <label class="field">
+              <span>标题（选填）</span>
+              <input id="bannerTitle" maxlength="40" placeholder="如：国庆寻宝季">
+            </label>
+            <div class="field-grid">
+              <label class="field">
+                <span>点击跳转</span>
+                <select id="bannerLinkType">
+                  <option value="none">不跳转</option>
+                  <option value="route">路线详情</option>
+                  <option value="page">小程序页面</option>
+                </select>
+              </label>
+              <label class="field" id="bannerRouteWrap" hidden>
+                <span>选择路线</span>
+                <select id="bannerRoute"><option value="">加载中…</option></select>
+              </label>
+              <label class="field" id="bannerPageWrap" hidden>
+                <span>页面路径</span>
+                <input id="bannerPage" placeholder="/pages/discover/index">
+              </label>
+            </div>
+            <div class="field-grid">
+              <label class="field">
+                <span>排序（留空排最后）</span>
+                <input id="bannerSort" type="number" min="0" max="9999" step="1" placeholder="自动">
+              </label>
+              <label class="field">
+                <span>状态</span>
+                <select id="bannerStatus">
+                  <option value="published">上架</option>
+                  <option value="offline">下架</option>
+                </select>
+              </label>
+            </div>
+            <div class="banner-actions">
+              <button class="btn primary sm" id="bannerSubmit" type="button">添加轮播图</button>
+              <button class="btn ghost sm" id="bannerCancel" type="button" hidden>取消编辑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head banner-list-head">
+          <h3>已配置轮播（<span id="bannerCount">0</span>/30）</h3>
+          <span class="muted">排序值越小越靠前；下架的不会出现在小程序</span>
+        </div>
+        <table class="table banner-table">
+          <thead><tr><th>预览</th><th>标题</th><th>跳转</th><th class="num">排序</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="bannersBody"></tbody>
+        </table>
       </div>
     </section>
 

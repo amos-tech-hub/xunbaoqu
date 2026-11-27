@@ -30,6 +30,7 @@ type RoutePoint struct {
 	Order       int      `bson:"order" json:"order"`
 	Name        string   `bson:"name" json:"name"`
 	Clue        string   `bson:"clue" json:"clue"`
+	PointType   string   `bson:"point_type,omitempty" json:"pointType,omitempty"` // checkin | physical
 	ImageURLs   []string `bson:"image_urls,omitempty" json:"imageUrls,omitempty"`
 	Location    GeoPoint `bson:"location" json:"location"`
 	RewardType  string   `bson:"reward_type" json:"rewardType"`
@@ -51,8 +52,10 @@ type Route struct {
 	ShareCode         string          `bson:"share_code" json:"shareCode"`
 	Title             string          `bson:"title" json:"title"`
 	Description       string          `bson:"description,omitempty" json:"description,omitempty"`
+	RewardText        string          `bson:"reward_text,omitempty" json:"rewardText,omitempty"`
 	Gameplay          int             `bson:"gameplay" json:"gameplay"`
 	Visibility        string          `bson:"visibility" json:"visibility"`
+	Mode              string          `bson:"mode,omitempty" json:"mode,omitempty"` // sequential 顺序闯关 | random 大众寻宝
 	Status            string          `bson:"status" json:"status"`
 	City              string          `bson:"city" json:"city"`
 	PlaceName         string          `bson:"place_name" json:"placeName"`
@@ -148,6 +151,7 @@ func (s *Store) MVPIndexes(ctx context.Context) error {
 		{db.Collection("reports"), []mongo.IndexModel{{Keys: bson.D{{Key: "route_id", Value: 1}, {Key: "created_at", Value: -1}}}}},
 		{db.Collection("worlds"), []mongo.IndexModel{{Keys: bson.D{{Key: "user_id", Value: 1}}, Options: options.Index().SetUnique(true)}}},
 		{db.Collection("posters"), []mongo.IndexModel{{Keys: bson.D{{Key: "user_id", Value: 1}, {Key: "created_at", Value: -1}}}}},
+		{db.Collection("banners"), []mongo.IndexModel{{Keys: bson.D{{Key: "status", Value: 1}, {Key: "sort", Value: 1}, {Key: "created_at", Value: -1}}}}},
 	}
 	for _, set := range sets {
 		if _, err := set.c.Indexes().CreateMany(ctx, set.models); err != nil {

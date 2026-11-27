@@ -46,6 +46,44 @@ func TestValidateRoute(t *testing.T) {
 			t.Fatal("expected error")
 		}
 	})
+	t.Run("physical point on virtual gameplay", func(t *testing.T) {
+		r := validRouteRequest()
+		r.Gameplay = 2
+		r.Points[0].PointType = "physical"
+		r.Points[0].RewardType = "none"
+		if err := validateRoute(r); err == nil {
+			t.Fatal("expected error")
+		}
+	})
+	t.Run("bad point type", func(t *testing.T) {
+		r := validRouteRequest()
+		r.Points[0].PointType = "photo"
+		if err := validateRoute(r); err == nil {
+			t.Fatal("expected error")
+		}
+	})
+}
+
+func TestNormalizeRoute(t *testing.T) {
+	r := validRouteRequest()
+	r.Points[0].PointType = "physical"
+	r.Points[0].RewardType = "none"
+	r.Points[0].ItemID = "car_fragment"
+	r.Points[0].FragmentQty = 1
+	normalizeRoute(&r)
+	if r.Points[0].RewardType != "physical" || r.Points[0].ItemID != "" || r.Points[0].FragmentQty != 0 {
+		t.Fatalf("physical point not normalized: %+v", r.Points[0])
+	}
+	if r.Points[0].ItemName == "" {
+		t.Fatal("physical point should get a default item name")
+	}
+
+	r = validRouteRequest()
+	r.Points[0].PointType = ""
+	normalizeRoute(&r)
+	if r.Points[0].PointType != "checkin" {
+		t.Fatalf("empty pointType = %q, want checkin", r.Points[0].PointType)
+	}
 }
 
 func TestDistanceMeters(t *testing.T) {

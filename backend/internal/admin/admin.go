@@ -61,6 +61,12 @@ func (a *Admin) Register(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /admin/api/reports/{id}", a.authed(a.reportStatus))
 	mux.HandleFunc("GET /admin/api/users", a.authed(a.users))
 	mux.HandleFunc("GET /admin/api/users/{id}", a.authed(a.userDetail))
+	mux.HandleFunc("GET /admin/api/banners", a.authed(a.banners))
+	mux.HandleFunc("POST /admin/api/banners", a.authed(a.createBanner))
+	mux.HandleFunc("POST /admin/api/banners/upload", a.authed(a.uploadBanner))
+	mux.HandleFunc("PATCH /admin/api/banners/{id}", a.authed(a.updateBanner))
+	mux.HandleFunc("DELETE /admin/api/banners/{id}", a.authed(a.deleteBanner))
+	mux.HandleFunc("PUT /admin/api/banners/order", a.authed(a.reorderBanners))
 }
 
 func (a *Admin) users(w http.ResponseWriter, r *http.Request) {
