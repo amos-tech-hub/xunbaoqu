@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "寻宝完成",
   "usingComponents": {},
-  "navigationStyle": "custom"
+  "navigationBarBackgroundColor": "#F7F2E4",
+  "navigationBarTextStyle": "black"
 }

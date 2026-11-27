@@ -10,51 +10,54 @@ page {
   box-sizing: border-box;
 }
 
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  background: #FBF7EA;
-  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
+
+/* 步骤圆点：当前实心、已走连线高亮 */
+.step-bar {
+  padding: 16rpx 30rpx 4rpx;
+  display: flex;
+  justify-content: center;
 }
 
-.nav-row {
-  position: relative;
+.step-dots {
   display: flex;
   align-items: center;
-  padding-left: 32rpx;
-  padding-right: 32rpx;
-  box-sizing: border-box;
-}
-
-.ttl {
-  flex: 1;
-  min-width: 0;
-  font-size: 32rpx;
-  font-weight: 800;
-  letter-spacing: 1rpx;
-  color: #096540;
-}
-
-.step-pill {
   flex-shrink: 0;
-  padding: 6rpx 14rpx;
-  background: #EAF6ED;
-  border-radius: 999rpx;
-  font-size: 18rpx;
-  font-weight: 800;
-  color: #096540;
 }
 
+.sd {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  border: 3rpx solid #096540;
+  opacity: 0.3;
+  box-sizing: border-box;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.sd.on {
+  background: #096540;
+  opacity: 1;
+}
+
+.sd-line {
+  width: 22rpx;
+  height: 3rpx;
+  border-radius: 3rpx;
+  background: #096540;
+  opacity: 0.22;
+  margin: 0 5rpx;
+}
+
+.sd-line.on {
+  opacity: 0.65;
+}
 .body {
   padding: 24rpx 32rpx calc(60rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
 .kicker {
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 800;
   letter-spacing: 3rpx;
   color: #F7860D;
@@ -70,7 +73,7 @@ page {
 
 .sub {
   margin-top: 8rpx;
-  font-size: 21rpx;
+  font-size: 24rpx;
   line-height: 1.5;
   color: #6F6B55;
 }
@@ -89,7 +92,7 @@ page {
 }
 
 .field {
-  padding: 18rpx 0;
+  padding: 22rpx 0;
   border-bottom: 1rpx solid #F1EAD8;
 }
 
@@ -97,24 +100,55 @@ page {
   border-bottom: 0;
 }
 
+/* 名称主字段：label 加粗放大、输入粗体 */
+.field-main .label {
+  font-weight: 700;
+  color: #2A2A20;
+  font-size: 24rpx;
+}
+
+.field-main .input {
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.counter {
+  font-size: 24rpx;
+  color: #8A8A76;
+  font-variant-numeric: tabular-nums;
+}
+
+/* focus 态：字段底部主题色亮条（inset 阴影避免布局跳动） */
+.field-focus {
+  box-shadow: inset 0 -3rpx 0 var(--c-primary, #1EB64B);
+  border-bottom-color: transparent;
+}
+
 .label {
   display: block;
   margin-bottom: 8rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
 .input,
 .textarea {
   width: 100%;
-  font-size: 27rpx;
+  font-size: 28rpx;
   color: #2A2A20;
   box-sizing: border-box;
 }
 
 .input {
-  height: 56rpx;
-  line-height: 56rpx;
+  height: 60rpx;
+  line-height: 60rpx;
   padding: 0;
   background: transparent;
   border: none;
@@ -132,7 +166,7 @@ page {
 }
 
 .ph {
-  color: #A49A82;
+  color: #8A8A76;
 }
 
 .venue-row {
@@ -157,7 +191,7 @@ page {
 }
 
 .sec b {
-  font-size: 23rpx;
+  font-size: 25rpx;
   font-weight: 800;
   letter-spacing: 3rpx;
   color: #096540;
@@ -210,7 +244,7 @@ page {
 .play-mid text {
   display: block;
   margin-top: 3rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   line-height: 1.4;
   color: #6F6B55;
 }
@@ -260,7 +294,7 @@ page {
 .rule-desc {
   display: block;
   margin-top: 3rpx;
-  font-size: 18rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
@@ -320,7 +354,7 @@ page {
 .vis-card text {
   display: block;
   margin-top: 4rpx;
-  font-size: 18rpx;
+  font-size: 24rpx;
   line-height: 1.4;
   color: #6F6B55;
 }
@@ -331,7 +365,7 @@ page {
   align-items: center;
   flex-wrap: wrap;
   margin-top: 24rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
@@ -370,6 +404,6 @@ page {
 
 .cta.off {
   background: #E9E2D2;
-  color: #A49A82;
+  color: #8A8A76;
   box-shadow: none;
 }

@@ -76,7 +76,7 @@ page {
   background: #FFF6DC;
   border: 1rpx solid #F0DFB4;
   border-radius: 16rpx;
-  font-size: 21rpx;
+  font-size: 24rpx;
   color: #8A6A2A;
 }
 
@@ -102,7 +102,7 @@ page {
   background: #FFFFFF;
   border: 1rpx solid #E3D9C1;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 800;
   color: #096540;
   box-shadow: 0 4rpx 12rpx rgba(61, 54, 36, 0.1);
@@ -132,7 +132,7 @@ page {
 }
 
 .kicker {
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 800;
   letter-spacing: 3rpx;
   color: #F7860D;
@@ -159,14 +159,15 @@ page {
   background: #FFF6DC;
   border: 1rpx solid #F0DFB4;
   border-radius: 14rpx;
-  font-size: 21rpx;
+  font-size: 24rpx;
   color: #8A6A2A;
 }
 
 .arrive-sub {
   margin-top: 12rpx;
-  font-size: 22rpx;
+  font-size: 24rpx;
   color: #6F6B55;
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {
@@ -203,24 +204,40 @@ page {
   box-shadow: 0 2rpx 0 #064A2F;
 }
 
+/* 到点就绪：呼吸光圈引导打卡 */
+.cta-live {
+  animation: cta-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes cta-pulse {
+  0%, 100% { box-shadow: 0 6rpx 0 #064A2F, 0 0 0 0 rgba(30, 182, 75, 0.35); }
+  50% { box-shadow: 0 6rpx 0 #064A2F, 0 0 0 14rpx rgba(30, 182, 75, 0); }
+}
+
 .off {
   background: #E9E2D2;
-  color: #A49A82;
+  color: #8A8A76;
   box-shadow: none;
 }
 
 .manual {
   margin-top: 14rpx;
   text-align: center;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
 .manual-btn {
+  display: inline-block;
   margin-left: 8rpx;
-  padding: 4rpx 8rpx;
+  padding: 8rpx 14rpx;
   color: #096540;
   font-weight: 700;
+  transition: opacity 0.12s ease;
+}
+
+.manual-btn.press {
+  opacity: 0.6;
 }
 
 /* 进度 */
@@ -241,7 +258,7 @@ page {
 
 .pc-label {
   display: block;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
@@ -256,8 +273,19 @@ page {
 .pc-sub {
   display: block;
   margin-top: 2rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #6F6B55;
+}
+
+.pc-cancel {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #8A8A76;
+  text-decoration: underline;
+}
+
+.pc-cancel.press {
+  opacity: 0.5;
 }
 
 .nav-btn {
@@ -268,14 +296,8 @@ page {
   background: #096540;
   border-radius: 999rpx;
   color: #FFFFFF;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
-}
-
-.nav-icon {
-  margin-right: 8rpx;
-  font-size: 18rpx;
-  transform: rotate(45deg);
 }
 
 /* 队伍 */
@@ -300,7 +322,7 @@ page {
 .team-text {
   flex: 1;
   min-width: 0;
-  font-size: 21rpx;
+  font-size: 24rpx;
   color: #5B5B48;
   overflow: hidden;
   white-space: nowrap;
@@ -309,7 +331,7 @@ page {
 
 .team-btn {
   flex-shrink: 0;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #096540;
 }
@@ -336,7 +358,7 @@ page {
 .next-text {
   flex: 1;
   min-width: 0;
-  font-size: 21rpx;
+  font-size: 24rpx;
   color: #5B5B48;
   overflow: hidden;
   white-space: nowrap;
@@ -353,6 +375,71 @@ page {
   margin-top: 18rpx;
   padding-bottom: 8rpx;
   text-align: center;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
+}
+
+/* ---- 线索卡与到达状态 ---- */
+.clue-card {
+  margin-top: 14rpx;
+  padding: 20rpx 24rpx;
+  background: #F7F2E4;
+  border-radius: 18rpx;
+  border-left: 6rpx solid #F7860D;
+}
+
+.clue-tag {
+  font-size: 24rpx;
+  font-weight: 800;
+  letter-spacing: 3rpx;
+  color: #C05F00;
+}
+
+.clue-card .clue {
+  margin-top: 10rpx;
+  font-size: 28rpx;
+}
+
+.clue-empty {
+  color: #B7AE98;
+}
+
+.arrive-badge {
+  display: inline-block;
+  margin-top: 14rpx;
+  padding: 6rpx 20rpx;
+  background: #EAF6ED;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #096540;
+}
+
+.sheet-near .clue-card {
+  border-left-color: #1EB64B;
+  background: #EAF6ED;
+}
+
+.sheet-near .arrive-sub {
+  color: #096540;
+}
+
+/* 实物点位的照片线索 */
+.clue-photo {
+  margin-top: 14rpx;
+  width: 100%;
+  height: 320rpx;
+  border-radius: 18rpx;
+  background: #F7F2E4;
+}
+
+/* 大众寻宝提示条 */
+.random-hint {
+  margin: 0 24rpx 16rpx;
+  padding: 16rpx 22rpx;
+  background: #EAF6ED;
+  border: 1rpx solid rgba(9, 101, 64, 0.25);
+  border-radius: 14rpx;
+  font-size: 24rpx;
+  color: #096540;
 }

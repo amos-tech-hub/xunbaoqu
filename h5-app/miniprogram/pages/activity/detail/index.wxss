@@ -10,42 +10,6 @@ page {
   box-sizing: border-box;
 }
 
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  background: #FBF7EA;
-  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
-}
-
-.nav-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding-left: 20rpx;
-  box-sizing: border-box;
-}
-
-.back {
-  width: 64rpx;
-  height: 64rpx;
-  line-height: 60rpx;
-  text-align: center;
-  font-size: 46rpx;
-  color: #096540;
-  flex-shrink: 0;
-}
-
-.ttl {
-  margin-left: 6rpx;
-  font-size: 32rpx;
-  font-weight: 800;
-  letter-spacing: 1rpx;
-  color: #096540;
-}
-
 /* 地图 hero */
 .map-hero {
   position: relative;
@@ -72,7 +36,7 @@ page {
   background: #FFFFFF;
   border: 1rpx solid #E3D9C1;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #096540;
 }
@@ -112,7 +76,7 @@ page {
   padding: 5rpx 14rpx;
   border-radius: 999rpx;
   background: #F4F0E2;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
@@ -147,13 +111,13 @@ page {
 .stat text {
   display: block;
   margin-top: 4rpx;
-  font-size: 18rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
 .desc {
   margin-top: 16rpx;
-  font-size: 23rpx;
+  font-size: 25rpx;
   line-height: 1.65;
   color: #5B5B48;
 }
@@ -169,12 +133,12 @@ page {
 
 .venue-label {
   flex-shrink: 0;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
 .venue-text {
-  font-size: 22rpx;
+  font-size: 24rpx;
   color: #2A2A20;
 }
 
@@ -187,14 +151,14 @@ page {
 }
 
 .sec-head b {
-  font-size: 23rpx;
+  font-size: 25rpx;
   font-weight: 800;
   letter-spacing: 3rpx;
   color: #096540;
 }
 
 .sec-head text {
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
@@ -233,7 +197,7 @@ page {
   border: 2rpx solid #D8C9A8;
   background: #FFFFFF;
   color: #8A8A76;
-  font-size: 18rpx;
+  font-size: 21rpx;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -267,7 +231,7 @@ page {
 .station-txt text {
   display: block;
   margin-top: 4rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
@@ -280,7 +244,7 @@ page {
   background: #FFF6DC;
   border: 1rpx solid #F0DFB4;
   border-radius: 18rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #B4610A;
 }
 
@@ -307,7 +271,7 @@ page {
 
 .code-label {
   display: block;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
@@ -330,7 +294,7 @@ page {
   padding: 12rpx 18rpx;
   background: #EAF6ED;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #096540;
 }
@@ -352,7 +316,7 @@ page {
   background: #FFFFFF;
   border: 1rpx solid #E3D9C1;
   border-radius: 999rpx;
-  font-size: 21rpx;
+  font-size: 24rpx;
   color: #5B5B48;
   box-sizing: border-box;
 }
@@ -390,7 +354,7 @@ page {
 .cta-tiny {
   margin-top: 12rpx;
   text-align: center;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 

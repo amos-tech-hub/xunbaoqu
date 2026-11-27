@@ -10,61 +10,54 @@ page {
   box-sizing: border-box;
 }
 
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  background: #FBF7EA;
-  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
+
+/* 步骤圆点：当前实心、已走连线高亮 */
+.step-bar {
+  padding: 16rpx 30rpx 4rpx;
+  display: flex;
+  justify-content: center;
 }
 
-.nav-row {
-  position: relative;
+.step-dots {
   display: flex;
   align-items: center;
-  padding-left: 20rpx;
-  padding-right: 32rpx;
+  flex-shrink: 0;
+}
+
+.sd {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  border: 3rpx solid #096540;
+  opacity: 0.3;
   box-sizing: border-box;
+  transition: background 0.2s ease, opacity 0.2s ease;
 }
 
-.back {
-  width: 64rpx;
-  height: 64rpx;
-  line-height: 60rpx;
-  text-align: center;
-  font-size: 46rpx;
-  color: #096540;
-  flex-shrink: 0;
+.sd.on {
+  background: #096540;
+  opacity: 1;
 }
 
-.ttl {
-  flex: 1;
-  min-width: 0;
-  margin-left: 6rpx;
-  font-size: 32rpx;
-  font-weight: 800;
-  color: #096540;
+.sd-line {
+  width: 22rpx;
+  height: 3rpx;
+  border-radius: 3rpx;
+  background: #096540;
+  opacity: 0.22;
+  margin: 0 5rpx;
 }
 
-.step-pill {
-  flex-shrink: 0;
-  padding: 6rpx 14rpx;
-  background: #EAF6ED;
-  border-radius: 999rpx;
-  font-size: 18rpx;
-  font-weight: 800;
-  color: #096540;
+.sd-line.on {
+  opacity: 0.65;
 }
-
 .body {
   padding: 24rpx 32rpx calc(60rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
 .kicker {
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 800;
   letter-spacing: 3rpx;
   color: #F7860D;
@@ -94,14 +87,19 @@ page {
 .label {
   display: block;
   margin-bottom: 8rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
 .field-input {
   width: 100%;
-  height: 56rpx;
-  font-size: 27rpx;
+  box-sizing: border-box;
+  height: 84rpx;
+  padding: 0 26rpx;
+  margin-top: 14rpx;
+  background: #F7F2E4;
+  border-radius: 18rpx;
+  font-size: 28rpx;
   color: #2A2A20;
 }
 
@@ -110,7 +108,7 @@ page {
 }
 
 .ph {
-  color: #A49A82;
+  color: #8A8A76;
 }
 
 .sec {
@@ -121,14 +119,14 @@ page {
 }
 
 .sec b {
-  font-size: 23rpx;
+  font-size: 25rpx;
   font-weight: 800;
   letter-spacing: 3rpx;
   color: #096540;
 }
 
 .sec text {
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
@@ -150,7 +148,7 @@ page {
   border-radius: 50%;
   border: 2rpx solid #D8C9A8;
   color: #6F6B55;
-  font-size: 18rpx;
+  font-size: 21rpx;
   font-weight: 800;
   box-sizing: border-box;
 }
@@ -169,11 +167,11 @@ page {
 }
 
 .chip {
-  padding: 8rpx 16rpx;
+  padding: 12rpx 30rpx;
   background: #F7F2E4;
   border: 1rpx solid #E9DFC7;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #5B5B48;
 }
 
@@ -197,7 +195,7 @@ page {
   background: #F7F2E4;
   border: 1rpx solid #E3D9C1;
   border-radius: 14rpx;
-  font-size: 23rpx;
+  font-size: 25rpx;
   color: #2A2A20;
   box-sizing: border-box;
 }
@@ -215,19 +213,19 @@ page {
 }
 
 .preview-label {
-  font-size: 17rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
 .preview-text {
   margin-top: 4rpx;
-  font-size: 23rpx;
+  font-size: 25rpx;
   line-height: 1.5;
   color: #2A2A20;
 }
 
 .reward-label {
-  margin-top: 18rpx;
+  margin-top: 34rpx;
 }
 
 .publish {
@@ -241,4 +239,145 @@ page {
   font-size: 29rpx;
   font-weight: 800;
   box-shadow: 0 6rpx 0 #064A2F;
+}
+
+/* ---- 预览模式 ---- */
+.label-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.opt {
+  padding: 2rpx 12rpx;
+  background: #F7F2E4;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  color: #8A8A76;
+}
+
+.pt-type {
+  margin-left: auto;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #EAF6ED;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #096540;
+}
+
+.pt-type.pt-physical {
+  background: #FDF0E0;
+  color: #C05F00;
+}
+
+.pt-clue {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #5B5B48;
+}
+
+.pt-clue-empty {
+  color: #B7AE98;
+}
+
+.pt-reward {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #C05F00;
+  font-weight: 700;
+}
+
+/* 可选徽标加固：行内贴右；极端情况下仍保持小号可读 */
+.opt {
+  flex-shrink: 0;
+  border: 1rpx solid #E9DFC7;
+  font-weight: 700;
+}
+
+/* 碎片与合成预览 */
+.synth-strip {
+  margin-top: 30rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx dashed #E9DFC7;
+}
+
+.synth-label {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #6F6B55;
+}
+
+.synth-frags {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.synth-fig {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 16rpx;
+  background: #F7F2E4;
+}
+
+.synth-hint {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #8A8A76;
+}
+
+/* 寻宝模式选择 */
+.mode-block {
+  margin-top: 30rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx dashed #E9DFC7;
+}
+
+.mode-label {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #6F6B55;
+}
+
+.mode-cards {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 14rpx;
+}
+
+.mode-card {
+  flex: 1;
+  box-sizing: border-box;
+  padding: 20rpx 22rpx;
+  border-radius: 16rpx;
+  background: #F7F2E4;
+  border: 2rpx solid transparent;
+}
+
+.mode-card.mode-on {
+  background: #EAF6ED;
+  border-color: #096540;
+}
+
+.mode-name {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #2A2A20;
+}
+
+.mode-card.mode-on .mode-name {
+  color: #096540;
+}
+
+.mode-sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #8A8A76;
+}
+
+.mode-card.mode-on .mode-sub {
+  color: #4A7A5E;
 }

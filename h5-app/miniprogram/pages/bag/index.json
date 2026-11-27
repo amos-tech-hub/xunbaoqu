@@ -1,4 +1,6 @@
 {
-  "navigationStyle": "custom",
-  "usingComponents": {}
+  "usingComponents": {},
+  "navigationBarTitleText": "背包",
+  "navigationBarBackgroundColor": "#F7F2E4",
+  "navigationBarTextStyle": "black"
 }

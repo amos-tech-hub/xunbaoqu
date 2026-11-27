@@ -1,4 +1,7 @@
 {
-  "navigationStyle": "custom",
-  "usingComponents": {}
+  "usingComponents": {},
+  "navigationBarTitleText": "我的线路",
+  "navigationBarBackgroundColor": "#F7F2E4",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": true
 }

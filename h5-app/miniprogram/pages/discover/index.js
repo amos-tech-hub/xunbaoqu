@@ -3,6 +3,7 @@ const store = require("../../utils/store.js");
 const remote = require("../../utils/remote.js");
 const analytics = require("../../utils/analytics.js");
 const cityLoc = require("../../utils/location.js");
+const auth = require("../../utils/auth.js");
 const { t } = require("../../config/copy.js");
 
 const HOT = ["烈士公园", "橘子洲", "岳麓山", "观鸟"];
@@ -32,7 +33,7 @@ function readNavMetrics() {
 
 function mapSrcFor(city) {
   const name = String(city || "").replace(/市$/, "");
-  return name === "长沙" ? "/images/home-map.png" : "/images/home-map-generic.png";
+  return name === "长沙" ? "/images/home-map.jpg" : "/images/home-map-generic.jpg";
 }
 
 const NAV = readNavMetrics();
@@ -118,7 +119,7 @@ Page({
   loadCreated() {
     store.listActivities().then((acts) => {
       const created = (acts || [])
-        .filter((a) => String(a.id).indexOf("act_seed") !== 0 && a.ownerType !== "platform")
+        .filter((a) => auth.isMine(a))
         .map((a) => ({
           id: a.id,
           title: a.title,

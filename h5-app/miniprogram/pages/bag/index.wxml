@@ -1,42 +1,38 @@
-<view class="bag-page" style="padding-top: {{navTotal}}px">
-  <view class="nav" style="padding-top: {{statusH}}px">
-    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
-      <view class="ttl">{{L.title}}</view>
-    </view>
-  </view>
+<view class="bag-page">
+  
 
   <view class="body">
     <view class="seg">
-      <view class="seg-item {{tab === 'fragments' ? 'on' : ''}}" data-tab="fragments" bindtap="onTab">{{L.tabFragments}}</view>
-      <view class="seg-item {{tab === 'props' ? 'on' : ''}}" data-tab="props" bindtap="onTab">{{L.tabProps}}</view>
-      <view class="seg-item {{tab === 'synth' ? 'on' : ''}}" data-tab="synth" bindtap="onTab">{{L.tabSynth}}</view>
+      <view class="seg-item {{tab === 'fragments' ? 'on' : ''}}" data-tab="fragments" bindtap="onTab" hover-class="press">{{L.tabFragments}}</view>
+      <view class="seg-item {{tab === 'props' ? 'on' : ''}}" data-tab="props" bindtap="onTab" hover-class="press">{{L.tabProps}}</view>
+      <view class="seg-item {{tab === 'synth' ? 'on' : ''}}" data-tab="synth" bindtap="onTab" hover-class="press">{{L.tabSynth}}</view>
     </view>
 
     <view class="hint" wx:if="{{tab === 'fragments' || tab === 'props'}}">{{L.collectHint}}</view>
 
     <view class="grid" wx:if="{{tab === 'fragments'}}">
-      <view class="cell" wx:for="{{fragments}}" wx:key="id">
-        <view class="token t-{{item.id}}"><text>{{item.name[0]}}</text></view>
+      <view class="cell {{item.canSynth ? 'cell-can' : ''}}" wx:for="{{fragments}}" wx:key="id">
+        <image class="token token-img" src="{{item.img}}" mode="aspectFit" lazy-load="{{true}}" />
         <view class="cell-name">{{item.name}}</view>
         <view class="count">{{item.countText}}</view>
-        <view class="badge" wx:if="{{item.canSynth}}">{{item.canText}}</view>
+        <view class="badge badge-can" wx:if="{{item.canSynth}}" hover-class="press" catchtap="onGoSynth" data-id="{{item.id}}">{{item.canText}}</view>
       </view>
     </view>
     <view class="empty" wx:if="{{tab === 'fragments' && !fragments.length}}">
-      <view class="empty-token">◇</view>
+      <view class="empty-token"></view>
       <text>{{L.emptyFragments}}</text>
       <view class="cta" bindtap="onGoDiscover" hover-class="press">{{L.gotoDiscover}}</view>
     </view>
 
     <view class="grid" wx:if="{{tab === 'props'}}">
       <view class="cell" wx:for="{{props}}" wx:key="id">
-        <view class="token t-{{item.id}}"><text>{{item.name[0]}}</text></view>
+        <image class="token token-img" src="{{item.img}}" mode="aspectFit" lazy-load="{{true}}" />
         <view class="cell-name">{{item.name}}</view>
         <view class="count">{{item.countText}}</view>
       </view>
     </view>
     <view class="empty" wx:if="{{tab === 'props' && !props.length}}">
-      <view class="empty-token">◇</view>
+      <view class="empty-token"></view>
       <text>{{L.emptyProps}}</text>
       <view class="cta" bindtap="onGoDiscover" hover-class="press">{{L.gotoDiscover}}</view>
     </view>
@@ -51,8 +47,9 @@
           wx:key="id"
           data-id="{{item.id}}"
           bindtap="onPickFrag"
+          hover-class="press"
         >
-          <view class="token t-{{item.id}}"><text>{{item.name[0]}}</text></view>
+          <image class="token token-img" src="{{item.img}}" mode="aspectFit" lazy-load="{{true}}" />
           <view class="synth-txt"><b>{{item.name}}</b><text>{{item.countText}}</text></view>
         </view>
       </view>
@@ -66,21 +63,24 @@
     </view>
     <view class="hint">{{L.worldHint}}</view>
     <view class="world">
-      <movable-area class="world-area">
-        <movable-view
-          class="world-item"
-          wx:for="{{world}}"
-          wx:key="key"
-          direction="all"
-          x="{{item.x}}"
-          y="{{item.y}}"
-          out-of-bounds="{{false}}"
-          data-idx="{{index}}"
-          bindchange="onWorldMove"
-        >
-          <text class="world-emoji">{{item.emoji}}</text>
-        </movable-view>
-      </movable-area>
+      <view
+        class="world-area"
+        bindtouchstart="onWorldTouchStart"
+        bindtouchmove="onWorldTouchMove"
+        bindtouchend="onWorldTouchEnd"
+        bindtouchcancel="onWorldTouchEnd"
+      >
+        <view class="world-layer" style="transform: translate({{panX}}px, {{panY}}px) scale({{canvasScale}});">
+          <view
+            class="world-item"
+            wx:for="{{world}}"
+            wx:key="key"
+            style="left:{{item.x}}px; top:{{item.y}}px;"
+          >
+            <image wx:if="{{item.img}}" class="world-emoji world-img" src="{{item.img}}" mode="aspectFit" /><text wx:else class="world-emoji">❓</text>
+          </view>
+        </view>
+      </view>
       <view class="world-empty" wx:if="{{!world.length}}">{{L.worldEmpty}}</view>
     </view>
 
@@ -92,3 +92,11 @@
     <canvas type="2d" id="worldCanvas" class="shot-canvas"></canvas>
   </view>
 </view>
+
+  <!-- 合成成功庆祝弹窗 -->
+  <view class="synth-pop" wx:if="{{synthPop}}" catchtap="noop">
+    <view class="synth-pop-card">
+      <view class="synth-pop-emoji">🎉</view>
+      <view class="synth-pop-text">{{synthPopText}}</view>
+    </view>
+  </view>

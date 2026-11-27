@@ -14,6 +14,11 @@ const HOT_CITIES = [
 
 // 自定义导航栏：高度按状态栏 + 胶囊按钮实时算，右侧留出胶囊安全区
 // 模块加载时先算一次，避免首屏先按默认值渲染再跳一次
+// 城市选中键：列表里是「长沙」，定位结果可能是「长沙市」→ 统一去行政后缀
+function cityKeyOf(name) {
+  return String(name || "").replace(/(市|州|盟|地区)$/, "");
+}
+
 function readNavMetrics() {
   let sys = {};
   try {
@@ -37,8 +42,12 @@ function readNavMetrics() {
 const NAV = readNavMetrics();
 
 // 6 位口令 → 6 个固定格子；输入框只做透明覆盖层，UI 由格子承载
+// 云端口令是“字母+数字”（如 AB12CD），本地种子是 6 位数字，两种都要能输入
+function normalizeCode(v) {
+  return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+}
 function codeCellsFrom(code) {
-  const val = String(code || "").replace(/\D/g, "").slice(0, 6);
+  const val = normalizeCode(code);
   const cells = [];
   for (let i = 0; i < 6; i += 1) cells.push({ i: i, v: val[i] || "" });
   return cells;
@@ -47,7 +56,7 @@ function codeCellsFrom(code) {
 // 长沙用带地名的示意图；其他城市用无地名版本，避免城市切换后地图还写着长沙地名
 function mapSrcFor(city) {
   const name = String(city || "").replace(/市$/, "");
-  return name === "长沙" ? "/images/home-map.png" : "/images/home-map-generic.png";
+  return name === "长沙" ? "/images/home-map.jpg" : "/images/home-map-generic.jpg";
 }
 
 Page({
@@ -87,7 +96,14 @@ Page({
     joinCode: "",
     joining: false,
     citySheet: false, // 城市选择弹层
+    // 默认轮播：本地 AI 生成三图；后台 /v1/banners 拉到则覆盖
+    banners: [
+      { id: "b1", imageUrl: "/images/banner/banner1.jpg", title: "城市寻宝", linkValue: "" },
+      { id: "b2", imageUrl: "/images/banner/banner2.jpg", title: "收集合成", linkValue: "" },
+      { id: "b3", imageUrl: "/images/banner/banner3.jpg", title: "亲子共创", linkValue: "" },
+    ],
     cities: HOT_CITIES,
+    cityKey: cityKeyOf(cityLoc.resolveCity()),
     statusH: NAV.statusH,
     navH: NAV.navH,
     navTotal: NAV.navTotal,
@@ -108,8 +124,20 @@ Page({
 
   onLoad(options) {
     this.initNav();
-    if (options && options.code) {
-      const code = String(options.code).replace(/\D/g, "").slice(0, 6);
+    let raw = (options && options.code) || "";
+    // 小程序码进入：口令放在 options.scene（URL 编码，形如 code=AB12CD）
+    if (!raw && options && options.scene) {
+      let scene = "";
+      try {
+        scene = decodeURIComponent(String(options.scene));
+      } catch (e) {
+        scene = String(options.scene);
+      }
+      const hit = /(?:^|&)code=([A-Za-z0-9]{6})/.exec(scene);
+      if (hit) raw = hit[1];
+    }
+    if (raw) {
+      const code = normalizeCode(raw);
       this.setData({ joinCode: code, codeCells: codeCellsFrom(code), codeFocusIndex: code.length });
     }
   },
@@ -202,7 +230,7 @@ Page({
       cityMapPick: t("home.cityMapPick"),
       offlineB2b: t("home.offlineB2b"),
     };
-    this.setData({ L: L, cats: cats, mapSrc: mapSrcFor(city), mapStat: city + " · 公开路线" });
+    this.setData({ L: L, cityKey: cityKeyOf(city), cats: cats, mapSrc: mapSrcFor(city), mapStat: city + " · 公开路线" });
 
     // 广场：云端分页 + 玩法筛选；云端不可用/为空时回落本地种子
     this._page = 1;
@@ -212,11 +240,19 @@ Page({
     this.fetchPlaza(true);
     this.loadResume();
 
+    // 后台轮播图：拉到就替换内置三页；失败/为空保持内置
+    remote
+      .getBanners()
+      .then((list) => {
+        if (list && list.length) this.setData({ banners: list, hasBanner: true });
+      })
+      .catch(() => {});
+
     // 静默定位：授权且识别出城市时自动切换（失败保持默认长沙，不打扰用户）
     cityLoc.detect().then((loc) => {
       if (loc && loc.city && loc.city !== this.data.L.cityLabel) {
         analytics.track("city_detect", { city: loc.city });
-        this.setData({ "L.cityLabel": loc.city, mapSrc: mapSrcFor(loc.city) });
+        this.setData({ "L.cityLabel": loc.city, cityKey: cityKeyOf(loc.city), mapSrc: mapSrcFor(loc.city) });
         this._page = 1;
         this._total = 0;
         this._cloudMode = true;
@@ -226,9 +262,29 @@ Page({
     });
   },
 
+  // 轮播图点击：route → 路线详情；page → 指定页面；none 忽略
+  // 轮播图加载失败：剔除坏图；全部失败自动回退内置三页
+  onBannerError(e) {
+    const id = e.currentTarget.dataset.id;
+    const rest = this.data.banners.filter((b) => b.id !== id);
+    this.setData({ banners: rest, hasBanner: rest.length > 0 });
+    analytics.track("banner_error", { id });
+  },
+
+  onBannerTap(e) {
+    const item = e.currentTarget.dataset.item;
+    if (!item || !item.linkValue) return;
+    analytics.track("banner_tap", { id: item.id, linkType: item.linkType });
+    if (item.linkType === "route") {
+      wx.navigateTo({ url: "/pages/activity/detail/index?id=" + item.linkValue });
+    } else if (item.linkType === "page" && item.linkValue.indexOf("/") === 0) {
+      wx.navigateTo({ url: item.linkValue, fail: () => {} });
+    }
+  },
+
   // 城市切换：先弹城市列表（手动选择），也支持地图选点
   onCityTap() {
-    this.setData({ citySheet: true, cities: HOT_CITIES, cityQuery: "" });
+    this.setData({ citySheet: true, cities: HOT_CITIES, cityQuery: "", cityKey: cityKeyOf(this.data.L.cityLabel) });
   },
 
   onCityClose() {
@@ -249,7 +305,7 @@ Page({
   applyCity(city) {
     cityLoc.save({ city: city });
     analytics.track("city_change", { city: city, source: "manual" });
-    this.setData({ citySheet: false, "L.cityLabel": city, mapSrc: mapSrcFor(city) });
+    this.setData({ citySheet: false, "L.cityLabel": city, cityKey: cityKeyOf(city), mapSrc: mapSrcFor(city) });
     this._page = 1;
     this._total = 0;
     this._cloudMode = true;
@@ -268,7 +324,7 @@ Page({
     cityLoc.pick(def).then((loc) => {
       if (!loc) return;
       analytics.track("city_change", { city: loc.city, source: "map" });
-      this.setData({ "L.cityLabel": loc.city, mapSrc: mapSrcFor(loc.city) });
+      this.setData({ "L.cityLabel": loc.city, cityKey: cityKeyOf(loc.city), mapSrc: mapSrcFor(loc.city) });
       this._page = 1;
       this._total = 0;
       this._cloudMode = true;
@@ -334,6 +390,7 @@ Page({
         title: a.title,
         venueName: a.venueName || t("city"),
         km: ((a.distanceM || 0) / 1000).toFixed(1),
+        pointCount: a.pointCount || 0,
         playType: a.playType || "plan",
         playName: t("playTypes." + (a.playType || "plan") + ".name"),
         plays: a.participantCount || countBy[a.id] || 0,
@@ -492,7 +549,7 @@ Page({
   },
 
   onCodeInput(e) {
-    const val = String(e.detail.value || "").replace(/\D/g, "").slice(0, 6);
+    const val = normalizeCode(e.detail.value);
     this.setData({ joinCode: val, codeCells: codeCellsFrom(val), codeFocusIndex: val.length });
   },
 

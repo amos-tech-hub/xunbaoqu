@@ -10,42 +10,6 @@ page {
   box-sizing: border-box;
 }
 
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  background: #FBF7EA;
-  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
-}
-
-.nav-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding-left: 20rpx;
-  box-sizing: border-box;
-}
-
-.back {
-  width: 64rpx;
-  height: 64rpx;
-  line-height: 60rpx;
-  text-align: center;
-  font-size: 46rpx;
-  color: #096540;
-  flex-shrink: 0;
-}
-
-.ttl {
-  margin-left: 6rpx;
-  font-size: 32rpx;
-  font-weight: 800;
-  letter-spacing: 1rpx;
-  color: #096540;
-}
-
 .body {
   padding: 20rpx 32rpx calc(60rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
@@ -59,14 +23,14 @@ page {
 }
 
 .sec b {
-  font-size: 23rpx;
+  font-size: 25rpx;
   font-weight: 800;
   letter-spacing: 3rpx;
   color: #096540;
 }
 
 .sec text {
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
@@ -98,36 +62,6 @@ page {
   box-sizing: border-box;
 }
 
-.rt-line {
-  position: absolute;
-  left: 12rpx;
-  bottom: 30rpx;
-  width: 58rpx;
-  height: 3rpx;
-  border-radius: 3rpx;
-  background: #1EB64B;
-  transform: rotate(-28deg);
-  transform-origin: left center;
-}
-
-.rt-star {
-  position: absolute;
-  left: 48rpx;
-  top: 16rpx;
-  color: #F7860D;
-  font-size: 15rpx;
-}
-
-.rt-dot {
-  position: absolute;
-  left: 62rpx;
-  top: 14rpx;
-  width: 9rpx;
-  height: 9rpx;
-  border-radius: 50%;
-  background: #096540;
-}
-
 .route-mid {
   flex: 1;
   min-width: 0;
@@ -146,7 +80,7 @@ page {
 .route-mid text {
   display: block;
   margin-top: 3rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #6F6B55;
   overflow: hidden;
   white-space: nowrap;
@@ -164,16 +98,17 @@ page {
   border-radius: 999rpx;
   background: #F4F0E2;
   color: #6F6B55;
-  font-size: 17rpx;
+  font-size: 24rpx;
 }
 
 .pill {
   flex-shrink: 0;
-  padding: 4rpx 12rpx;
+  padding: 5rpx 14rpx;
   border-radius: 999rpx;
   background: #F4F0E2;
-  color: #6F6B55;
-  font-size: 17rpx;
+  color: #5B5B48;
+  font-size: 24rpx;
+  font-weight: 600;
 }
 
 .pill.running {
@@ -192,7 +127,7 @@ page {
   border: 2rpx dashed #D8C9A8;
   border-radius: 18rpx;
   text-align: center;
-  font-size: 21rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 

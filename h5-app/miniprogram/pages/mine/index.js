@@ -3,6 +3,7 @@ const store = require("../../utils/store.js");
 const remote = require("../../utils/remote.js");
 const { BASE_URL } = require("../../config/api.js");
 const analytics = require("../../utils/analytics.js");
+const auth = require("../../utils/auth.js");
 const { t } = require("../../config/copy.js");
 const { THEME } = require("../../config/theme.js");
 
@@ -35,6 +36,7 @@ function dateText(ms) {
 
 Page({
   data: {
+    user: { name: "寻宝探索者", sub: "本地记录，尚未登录", avatar: "" },
     L: {},
     stats: { created: 0, finished: 0, frags: 0 },
     created: [],
@@ -54,6 +56,56 @@ Page({
     this._cloudPosters = [];
     this.loadCloudPosters();
     this.load();
+    this.renderProfile();
+  },
+
+  // 头部登录态：真实昵称/游客/未登录 三态
+  renderProfile() {
+    const u = auth.cachedUser();
+    let name = t("mine.profileName");
+    let sub = t("mine.subLocal");
+    let avatar = "";
+    if (u && !u.isGuest) {
+      name = u.nickname || "微信用户";
+      sub = t("mine.subWechat");
+      avatar = u.avatarUrl || "";
+    } else if (u && u.isGuest) {
+      name = "游客用户";
+      sub = t("mine.subGuest");
+    }
+    this.setData({ user: { name, sub, avatar } });
+  },
+
+  // 点头像区：未登录/游客 → 登录引导；已登录 → 轻提示
+  onProfileTap() {
+    const u = auth.cachedUser();
+    if (u && !u.isGuest && auth.isLoggedIn()) {
+      wx.navigateTo({ url: "/pages/profile/index" });
+      return;
+    }
+    wx.showModal({
+      title: t("login.title"),
+      content: t("login.body"),
+      confirmText: t("login.retry"),
+      cancelText: t("common.cancel"),
+      success: (res) => {
+        if (!res.confirm) return;
+        auth
+          .login()
+          .then(() => auth.cachedUser())
+          .then((user) => {
+            if (user && user.isGuest) {
+              wx.showToast({ title: "当前为游客身份，部分功能受限", icon: "none", duration: 2400 });
+              this.renderProfile();
+              return;
+            }
+            wx.showToast({ title: t("login.ok"), icon: "success" });
+            analytics.track("login_success", { page: "mine" });
+            this.renderProfile();
+          })
+          .catch(() => wx.showToast({ title: t("login.fail"), icon: "none", duration: 2200 }));
+      },
+    });
   },
 
   // 云端海报相册（POST /poster 存过的才有 imageUrl）；拿到后重渲染一次
@@ -100,7 +152,10 @@ Page({
       albumEmpty: t("mine.albumEmpty"),
       moreRoutes: t("mine.moreRoutes"),
       help: t("mine.help"),
+
+      collection: t("mine.collection"),
       about: t("mine.about"),
+      version: t("mine.version"),
       privacy: t("mine.privacy"),
       created: t("mine.created"),
       emptyCreated: t("mine.emptyCreated"),
@@ -173,6 +228,11 @@ Page({
           (sum, k) => sum + (bag.fragments[k] || 0),
           0
         );
+
+        // 完成寻宝：数已完成的活动（本地 runs；云端海报只进相册，不重复计数；种子演示记录除外）
+        const finishedRuns = runs.filter(
+          (r) => r.status === "finished" && String(r.id).indexOf("run_seed") !== 0
+        ).length;
         this.setData({
           L,
           created,
@@ -180,7 +240,7 @@ Page({
           posters,
           stats: {
             created: mineActs.length,
-            finished: posters.length,
+            finished: finishedRuns,
             frags,
           },
         });
@@ -216,6 +276,10 @@ Page({
 
   onOpenBag() {
     wx.navigateTo({ url: "/pages/bag/index" });
+  },
+
+  onCollection() {
+    wx.navigateTo({ url: "/pages/collection/index" });
   },
 
   onHelp() {

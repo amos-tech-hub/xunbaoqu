@@ -4,24 +4,6 @@ const remote = require("../../utils/remote.js");
 const analytics = require("../../utils/analytics.js");
 const { t } = require("../../config/copy.js");
 
-function readNavMetrics() {
-  let sys = {};
-  try {
-    sys = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-  } catch (e) {}
-  const statusH = sys.statusBarHeight || 20;
-  let navH = 44;
-  let navRight = 100;
-  try {
-    const menu = wx.getMenuButtonBoundingClientRect();
-    if (menu && menu.height) {
-      navH = Math.max(44, (menu.top - statusH) * 2 + menu.height);
-      if (sys.windowWidth && menu.left) navRight = Math.round(sys.windowWidth - menu.left + 8);
-    }
-  } catch (e) {}
-  return { statusH: statusH, navH: navH, navTotal: statusH + navH, navRight: navRight };
-}
-const NAV = readNavMetrics();
 
 Page({
   data: {
@@ -33,14 +15,14 @@ Page({
     synthReady: [], // 可合成的碎片项
     picked: "",
     shooting: false,
-    statusH: NAV.statusH,
-    navH: NAV.navH,
-    navTotal: NAV.navTotal,
-    navRight: NAV.navRight,
+    synthPop: false, // 合成成功庆祝弹窗
+    synthPopText: "",
+    canvasScale: 1, // 小世界画布缩放（视图变换，不进存档）
+    panX: 0,
+    panY: 0,
   },
 
   onLoad() {
-    this.setData(readNavMetrics());
   },
 
   onShow() {
@@ -100,6 +82,7 @@ Page({
         if (!n) return;
         const item = {
           id: meta.id,
+          img: meta.img,
           emoji: meta.emoji,
           name: meta.name,
           count: n,
@@ -116,6 +99,7 @@ Page({
         if (!n) return;
         props.push({
           id: meta.id,
+          img: meta.img,
           emoji: meta.emoji,
           name: meta.name,
           count: n,
@@ -127,6 +111,7 @@ Page({
         return {
           key: w.propId + "_" + w.x + "_" + w.y,
           propId: w.propId,
+          img: meta.img || "",
           emoji: meta.emoji,
           name: meta.name,
           x: w.x,
@@ -142,6 +127,15 @@ Page({
         picked: this.data.picked || (ready[0] && ready[0].id) || "",
       });
     }
+  },
+
+  // 集齐徽标一键去合成：切到合成页并预选该道具
+  noop() {},
+
+  onGoSynth(e) {
+    const id = e.currentTarget.dataset.id;
+    analytics.track("bag_go_synth", { propId: id });
+    this.setData({ tab: "synth", picked: id || null });
   },
 
   onTab(e) {
@@ -161,7 +155,10 @@ Page({
     const meta = store.getProp(id);
     const done = () => {
       analytics.track("bag_synthesize", { propId: id });
-      wx.showToast({ title: t("bag.synthDone", null, { name: meta.name }), icon: "none", duration: 2000 });
+      // 庆祝弹窗（PRD：合成成功动画提示），1.4s 自动关闭
+      this.setData({ synthPop: true, synthPopText: t("bag.synthDone", null, { name: meta.name }) });
+      clearTimeout(this._popTimer);
+      this._popTimer = setTimeout(() => this.setData({ synthPop: false }), 1400);
       this.load();
     };
     const fail = () => wx.showToast({ title: t("bag.notEnough"), icon: "none", duration: 2000 });
@@ -219,23 +216,135 @@ Page({
     });
   },
 
-  // movable-view 拖动结束回写坐标（内存）
-  onWorldMove(e) {
-    const idx = e.currentTarget.dataset.idx;
-    const world = this.data.world.slice();
-    if (!world[idx]) return;
-    world[idx] = Object.assign({}, world[idx], { x: e.detail.x, y: e.detail.y });
-    this.setData({ world });
+  // ---------- 小世界手势层：单指拖道具 / 单指空白平移 / 双指缩放 ----------
+  // 坐标一律存「逻辑 px」（与旧 movable 版一致），缩放/平移只是视图变换
+  _ensureAreaSize() {
+    if (this._areaW) return Promise.resolve();
+    if (this._areaSizeP) return this._areaSizeP;
+    this._areaSizeP = new Promise((resolve) => {
+      wx.createSelectorQuery()
+        .select(".world-area")
+        .fields({ size: true })
+        .exec((res) => {
+          const r = res && res[0];
+          this._areaW = r ? r.width : 320;
+          this._areaH = r ? r.height : 200;
+          resolve();
+        });
+    });
+    return this._areaSizeP;
+  },
+
+  _hitItem(px, py, s) {
+    const box = 48; // 道具命中盒（px，约 76rpx）
+    for (let i = this.data.world.length - 1; i >= 0; i--) {
+      const it = this.data.world[i];
+      const cx = this.data.panX + it.x * s + box / 2;
+      const cy = this.data.panY + it.y * s + box / 2;
+      if (Math.abs(px - cx) <= box / 2 + 10 && Math.abs(py - cy) <= box / 2 + 10) return i;
+    }
+    return null;
+  },
+
+  onWorldTouchStart(e) {
+    this._ensureAreaSize();
+    const ts = e.touches;
+    if (ts.length >= 2) {
+      const a = ts[0];
+      const b = ts[1];
+      this._g = {
+        mode: "pinch",
+        d0: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
+        s0: this.data.canvasScale,
+        mid0: { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 },
+        pan0: { x: this.data.panX, y: this.data.panY },
+      };
+      return;
+    }
+    const t0 = ts[0];
+    const s = this.data.canvasScale;
+    const hit = this._hitItem(t0.clientX, t0.clientY, s);
+    if (hit !== null) {
+      const it = this.data.world[hit];
+      this._g = {
+        mode: "drag",
+        idx: hit,
+        offX: t0.clientX - (this.data.panX + it.x * s),
+        offY: t0.clientY - (this.data.panY + it.y * s),
+      };
+    } else {
+      this._g = { mode: "pan", lastX: t0.clientX, lastY: t0.clientY };
+    }
+  },
+
+  onWorldTouchMove(e) {
+    const g = this._g;
+    if (!g) return;
+    const ts = e.touches;
+    if (g.mode === "pinch") {
+      if (ts.length < 2) return;
+      const a = ts[0];
+      const b = ts[1];
+      const d1 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+      const s1 = Math.round(Math.max(0.5, Math.min(2.5, g.s0 * (d1 / g.d0))) * 100) / 100;
+      const mid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+      const k = s1 / g.s0;
+      // 双指中点为锚点缩放，画面不飘
+      this.setData({
+        canvasScale: s1,
+        panX: mid.x - (g.mid0.x - g.pan0.x) * k,
+        panY: mid.y - (g.mid0.y - g.pan0.y) * k,
+      });
+    } else if (g.mode === "drag") {
+      const s = this.data.canvasScale;
+      const it = this.data.world[g.idx];
+      if (!it) return;
+      const x = Math.max(0, Math.min((this._areaW || 320) - 48, (e.touches[0].clientX - this.data.panX - g.offX) / s));
+      const y = Math.max(0, Math.min((this._areaH || 200) - 48, (e.touches[0].clientY - this.data.panY - g.offY) / s));
+      const world = this.data.world.slice();
+      world[g.idx] = Object.assign({}, it, { x: Math.round(x), y: Math.round(y) });
+      this.setData({ world });
+    } else if (g.mode === "pan") {
+      const t0 = e.touches[0];
+      this.setData({
+        panX: this.data.panX + (t0.clientX - g.lastX),
+        panY: this.data.panY + (t0.clientY - g.lastY),
+      });
+      g.lastX = t0.clientX;
+      g.lastY = t0.clientY;
+    }
+  },
+
+  onWorldTouchEnd(e) {
+    const g = this._g;
+    if (!g) return;
+    if (g.mode === "drag") this._autoSaveWorld(); // 拖完自动保存（PRD：自动存档）
+    if (e.touches.length === 0) {
+      this._g = null;
+    } else if (g.mode === "pinch" && e.touches.length === 1) {
+      // 双指收起一根 → 退化为平移
+      const t0 = e.touches[0];
+      this._g = { mode: "pan", lastX: t0.clientX, lastY: t0.clientY };
+    }
+  },
+
+  _autoSaveWorld() {
+    clearTimeout(this._worldSaveTimer);
+    this._worldSaveTimer = setTimeout(() => this._saveWorld(true), 900);
   },
 
   onSaveWorld() {
+    this._saveWorld(false);
+  },
+
+  _saveWorld(silent) {
     const items = this.data.world.map((w) => ({ propId: w.propId, x: w.x, y: w.y }));
     // 本机先存一份，云端再同步；离线也能保留布局
     const local = store.saveWorld(items);
     const cloudSync = this._cloud ? remote.saveWorld(items).catch(() => null) : Promise.resolve(null);
     Promise.all([local, cloudSync]).then(() => {
-      analytics.track("world_save", { count: items.length, cloud: !!this._cloud });
-      wx.showToast({ title: t("bag.savedWorld"), icon: "none", duration: 2000 });
+      analytics.track(silent ? "world_autosave" : "world_save", { count: items.length, cloud: !!this._cloud });
+      if (!silent) wx.showToast({ title: t("bag.savedWorld"), icon: "none", duration: 2000 });
     });
   },
 

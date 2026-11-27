@@ -13,54 +13,47 @@ page {
   overflow: hidden;
 }
 
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  background: #FBF7EA;
-  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
+
+/* 步骤圆点：当前实心、已走连线高亮 */
+.step-bar {
+  padding: 16rpx 30rpx 4rpx;
+  display: flex;
+  justify-content: center;
 }
 
-.nav-row {
-  position: relative;
+.step-dots {
   display: flex;
   align-items: center;
-  padding-left: 20rpx;
-  padding-right: 32rpx;
+  flex-shrink: 0;
+}
+
+.sd {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  border: 3rpx solid #096540;
+  opacity: 0.3;
   box-sizing: border-box;
+  transition: background 0.2s ease, opacity 0.2s ease;
 }
 
-.back {
-  width: 64rpx;
-  height: 64rpx;
-  line-height: 60rpx;
-  text-align: center;
-  font-size: 46rpx;
-  color: #096540;
-  flex-shrink: 0;
+.sd.on {
+  background: #096540;
+  opacity: 1;
 }
 
-.ttl {
-  flex: 1;
-  min-width: 0;
-  margin-left: 6rpx;
-  font-size: 32rpx;
-  font-weight: 800;
-  color: #096540;
+.sd-line {
+  width: 22rpx;
+  height: 3rpx;
+  border-radius: 3rpx;
+  background: #096540;
+  opacity: 0.22;
+  margin: 0 5rpx;
 }
 
-.step-pill {
-  flex-shrink: 0;
-  padding: 6rpx 14rpx;
-  background: #EAF6ED;
-  border-radius: 999rpx;
-  font-size: 18rpx;
-  font-weight: 800;
-  color: #096540;
+.sd-line.on {
+  opacity: 0.65;
 }
-
 .map-wrap {
   position: relative;
   height: 42vh;
@@ -90,6 +83,7 @@ page {
 .topbar-main {
   flex: 1;
   min-width: 0;
+  pointer-events: none;
 }
 
 .topbar-title {
@@ -100,7 +94,7 @@ page {
 
 .topbar-sub {
   margin-top: 3rpx;
-  font-size: 18rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
@@ -114,7 +108,7 @@ page {
   padding: 8rpx 12rpx;
   background: #F7F2E4;
   border-radius: 999rpx;
-  font-size: 18rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #096540;
 }
@@ -127,22 +121,47 @@ page {
   background: #FFFFFF;
   border: 1rpx solid #E3D9C1;
   border-radius: 999rpx;
-  font-size: 17rpx;
+  font-size: 24rpx;
   color: #6F6B55;
+  pointer-events: none;
 }
 
 .add-fab {
   position: absolute;
-  right: 24rpx;
-  bottom: 20rpx;
-  padding: 14rpx 20rpx;
+  left: 50%;
+  bottom: 24rpx;
+  transform: translateX(-50%);
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 52rpx;
   background: #096540;
   border-radius: 999rpx;
   color: #FFFFFF;
-  font-size: 23rpx;
+  font-size: 28rpx;
   font-weight: 800;
-  box-shadow: 0 6rpx 0 #064A2F;
+  box-shadow: 0 10rpx 28rpx rgba(9, 101, 64, 0.38);
+  animation: fabPulse 1.8s ease-in-out infinite;
 }
+
+@keyframes fabPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.05); }
+}
+
+.fab-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 120rpx;
+  transform: translateX(-50%);
+  padding: 8rpx 22rpx;
+  background: rgba(42, 42, 32, 0.82);
+  border-radius: 999rpx;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 
 .drawer {
   flex: 1;
@@ -172,20 +191,20 @@ page {
 
 .drawer-hint {
   margin-left: 10rpx;
-  font-size: 18rpx;
+  font-size: 24rpx;
   font-weight: 400;
   color: #8A8A76;
 }
 
 .drawer-act {
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #096540;
 }
 
 .mode-hint {
   margin-bottom: 12rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   line-height: 1.5;
   color: #6F6B55;
 }
@@ -194,6 +213,20 @@ page {
   display: block;
   margin-top: 3rpx;
   color: #F7860D;
+}
+
+.type-hint {
+  display: block;
+  margin-top: 3rpx;
+  color: #096540;
+}
+
+.points-empty {
+  padding: 44rpx 20rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8A8A76;
+  line-height: 1.6;
 }
 
 .point-row {
@@ -205,14 +238,14 @@ page {
 
 .point-no {
   flex-shrink: 0;
-  width: 38rpx;
-  height: 38rpx;
-  line-height: 34rpx;
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 40rpx;
   text-align: center;
   border-radius: 50%;
   border: 2rpx solid #D8C9A8;
   color: #6F6B55;
-  font-size: 18rpx;
+  font-size: 21rpx;
   font-weight: 800;
   box-sizing: border-box;
 }
@@ -223,14 +256,14 @@ page {
 }
 
 .point-name {
-  font-size: 25rpx;
+  font-size: 30rpx;
   font-weight: 800;
   color: #2A2A20;
 }
 
 .point-clue {
-  margin-top: 3rpx;
-  font-size: 20rpx;
+  margin-top: 6rpx;
+  font-size: 25rpx;
   line-height: 1.45;
   color: #6F6B55;
   overflow: hidden;
@@ -246,9 +279,9 @@ page {
 }
 
 .badge {
-  padding: 2rpx 10rpx;
+  padding: 4rpx 14rpx;
   border-radius: 999rpx;
-  font-size: 17rpx;
+  font-size: 24rpx;
 }
 
 .badge.prop {
@@ -261,18 +294,33 @@ page {
   color: #B4610A;
 }
 
+.badge.type {
+  border: 1rpx solid transparent;
+}
+
+.badge.type.checkin {
+  background: #EAF6ED;
+  color: #096540;
+}
+
+.badge.type.physical {
+  background: #FFF0E2;
+  color: #C05F00;
+  border-color: #F6D3B6;
+}
+
 .ops {
   display: flex;
   flex-wrap: wrap;
-  gap: 8rpx;
-  margin-top: 10rpx;
+  gap: 12rpx;
+  margin-top: 14rpx;
 }
 
 .op {
-  padding: 5rpx 12rpx;
+  padding: 8rpx 22rpx;
   background: #F7F2E4;
   border-radius: 999rpx;
-  font-size: 17rpx;
+  font-size: 24rpx;
   color: #5B5B48;
 }
 
@@ -291,13 +339,240 @@ page {
 }
 
 .cta {
-  height: 92rpx;
-  line-height: 92rpx;
+  height: 96rpx;
+  line-height: 96rpx;
   text-align: center;
   background: #096540;
   border-radius: 999rpx;
   color: #FFFFFF;
-  font-size: 28rpx;
+  font-size: 29rpx;
   font-weight: 800;
   box-shadow: 0 6rpx 0 #064A2F;
+}
+
+/* ---- 半屏点位信息栏 ---- */
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 28, 18, 0.45);
+  z-index: 30;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  background: #FFFFFF;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 28rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+  max-height: 72vh;
+  overflow-y: auto;
+  animation: sheetUp 0.22s ease-out;
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(30%); opacity: 0.5; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #2A2A20;
+}
+
+.sheet-close {
+  width: 52rpx;
+  height: 52rpx;
+  line-height: 50rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #F7F2E4;
+  color: #6F6B55;
+  font-size: 26rpx;
+}
+
+.sheet-field {
+  margin-top: 22rpx;
+}
+
+.sheet-label {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #6F6B55;
+  margin-bottom: 10rpx;
+}
+
+.sheet-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 84rpx;
+  padding: 0 24rpx;
+  background: #F7F2E4;
+  border-radius: 18rpx;
+  font-size: 28rpx;
+  color: #2A2A20;
+}
+
+.sheet-ph {
+  color: #B7AE98;
+}
+
+.sheet-types {
+  display: flex;
+  gap: 16rpx;
+}
+
+.stype {
+  flex: 1;
+  padding: 20rpx 24rpx;
+  background: #F7F2E4;
+  border: 3rpx solid transparent;
+  border-radius: 18rpx;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.stype-on {
+  background: #EAF6ED;
+  border-color: #1EB64B;
+}
+
+.stype-name {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #2A2A20;
+}
+
+.stype-on .stype-name {
+  color: #096540;
+}
+
+.stype-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #8A8A76;
+}
+
+.sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 30rpx;
+}
+
+.sheet-del {
+  padding: 16rpx 28rpx;
+  font-size: 24rpx;
+  color: #C05F00;
+  background: #FDF0E0;
+  border-radius: 999rpx;
+  font-weight: 700;
+}
+
+.sheet-done {
+  flex: 1;
+  margin-left: 20rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  background: #096540;
+  color: #FFFFFF;
+  font-size: 29rpx;
+  font-weight: 800;
+  border-radius: 999rpx;
+  box-shadow: 0 6rpx 0 #064A2F;
+}
+
+.clue-empty {
+  color: #B7AE98;
+}
+
+.badge.prop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.prop-img {
+  width: 30rpx;
+  height: 30rpx;
+  border-radius: 8rpx;
+}
+
+/* 地图中心图钉：指示「添加藏宝点」的落点位置 */
+.map-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -100%);
+  font-size: 44rpx;
+  pointer-events: none;
+  filter: drop-shadow(0 4rpx 6rpx rgba(0, 0, 0, 0.3));
+  animation: pinDrop 0.3s ease-out;
+}
+
+@keyframes pinDrop {
+  from { transform: translate(-50%, -160%); opacity: 0; }
+  to { transform: translate(-50%, -100%); opacity: 1; }
+}
+
+/* 照片线索（实物点位可选） */
+.photo-box {
+  margin-top: 10rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  border: 2rpx dashed #C9BFA4;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  color: #6F6B55;
+  background: #FDFBF2;
+}
+
+.photo-preview {
+  position: relative;
+  margin-top: 10rpx;
+}
+
+.photo-img {
+  width: 100%;
+  height: 260rpx;
+  border-radius: 16rpx;
+  display: block;
+}
+
+.photo-remove {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 40rpx;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 50%;
+  color: #FFFFFF;
+  font-size: 24rpx;
+}
+
+.photo-uploading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10rpx 0;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #FFFFFF;
+  font-size: 24rpx;
 }

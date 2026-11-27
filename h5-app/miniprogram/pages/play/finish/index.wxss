@@ -10,39 +10,6 @@ page {
   box-sizing: border-box;
 }
 
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  background: #FBF7EA;
-  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
-}
-
-.nav-row {
-  display: flex;
-  align-items: center;
-  padding-left: 20rpx;
-  box-sizing: border-box;
-}
-
-.back {
-  width: 64rpx;
-  height: 64rpx;
-  line-height: 60rpx;
-  text-align: center;
-  font-size: 46rpx;
-  color: #096540;
-}
-
-.ttl {
-  margin-left: 6rpx;
-  font-size: 32rpx;
-  font-weight: 800;
-  color: #096540;
-}
-
 .body {
   padding: 20rpx 32rpx calc(50rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
@@ -67,6 +34,41 @@ page {
   font-size: 25rpx;
   font-weight: 800;
   color: #096540;
+}
+
+.prize-card {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 14rpx;
+  padding: 18rpx 22rpx;
+  background: #FFF6DC;
+  border: 1rpx solid #F1DFA8;
+  border-radius: 18rpx;
+}
+
+.prize-emoji {
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.prize-mid {
+  flex: 1;
+  min-width: 0;
+}
+
+.prize-name {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #B4610A;
+}
+
+.prize-hint {
+  display: block;
+  margin-top: 3rpx;
+  font-size: 24rpx;
+  color: #8A7A55;
 }
 
 .poster {
@@ -97,7 +99,7 @@ page {
 }
 
 .code-label {
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
@@ -114,7 +116,7 @@ page {
   padding: 12rpx 18rpx;
   background: #EAF6ED;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #096540;
 }
@@ -137,7 +139,7 @@ page {
 
 .cta.off {
   background: #E9E2D2;
-  color: #A49A82;
+  color: #8A8A76;
   box-shadow: none;
 }
 
@@ -162,6 +164,6 @@ page {
 .tip {
   margin-top: 14rpx;
   text-align: center;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }

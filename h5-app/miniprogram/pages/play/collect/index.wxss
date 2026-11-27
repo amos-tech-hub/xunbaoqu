@@ -10,39 +10,6 @@ page {
   box-sizing: border-box;
 }
 
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  background: #FBF7EA;
-  box-shadow: 0 1rpx 0 rgba(9, 101, 64, 0.06);
-}
-
-.nav-row {
-  display: flex;
-  align-items: center;
-  padding-left: 20rpx;
-  box-sizing: border-box;
-}
-
-.back {
-  width: 64rpx;
-  height: 64rpx;
-  line-height: 60rpx;
-  text-align: center;
-  font-size: 46rpx;
-  color: #096540;
-}
-
-.ttl {
-  margin-left: 6rpx;
-  font-size: 32rpx;
-  font-weight: 800;
-  color: #096540;
-}
-
 .body {
   padding: 40rpx 32rpx calc(50rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
@@ -64,8 +31,8 @@ page {
 }
 
 .s1 { left: 26%; top: 8rpx; }
-.s2 { left: 50%; top: 0; font-size: 18rpx; color: #C09A68; }
-.s3 { left: 70%; top: 14rpx; font-size: 20rpx; }
+.s2 { left: 50%; top: 0; font-size: 24rpx; color: #C09A68; }
+.s3 { left: 70%; top: 14rpx; font-size: 24rpx; }
 
 .shard {
   width: 150rpx;
@@ -91,7 +58,7 @@ page {
 
 .remaining {
   margin-top: 8rpx;
-  font-size: 21rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
@@ -112,25 +79,25 @@ page {
 
 .prop-count {
   margin-top: 3rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
 .prop-ready {
   display: inline-block;
   margin-top: 8rpx;
-  padding: 3rpx 10rpx;
+  padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: #F7860D;
   color: #FFFFFF;
-  font-size: 17rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
 .prop-bag {
   float: right;
   margin-top: 4rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #096540;
 }
@@ -162,13 +129,13 @@ page {
 }
 
 .next-label {
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
 }
 
 .next-clue {
   margin-top: 6rpx;
-  font-size: 23rpx;
+  font-size: 25rpx;
   line-height: 1.55;
   color: #2A2A20;
 }
@@ -205,6 +172,57 @@ page {
 .tip {
   margin-top: 14rpx;
   text-align: center;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
+}
+
+/* 实物奖品（现场领取） */
+.prize-card {
+  margin-top: 24rpx;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 32rpx;
+  border-radius: 24rpx;
+  background: #FFF7E8;
+  border: 2rpx dashed #E0A100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: prize-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes prize-in {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.prize-emoji {
+  font-size: 64rpx;
+}
+
+.prize-name {
+  margin-top: 12rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #9A6A00;
+}
+
+.prize-hint {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #B08A3E;
+  text-align: center;
+}
+
+.prop-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.prop-fig {
+  flex-shrink: 0;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 20rpx;
 }

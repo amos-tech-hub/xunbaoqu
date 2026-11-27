@@ -6,12 +6,13 @@
   </view>
 
   <view class="body">
-    <view class="profile">
-      <image class="avatar" src="/images/logo.png" mode="aspectFit" aria-label="寻宝趣"/>
+    <view class="profile" bindtap="onProfileTap" hover-class="press">
+      <image class="avatar" src="{{user.avatar || '/images/logo.png'}}" mode="{{user.avatar ? 'aspectFill' : 'aspectFit'}}" aria-label="头像"/>
       <view class="profile-txt">
-        <b>{{L.profileName}}</b>
-        <text>{{L.profileSub}}</text>
+        <b>{{user.name}}</b>
+        <text>{{user.sub}}</text>
       </view>
+      <text class="chev">›</text>
     </view>
 
     <view class="stats">
@@ -21,7 +22,6 @@
     </view>
 
     <view class="bag-entry" bindtap="onOpenBag" hover-class="press">
-      <view class="bag-token">◇</view>
       <view class="bag-mid">
         <b>{{L.bagEntry}}</b>
         <text>{{L.bagSub}}</text>
@@ -42,7 +42,7 @@
       bindlongpress="onCreatedDelete"
       hover-class="route-press"
     >
-      <view class="route-thumb"><view class="rt-line"></view><view class="rt-star">★</view><view class="rt-dot"></view></view>
+      <view class="route-thumb"></view>
       <view class="route-txt">
         <b>{{item.title}}</b>
         <text>{{item.sub}}</text>
@@ -64,7 +64,6 @@
       bindtap="onFavTap"
       hover-class="press"
     >
-      <view class="row-ic">★</view>
       <view class="row-txt">
         <b>{{item.title}}</b>
         <text>{{item.sub}}</text>
@@ -89,7 +88,6 @@
         <view class="poster-cover" aria-role="button" aria-label="查看海报">
           <image wx:if="{{item.imageUrl}}" class="poster-img" src="{{item.imageUrl}}" mode="aspectFill" />
           <block wx:else>
-            <text class="poster-flag">★</text>
             <text class="poster-km" wx:if="{{item.km > 0}}">{{item.km}} km</text>
           </block>
         </view>
@@ -100,11 +98,12 @@
     <view class="empty" wx:if="{{!posters.length}}">{{L.albumEmpty}}</view>
 
     <view class="links">
+      <view class="link" bindtap="onCollection" hover-class="press"><text class="link-txt">{{L.collection}}</text><text class="chev">›</text></view>
       <view class="link" bindtap="onHelp" hover-class="press">{{L.help}}<text class="chev">›</text></view>
       <view class="link" bindtap="onPrivacy" hover-class="press">{{L.privacy}}<text class="chev">›</text></view>
       <view class="link" bindtap="onAbout" hover-class="press">{{L.about}}<text class="chev">›</text></view>
     </view>
 
-    <view class="foot">寻宝趣 v1.0 · 商家活动功能筹备中</view>
+    <view class="foot">寻宝趣 {{L.version}} · 商家活动功能筹备中</view>
   </view>
 </view>

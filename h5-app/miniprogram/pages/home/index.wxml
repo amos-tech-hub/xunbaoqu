@@ -24,13 +24,13 @@
     <view class="mini-links">
       <view class="mini-link" hover-class="press" bindtap="onMyRoutes">我的路线<text class="mini-arrow">›</text></view>
       <view class="mini-sep"></view>
-      <view class="mini-link mini-search" hover-class="press" bindtap="onSearch"><view class="mag"></view>搜索</view>
+      <view class="mini-link mini-search" hover-class="press" bindtap="onSearch">搜索</view>
     </view>
   </view>
 
   <!-- 首屏轮播：今日路线地图 / 本周精选路线 / 创建寻宝 -->
   <swiper
-    class="hero-swiper"
+    class="hero-swiper {{hasBanner ? 'has-banner' : ''}}"
     autoplay="{{true}}"
     circular="{{true}}"
     interval="4500"
@@ -39,6 +39,15 @@
     indicator-color="rgba(9, 101, 64, 0.16)"
     indicator-active-color="#096540"
   >
+    <!-- 后台配置的图片轮播（优先）；未配置时回退内置三页 -->
+    <block wx:if="{{banners.length}}">
+      <swiper-item wx:for="{{banners}}" wx:key="id" data-item="{{item}}" bindtap="onBannerTap">
+        <view class="hero-slide hero-banner-slide">
+          <image class="hero-banner-img" src="{{item.imageUrl}}" mode="aspectFill" binderror="onBannerError" data-id="{{item.id}}" aria-label="{{item.title || '活动图片'}}"/>
+        </view>
+      </swiper-item>
+    </block>
+    <block wx:else>
     <swiper-item>
       <view class="hero-slide hero-map-slide">
         <image class="map-img" src="{{mapSrc}}" mode="aspectFill" aria-label="寻宝地图示意图"/>
@@ -53,7 +62,7 @@
         <view class="map-legend">
           <view class="lg"><view class="lg-dot lg-start"></view>起点</view>
           <view class="lg"><view class="lg-dot lg-cur"></view>当前</view>
-          <view class="lg lg-end">★ 终点</view>
+          <view class="lg lg-end">终点</view>
         </view>
         <view class="map-stat" wx:if="{{mapStat}}">{{mapStat}}</view>
         <view class="map-note">{{L.mapNote}}</view>
@@ -67,7 +76,6 @@
           <view class="hero-route-art">
             <view class="hra-blob"></view>
             <view class="hra-line"></view>
-            <view class="hra-star">★</view>
             <view class="hra-dot"></view>
           </view>
         </view>
@@ -79,7 +87,7 @@
         <view class="hero-route-kicker">本周精选</view>
         <view class="hero-route-title">还没有公开路线</view>
         <view class="hero-route-meta">先创建一条，邀请朋友来寻宝</view>
-        <view class="hero-route-cta" bindtap="onCreate">去创建<text class="hero-cta-arrow">→</text></view>
+        <view class="hero-route-cta" bindtap="onCreate" hover-class="press">去创建<text class="hero-cta-arrow">→</text></view>
       </view>
     </swiper-item>
 
@@ -92,11 +100,11 @@
         <view class="hero-create-art">
           <view class="hca-blob"></view>
           <view class="hca-line"></view>
-          <view class="hca-star">★</view>
           <view class="hca-dot"></view>
         </view>
       </view>
     </swiper-item>
+    </block>
   </swiper>
 
   <view class="home-body">
@@ -120,31 +128,25 @@
     <!-- 双动作 -->
     <view class="hero-row">
       <view class="hero-btn hero-green" hover-class="hero-press" bindtap="onCreate" aria-role="button" aria-label="{{L.create}}">
-        <view class="hero-top">
-          <view class="hero-icon"><image src="/images/icons/hero_create.png" mode="aspectFit" aria-hidden="true"/></view>
-          <view class="hero-go"><view class="hero-go-arrow"></view></view>
-        </view>
         <view class="hero-txt">
           <view class="hero-btn-title">{{L.create}}</view>
           <view class="hero-btn-sub">{{L.createSub}}</view>
         </view>
+        <view class="hero-go"><view class="hero-go-arrow"></view></view>
       </view>
       <view class="hero-btn hero-orange" hover-class="hero-press" bindtap="onDiscover" aria-role="button" aria-label="{{L.discover}}">
-        <view class="hero-top">
-          <view class="hero-icon"><image src="/images/icons/hero_discover.png" mode="aspectFit" aria-hidden="true"/></view>
-          <view class="hero-go"><view class="hero-go-arrow"></view></view>
-        </view>
         <view class="hero-txt">
           <view class="hero-btn-title">{{L.discover}}</view>
           <view class="hero-btn-sub">{{L.discoverSub}}</view>
         </view>
+        <view class="hero-go"><view class="hero-go-arrow"></view></view>
       </view>
     </view>
 
     <!-- 玩法 chips：点一下筛选，再点取消 -->
     <view class="cat-head">
       <text class="section-title">{{L.catsTitle}}</text>
-      <text class="cat-all" hover-class="press" bindtap="onDiscover">全部 →</text>
+      <text class="cat-all" hover-class="press" bindtap="onDiscover">全部</text>
     </view>
     <view class="cat-row">
       <view
@@ -168,7 +170,7 @@
       <view class="sec-links">
         <view class="sec-link" hover-class="press" bindtap="onMyRoutes">{{L.myRoutes}}<text class="sec-arrow">›</text></view>
         <view class="sec-sep"></view>
-        <view class="sec-link sec-search" hover-class="press" bindtap="onSearch"><view class="mag"></view>搜索</view>
+        <view class="sec-link sec-search" hover-class="press" bindtap="onSearch">搜索</view>
       </view>
     </view>
 
@@ -183,7 +185,7 @@
         </view>
       </block>
       <view
-        class="plaza-card"
+        class="plaza-card t-{{item.playType}}"
         wx:for="{{plaza}}"
         wx:key="id"
         data-id="{{item.id}}"
@@ -191,10 +193,6 @@
         hover-class="plaza-press"
       >
         <view class="plaza-thumb">
-          <view class="pt-line"></view>
-          <view class="pt-star pt-star-a">★</view>
-          <view class="pt-star pt-star-b">★</view>
-          <view class="pt-dot"></view>
           <view class="pt-km">{{item.km}}km</view>
           <view
             class="pt-fav {{item.fav ? 'pt-fav-on' : ''}}"
@@ -206,12 +204,11 @@
         </view>
         <view class="plaza-body">
           <view class="plaza-title">{{item.title}}</view>
-          <view class="plaza-meta">{{item.venueName}} · {{item.km}}km</view>
+          <view class="plaza-meta">{{item.venueName}} · {{item.pointCount}} 站</view>
           <view class="plaza-tags">
             <text class="tag-play">{{item.playName}}</text>
             <text class="weak" wx:if="{{item.plays > 0}}">{{item.plays}} 人参与</text>
             <text class="weak plaza-first" wx:else>{{L.firstTry}}</text>
-            <text class="plaza-chev">›</text>
           </view>
         </view>
       </view>
@@ -219,17 +216,16 @@
     </view>
     <view class="route-all" hover-class="press" bindtap="onDiscover">
       <text>查看全部同城路线</text>
-      <text class="route-all-arrow">→</text>
     </view>
 
     <!-- 口令：6 格输入 -->
     <view class="join-card">
       <view class="join-head">
         <text class="join-title">{{L.joinTitle}}</text>
-        <text class="join-sub">6 位数字</text>
+        <text class="join-sub">6 位口令</text>
       </view>
       <view class="join-row">
-        <view class="code-cells">
+        <view class="code-cells {{joinCode.length === 6 ? 'cells-ready' : ''}}">
           <view
             class="code-cell {{codeFocus && idx === codeFocusIndex ? 'code-cell-on' : ''}}"
             wx:for="{{codeCells}}"
@@ -241,7 +237,7 @@
           </view>
           <input
             class="code-input"
-            type="number"
+            type="text"
             maxlength="6"
             value="{{joinCode}}"
             focus="{{codeFocus}}"
@@ -284,13 +280,13 @@
     />
     <view class="city-grid" catchtap="noop">
       <view
-        class="city-cell {{L.cityLabel === item ? 'city-cell-on' : ''}}"
+        class="city-cell {{cityKey === item ? 'city-cell-on' : ''}}"
         wx:for="{{cities}}"
         wx:key="*this"
         hover-class="press"
         data-city="{{item}}"
         catchtap="onCityCell"
-      >{{item}}</view>
+      >{{cityKey === item ? '✓ ' : ''}}{{item}}</view>
     </view>
     <view class="city-map-row" hover-class="press" catchtap="onCityMap" aria-role="button" aria-label="{{L.cityMapPick}}">
       <text>{{L.cityMapPick}}</text>

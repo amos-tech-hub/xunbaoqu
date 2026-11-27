@@ -1,57 +1,16 @@
-// pages/create/clues/index.js 第 3/3 步：写线索（三选一填空模板，自动拼成一句话）
+// pages/create/clues/index.js 第 3/3 步：路线预览 + 可选的收集物与整体奖励（线索已在标点位时逐点写好）
 const store = require("../../../utils/store.js");
 const analytics = require("../../../utils/analytics.js");
 const remote = require("../../../utils/remote.js");
 const auth = require("../../../utils/auth.js");
 const { t } = require("../../../config/copy.js");
 
-const TYPES = ["landmark", "observe", "photo"];
 const COLLECTIBLES = ["shard", "star", "gem"];
 const LEGACY = { park: "plan", birthday: "onsite", hike: "hike" };
 
-// 每种模板：用几个空、每空提示
-const SLOTS = {
-  landmark: [
-    { key: "A", hint: "slotLandmarkA" },
-    { key: "B", hint: "slotLandmarkB" },
-  ],
-  observe: [{ key: "A", hint: "slotObserveA" }],
-  photo: [{ key: "A", hint: "slotPhotoA" }],
-};
-
-function sentenceOf(item) {
-  const key = "clues.sentence" + item.clueType.charAt(0).toUpperCase() + item.clueType.slice(1);
-  return t(key, null, {
-    A: (item.slots && item.slots.A) || "",
-    B: (item.slots && item.slots.B) || "",
-  });
-}
-
-function readNavMetrics() {
-  let sys = {};
-  try {
-    sys = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-  } catch (e) {}
-  const statusH = sys.statusBarHeight || 20;
-  let navH = 44;
-  let navRight = 100;
-  try {
-    const menu = wx.getMenuButtonBoundingClientRect();
-    if (menu && menu.height) {
-      navH = Math.max(44, (menu.top - statusH) * 2 + menu.height);
-      if (sys.windowWidth && menu.left) navRight = Math.round(sys.windowWidth - menu.left + 8);
-    }
-  } catch (e) {}
-  return { statusH: statusH, navH: navH, navTotal: statusH + navH, navRight: navRight };
-}
-const NAV = readNavMetrics();
 
 Page({
   data: {
-    statusH: NAV.statusH,
-    navH: NAV.navH,
-    navTotal: NAV.navTotal,
-    navRight: NAV.navRight,
     L: {},
     types: [],
     points: [],
@@ -64,7 +23,6 @@ Page({
   },
 
   onLoad(options) {
-    this.setData(readNavMetrics());
     this.setData({ activityId: options.activityId || "", editMode: !!options.activityId });
     const L = {
       title: t("clues.title"),
@@ -78,13 +36,19 @@ Page({
       publish: t("clues.publish"),
       emptyClue: t("clues.emptyClue"),
       save: t("common.save"),
+      reviewTitle: t("clues.reviewTitle"),
+      clueEmptyReview: t("clues.clueEmptyReview"),
+      physicalTag: t("clues.physicalTag"),
+      checkinTag: t("clues.checkinTag"),
+      optional: t("clues.optional"),
+      synthLabel: t("clues.synthLabel"),
+      modeLabel: t("clues.modeLabel"),
+      modeSeq: t("clues.modeSeq"),
+      modeSeqSub: t("clues.modeSeqSub"),
+      modeRandom: t("clues.modeRandom"),
+      modeRandomSub: t("clues.modeRandomSub"),
+      synthHint: t("clues.synthHint"),
     };
-    const types = TYPES.map((id) => ({
-      id,
-      name: t("clues.type" + id.charAt(0).toUpperCase() + id.slice(1)),
-      slots: SLOTS[id].map((s) => ({ key: s.key, hint: t("clues." + s.hint) })),
-      twoSlots: SLOTS[id].length > 1,
-    }));
     const collectibles = COLLECTIBLES.map((id) => ({
       id,
       name: t("clues.collectible" + id.charAt(0).toUpperCase() + id.slice(1)),
@@ -92,58 +56,48 @@ Page({
 
     if (this.data.editMode) {
       store.getActivity(this.data.activityId).then((a) => {
-        const points = (a.points || []).map((p) => {
-          const item = {
-            order: p.order,
-            name: p.name,
-            latitude: p.latitude,
-            longitude: p.longitude,
-            clueType: p.clueType || "landmark",
-            slots: p.slots || {},
-            propId: p.propId || "",
-            rewardText: p.rewardText || "",
-          };
-          item.preview = sentenceOf(item);
-          return item;
-        });
+        const points = (a.points || []).map((p) => ({
+          order: p.order,
+          name: p.name,
+          clueText: p.clueText || "",
+          pointType: p.pointType || "",
+          rewardText: p.rewardText || "",
+          photoUrl: p.photoUrl || "",
+        }));
         this.setData({
-          L,
-          types,
+          L: Object.assign(L, { reviewSub: t("clues.reviewSub", null, { n: points.length }) }),
           collectibles,
+        propPreviews: store.PROPS,
+          propPreviews: store.PROPS,
           points,
           title: a.title,
-          reward: a.rewardText || t("clues.rewardDefault"),
+          reward: a.rewardText || "",
           collectible: a.collectibleTheme || "shard",
+          mode: a.mode || "sequential",
         });
       });
       return;
     }
 
     store.getDraft().then((draft) => {
-      const points = (draft.points || []).map((p) => {
-        const item = {
-          order: p.order,
-          name: p.name,
-          latitude: p.latitude,
-          longitude: p.longitude,
-          clueType: p.clueType || "landmark",
-          slots: p.slots || {},
-          propId: p.propId || "",
-          rewardText: p.rewardText || "",
-        };
-        item.preview = sentenceOf(item);
-        return item;
-      });
+      const points = (draft.points || []).map((p) => ({
+        order: p.order,
+        name: p.name,
+        clueText: p.clueText || "",
+        pointType: p.pointType || "",
+        rewardText: p.rewardText || "",
+        photoUrl: p.photoUrl || "",
+      }));
       const rawType = draft.playType || draft.template || "onsite";
       const playType = LEGACY[rawType] || rawType;
       const tplName = t("playTypes." + playType + ".name");
       this.setData({
-        L,
-        types,
+        L: Object.assign(L, { reviewSub: t("clues.reviewSub", null, { n: points.length }) }),
         collectibles,
+        propPreviews: store.PROPS,
         points,
         title: draft.title || t("clues.titleDefault", null, { name: tplName }),
-        reward: draft.rewardText || t("clues.rewardDefault"),
+        reward: draft.rewardText || "",
         collectible: draft.collectibleTheme || "shard",
         template: playType,
         playType,
@@ -152,6 +106,7 @@ Page({
         start: draft.start || null,
         startName: draft.startName || "",
         visibility: draft.visibility || "private",
+        mode: draft.mode || "sequential",
         safetyAgreed: draft.safetyAgreed !== false,
         repeatable: !!draft.repeatable,
         audience: draft.audience || "family",
@@ -159,31 +114,6 @@ Page({
     });
   },
 
-  onTypeSelect(e) {
-    const { idx, type } = e.currentTarget.dataset;
-    const points = this.data.points.slice();
-    points[idx] = Object.assign({}, points[idx], { clueType: type });
-    points[idx].preview = sentenceOf(points[idx]);
-    this.setData({ points });
-  },
-
-  // 输入框聚焦高亮
-  onFieldFocus(e) {
-    this.setData({ focusField: e.currentTarget.dataset.field });
-  },
-
-  onFieldBlur() {
-    this.setData({ focusField: "" });
-  },
-
-  onSlotInput(e) {
-    const { idx, slot } = e.currentTarget.dataset;
-    const points = this.data.points.slice();
-    const item = points[idx];
-    item.slots = Object.assign({}, item.slots, { [slot]: e.detail.value.slice(0, 20) });
-    item.preview = sentenceOf(item);
-    this.setData({ points });
-  },
 
   // 返回/离开时回写草稿，保证「每步返回不丢数据」
   onUnload() {
@@ -195,12 +125,8 @@ Page({
       points: this.data.points.map((p) => ({
         order: p.order,
         name: p.name,
-        latitude: p.latitude,
-        longitude: p.longitude,
-        clueType: p.clueType,
-        slots: p.slots,
-        clueText: p.preview,
-        propId: p.propId || "",
+        clueText: p.clueText,
+        pointType: p.pointType || "",
         rewardText: p.rewardText || "",
       })),
     });
@@ -246,6 +172,13 @@ Page({
     });
   },
 
+  // 寻宝模式：顺序闯关（默认）/ 大众寻宝（每人随机 1 点）
+  onPickMode(e) {
+    const mode = e.currentTarget.dataset.mode === "random" ? "random" : "sequential";
+    this.setData({ mode });
+    analytics.track("mode_pick", { mode });
+  },
+
   doPublish() {
     const { points, title } = this.data;
     if (!title.trim()) {
@@ -257,10 +190,9 @@ Page({
       name: p.name,
       latitude: p.latitude,
       longitude: p.longitude,
-      clueType: p.clueType,
-      slots: p.slots,
-      clueText: p.preview || t("clues.emptyClue"),
+      clueText: p.clueText || "",
       propId: p.propId || "",
+      pointType: p.pointType || "",
       rewardText: p.rewardText || "",
     }));
 
@@ -306,6 +238,7 @@ Page({
         intro: this.data.intro,
         venueName: this.data.venueName,
         visibility: this.data.visibility,
+        mode: this.data.mode || "sequential",
         safetyAgreed: this.data.safetyAgreed,
         repeatable: this.data.repeatable,
         start: this.data.start,
@@ -319,6 +252,7 @@ Page({
         collectibleTheme: this.data.collectible,
         scope: "private",
         ownerType: "user",
+        creatorId: auth.getUserId() || "",
         venueId: null,
         themeId: "default",
         points: filled,
@@ -331,9 +265,13 @@ Page({
         const goDetail = (id) =>
           wx.redirectTo({ url: "/pages/activity/detail/index?id=" + id });
 
-        // 发布到云端：成功则用云端 id + 分享码替换本地临时记录；失败进补发队列
-        remote
-          .createRoute(activity)
+        // 发布到云端：先确保登录（未登录会 401）；成功则用云端 id + 分享码替换本地临时记录；失败进补发队列
+        auth
+          .requireLogin()
+          .then((ok) => {
+            if (!ok) throw { code: "login_required" };
+            return remote.createRoute(activity);
+          })
           .then((saved) => {
             const merged = Object.assign({}, activity, saved, {
               id: saved.id,
@@ -344,7 +282,28 @@ Page({
               .then(() => store.saveActivity(merged))
               .then(() => goDetail(merged.id));
           })
-          .catch(() => {
+          .catch((err) => {
+            // 登录没成功：明确提示（路线已存本地，稍后自动补发），别让用户以为发布成功了
+            if (err && ["login_required", "unauthorized", "no_token", "wx_login"].indexOf(err.code) !== -1) {
+              wx.showModal({
+                title: t("login.title"),
+                content: t("login.body"),
+                confirmText: t("login.retry"),
+                cancelText: t("common.cancel"),
+                success: (r) => {
+                  if (!r.confirm) return;
+                  auth
+                    .login()
+                    .then(() => auth.cachedUser())
+                    .then((user) => {
+                      if (!user || user.isGuest) throw { code: "login_required" };
+                      wx.showToast({ title: t("login.ok"), icon: "success" });
+                      remote.flushPendingUploads();
+                    })
+                    .catch(() => wx.showToast({ title: t("login.publishFail"), icon: "none", duration: 2600 }));
+                },
+              });
+            }
             store.addPendingUpload({ code: activity.joinCode, payload: activity, at: Date.now() });
             goDetail(activity.id);
           });

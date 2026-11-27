@@ -3,34 +3,14 @@ const store = require("../../../utils/store.js");
 const remote = require("../../../utils/remote.js");
 const analytics = require("../../../utils/analytics.js");
 const { t } = require("../../../config/copy.js");
+const auth = require("../../../utils/auth.js");
 const { THEME } = require("../../../config/theme.js");
-
-function readNavMetrics() {
-  let sys = {};
-  try {
-    sys = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-  } catch (e) {}
-  const statusH = sys.statusBarHeight || 20;
-  let navH = 44;
-  let navRight = 100;
-  try {
-    const menu = wx.getMenuButtonBoundingClientRect();
-    if (menu && menu.height) {
-      navH = Math.max(44, (menu.top - statusH) * 2 + menu.height);
-      if (sys.windowWidth && menu.left) {
-        navRight = Math.round(sys.windowWidth - menu.left + 8);
-      }
-    }
-  } catch (e) {}
-  return { statusH, navH, navTotal: statusH + navH, navRight };
-}
 
 function mapSrcFor(city) {
   const name = String(city || "").replace(/市$/, "");
-  return name === "长沙" ? "/images/home-map.png" : "/images/home-map-generic.png";
+  return name === "长沙" ? "/images/home-map.jpg" : "/images/home-map-generic.jpg";
 }
 
-const NAV = readNavMetrics();
 
 Page({
   data: {
@@ -39,10 +19,6 @@ Page({
     activity: null,
     isOwner: true,
     fav: false,
-    statusH: NAV.statusH,
-    navH: NAV.navH,
-    navTotal: NAV.navTotal,
-    navRight: NAV.navRight,
     hasMap: false,
     center: null,
     markers: [],
@@ -55,7 +31,6 @@ Page({
   },
 
   onLoad(options) {
-    this.setData(readNavMetrics());
     this.setData({ id: options.id || "" });
   },
 
@@ -85,15 +60,23 @@ Page({
       stationCur: t("detail.stationCur"),
       stationTodo: t("detail.stationTodo"),
     };
-    store.getActivity(this.data.id).then((a) => {
+    const loadActivity = () =>
+      store.getActivity(this.data.id).then((a) => {
+        if (a) return a;
+        // 轮播图/深链进入时本地没有记录：按 id 从云端补拉一次
+        return remote
+          .getRoute(this.data.id)
+          .then((r) => (r ? store.saveActivity(r) : null))
+          .catch(() => null);
+      });
+
+    loadActivity().then((a) => {
       if (!a) {
         wx.showToast({ title: t("mine.emptyCreated"), icon: "none", duration: 2000 });
         setTimeout(() => wx.navigateBack(), 800);
         return;
       }
-      const isOwner = a.ownerType
-        ? a.ownerType === "user"
-        : String(a.id).indexOf("act_seed") !== 0;
+      const isOwner = auth.isMine(a);
       return Promise.all([store.getLastRun(a.id), store.listFavorites()]).then((loaded) => {
         const run = loaded[0];
         const favs = loaded[1];
@@ -164,6 +147,8 @@ Page({
           ? { latitude: start.latitude, longitude: start.longitude }
           : null;
         const city = a.city || "长沙";
+        // 系统导航栏标题 = 路线名
+        if (a && a.title) wx.setNavigationBarTitle({ title: a.title });
         this.setData({
           L,
           isOwner,
@@ -272,6 +257,34 @@ Page({
   },
 
   onRegenCode() {
+    const act = this.data.activity || {};
+    // 云端路线：口令在服务端，必须换服务端的，否则分享出去还是旧口令
+    if (act.remote) {
+      remote
+        .regenShareCode(act.id)
+        .then((saved) => {
+          const code = (saved && saved.shareCode) || "";
+          return store
+            .getActivity(act.id)
+            .then((a) => {
+              if (!a) return null;
+              a.joinCode = code;
+              a.shareCode = code;
+              return store.saveActivity(a);
+            })
+            .then(() => code);
+        })
+        .then((code) => {
+          if (!code) throw { code: "no_code" };
+          analytics.track("code_regen", { id: act.id, remote: true });
+          wx.showToast({ title: t("detail.regenDone"), icon: "none", duration: 2000 });
+          this.load();
+        })
+        .catch(() =>
+          wx.showToast({ title: t("detail.regenFail"), icon: "none", duration: 2000 })
+        );
+      return;
+    }
     store.genCode().then((code) => {
       store.getActivity(this.data.id).then((a) => {
         a.joinCode = code;

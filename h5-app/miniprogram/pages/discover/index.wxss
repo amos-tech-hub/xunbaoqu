@@ -117,7 +117,7 @@ page {
   border-radius: 50%;
   background: #E9E2D2;
   color: #6F6B55;
-  font-size: 18rpx;
+  font-size: 20rpx;
   flex-shrink: 0;
 }
 
@@ -152,20 +152,20 @@ page {
 }
 
 .sp-head b {
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
   letter-spacing: 2rpx;
   color: #096540;
 }
 
 .sp-action {
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
 .sp-sub {
-  font-size: 18rpx;
-  color: #9A8E74;
+  font-size: 24rpx;
+  color: #8A8A76;
 }
 
 .sp-chips {
@@ -184,13 +184,13 @@ page {
   background: #F7F2E4;
   border: 1rpx solid #E9DFC7;
   border-radius: 999rpx;
-  font-size: 22rpx;
+  font-size: 24rpx;
   color: #5B5B48;
 }
 
 .sp-empty {
   padding: 2rpx 0;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #9A8E74;
 }
 
@@ -210,7 +210,7 @@ page {
   background: #FFFFFF;
   border: 1rpx solid #E3D9C1;
   border-radius: 999rpx;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 600;
   color: #5B5B48;
   box-sizing: border-box;
@@ -271,7 +271,7 @@ page {
   background: #FFFFFF;
   border: 1rpx solid #E3D9C1;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #096540;
 }
@@ -291,7 +291,7 @@ page {
 }
 
 .disc-head text {
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #6F6B55;
 }
 
@@ -349,37 +349,6 @@ page {
 }
 
 
-.pt-line {
-  position: absolute;
-  left: 14rpx;
-  bottom: 44rpx;
-  width: 82rpx;
-  height: 4rpx;
-  border-radius: 4rpx;
-  background: #1EB64B;
-  transform: rotate(-25deg);
-  transform-origin: left center;
-}
-
-.pt-star {
-  position: absolute;
-  left: 68rpx;
-  top: 24rpx;
-  color: #F7860D;
-  font-size: 18rpx;
-  transform: rotate(-12deg);
-}
-
-.pt-dot {
-  position: absolute;
-  left: 94rpx;
-  top: 22rpx;
-  width: 12rpx;
-  height: 12rpx;
-  border-radius: 50%;
-  background: #096540;
-}
-
 .txt {
   flex: 1;
   min-width: 0;
@@ -399,7 +368,7 @@ page {
 .meta {
   display: block;
   margin-top: 4rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #6F6B55;
   overflow: hidden;
   white-space: nowrap;
@@ -408,24 +377,17 @@ page {
 
 .tag {
   flex-shrink: 0;
-  padding: 3rpx 10rpx;
+  padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: #F4F0E2;
-  color: #6F6B55;
-  font-size: 18rpx;
+  color: #5B5B48;
+  font-size: 24rpx;
   font-weight: 600;
 }
 
 .tag.mine {
   background: #EAF6ED;
   color: #096540;
-}
-
-.chev {
-  flex-shrink: 0;
-  margin-left: 2rpx;
-  color: #B7AE98;
-  font-size: 30rpx;
 }
 
 /* 空态 */
@@ -455,7 +417,7 @@ page {
 .empty-txt text {
   display: block;
   margin-top: 4rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   line-height: 1.4;
   color: #6F6B55;
 }
@@ -466,7 +428,7 @@ page {
   background: #096540;
   border-radius: 999rpx;
   color: #FFFFFF;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
@@ -497,7 +459,7 @@ page {
 .disc-foot {
   margin-top: 30rpx;
   text-align: center;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #8A8A76;
   line-height: 1.5;
 }

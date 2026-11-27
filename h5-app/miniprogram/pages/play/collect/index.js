@@ -5,31 +5,9 @@ const { t } = require("../../../config/copy.js");
 
 const SYMBOLS = { shard: "◆", star: "★", gem: "❖" };
 
-function readNavMetrics() {
-  let sys = {};
-  try {
-    sys = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-  } catch (e) {}
-  const statusH = sys.statusBarHeight || 20;
-  let navH = 44;
-  let navRight = 100;
-  try {
-    const menu = wx.getMenuButtonBoundingClientRect();
-    if (menu && menu.height) {
-      navH = Math.max(44, (menu.top - statusH) * 2 + menu.height);
-      if (sys.windowWidth && menu.left) navRight = Math.round(sys.windowWidth - menu.left + 8);
-    }
-  } catch (e) {}
-  return { statusH: statusH, navH: navH, navTotal: statusH + navH, navRight: navRight };
-}
-const NAV = readNavMetrics();
 
 Page({
   data: {
-    statusH: NAV.statusH,
-    navH: NAV.navH,
-    navTotal: NAV.navTotal,
-    navRight: NAV.navRight,
     L: {},
     activityId: "",
     order: 1,
@@ -42,12 +20,19 @@ Page({
     prop: null,
     propCount: 0,
     canSynth: false,
+    rewardType: "", // physical = 实物奖品（现场领取）
+    rewardName: "",
   },
 
   onLoad(options) {
-    this.setData(readNavMetrics());
     const order = Number(options.order) || 1;
-    this.setData({ activityId: options.activityId || "", order, propId: options.propId || "" });
+    this.setData({
+      activityId: options.activityId || "",
+      order,
+      propId: options.propId || "",
+      rewardType: options.rewardType || "",
+      rewardName: decodeURIComponent(options.rewardName || ""),
+    });
     this.load(order);
     if (options.propId) this.loadProp(options.propId);
     wx.vibrateShort({ type: "light" });
@@ -61,6 +46,7 @@ Page({
       const count = (bag.fragments && bag.fragments[propId]) || 0;
       this.setData({
         prop: {
+          img: meta.img,
           emoji: meta.emoji,
           name: meta.name,
           text: t("collect.gotFragment", null, { emoji: meta.emoji, name: meta.name }),
@@ -76,7 +62,6 @@ Page({
     Promise.all([store.getActivity(this.data.activityId), store.getLastRun(this.data.activityId)]).then(
       (loaded) => {
         const a = loaded[0];
-        const run = loaded[1];
         if (!a) return;
         const total = a.pointCount;
         const isLast = order >= total;
@@ -98,6 +83,8 @@ Page({
         this.setData({
           L: {
             nextLabel: t("collect.nextLabel"),
+            physicalTitle: t("collect.physicalTitle"),
+            physicalHint: t("collect.physicalHint"),
             continue: t("collect.continue"),
             viewResult: t("collect.viewResult"),
             rest: t("collect.rest"),

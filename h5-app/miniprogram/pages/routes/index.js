@@ -4,24 +4,6 @@ const remote = require("../../utils/remote.js");
 const analytics = require("../../utils/analytics.js");
 const { t } = require("../../config/copy.js");
 
-function readNavMetrics() {
-  let sys = {};
-  try {
-    sys = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-  } catch (e) {}
-  const statusH = sys.statusBarHeight || 20;
-  let navH = 44;
-  let navRight = 100;
-  try {
-    const menu = wx.getMenuButtonBoundingClientRect();
-    if (menu && menu.height) {
-      navH = Math.max(44, (menu.top - statusH) * 2 + menu.height);
-      if (sys.windowWidth && menu.left) navRight = Math.round(sys.windowWidth - menu.left + 8);
-    }
-  } catch (e) {}
-  return { statusH: statusH, navH: navH, navTotal: statusH + navH, navRight: navRight };
-}
-const NAV = readNavMetrics();
 
 Page({
   data: {
@@ -29,14 +11,9 @@ Page({
     created: [],
     joined: [],
     loading: true, // 首屏骨架
-    statusH: NAV.statusH,
-    navH: NAV.navH,
-    navTotal: NAV.navTotal,
-    navRight: NAV.navRight,
   },
 
   onLoad() {
-    this.setData(readNavMetrics());
   },
 
   onShow() {

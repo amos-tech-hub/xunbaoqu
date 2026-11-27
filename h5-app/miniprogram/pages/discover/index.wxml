@@ -23,16 +23,16 @@
           bindfocus="onSearchFocus"
           bindconfirm="onSearchConfirm"
         />
-        <view class="search-clear {{search ? 'show' : ''}}" bindtap="onClearSearch" aria-role="button" aria-label="清空搜索">✕</view>
+        <view class="search-clear {{search ? 'show' : ''}}" bindtap="onClearSearch" aria-role="button" aria-label="清空搜索" hover-class="press">✕</view>
       </view>
       <view class="search-panel {{panelOpen ? 'open' : ''}}">
         <view class="sp-head">
           <b>{{L.recent}}</b>
-          <text class="sp-action" wx:if="{{recent.length}}" bindtap="onClearHistory">{{L.clear}}</text>
+          <text class="sp-action" wx:if="{{recent.length}}" bindtap="onClearHistory" hover-class="press">{{L.clear}}</text>
         </view>
         <view class="sp-chips">
           <block wx:if="{{recent.length}}">
-            <text class="sp-chip" wx:for="{{recent}}" wx:key="*this" data-q="{{item}}" bindtap="onRecent">{{item}}</text>
+            <text class="sp-chip" wx:for="{{recent}}" wx:key="*this" data-q="{{item}}" bindtap="onRecent" hover-class="press">{{item}}</text>
           </block>
           <text class="sp-empty" wx:else>{{L.historyEmpty}}</text>
         </view>
@@ -41,7 +41,7 @@
           <text class="sp-sub">{{L.hotSub}}</text>
         </view>
         <view class="sp-chips">
-          <text class="sp-chip" wx:for="{{hot}}" wx:key="*this" data-q="{{item}}" bindtap="onHot">{{item}}</text>
+          <text class="sp-chip" wx:for="{{hot}}" wx:key="*this" data-q="{{item}}" bindtap="onHot" hover-class="press">{{item}}</text>
         </view>
       </view>
     </view>
@@ -53,14 +53,14 @@
         wx:key="id"
         data-id="{{item.id}}"
         bindtap="onFilter"
-      >
+       hover-class="press">
         <view class="chip-dot"></view>
         <text>{{item.short}}</text>
       </view>
     </scroll-view>
 
     <view class="disc-map">
-      <image class="disc-map-img" src="/images/discover-map.png" mode="aspectFill" aria-label="公开路线示意图"/>
+      <image class="disc-map-img" src="/images/discover-map.jpg" mode="aspectFill" aria-label="公开路线示意图"/>
       <view class="disc-map-pill">{{L.mapPill}}</view>
     </view>
 
@@ -78,16 +78,12 @@
         hover-class="route-press"
       >
         <view class="thumb">
-          <view class="pt-line"></view>
-          <view class="pt-star">★</view>
-          <view class="pt-dot"></view>
         </view>
         <view class="txt">
           <b>{{item.title}}</b>
           <text class="meta">{{item.meta}}</text>
         </view>
         <text class="tag mine">{{item.tag}}</text>
-        <text class="chev">›</text>
       </view>
     </block>
 
@@ -115,16 +111,12 @@
         hover-class="route-press"
       >
         <view class="thumb">
-          <view class="pt-line"></view>
-          <view class="pt-star">★</view>
-          <view class="pt-dot"></view>
         </view>
         <view class="txt">
           <b>{{item.title}}</b>
           <text class="meta">{{item.meta}}</text>
         </view>
         <text class="tag">{{item.tag}}</text>
-        <text class="chev">›</text>
       </view>
 
       <view class="disc-empty" wx:if="{{showEmpty}}">
@@ -132,7 +124,7 @@
           <b>{{emptyTitle}}</b>
           <text>{{emptySub}}</text>
         </view>
-        <view class="empty-cta" bindtap="onCreate">{{L.emptyCta}}</view>
+        <view class="empty-cta" bindtap="onCreate" hover-class="press">{{L.emptyCta}}</view>
       </view>
     </block>
 

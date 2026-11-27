@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "找到宝藏",
   "usingComponents": {},
-  "navigationStyle": "custom"
+  "navigationBarBackgroundColor": "#F7F2E4",
+  "navigationBarTextStyle": "black"
 }

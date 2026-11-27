@@ -24,22 +24,33 @@
     <cover-view class="map-pill">{{progressText}}</cover-view>
   </view>
 
-  <view class="sheet">
+  <view class="sheet {{state === 'near' ? 'sheet-near' : ''}}">
     <view class="handle"></view>
-    <view class="kicker">第 {{currentOrder}} 站</view>
+    <view class="kicker">{{mode === 'random' ? L.randomTag + ' · ' + L.randomKicker : '第 ' + currentOrder + ' 站 · ' + (currentPoint.pointType === 'physical' ? L.physicalTag : L.checkinTag)}}</view>
     <view class="sheet-title" wx:if="{{currentPoint.name}}">{{currentPoint.name}}</view>
-    <view class="clue" wx:if="{{currentPoint.clueText}}">{{currentPoint.clueText}}</view>
+    <view class="clue-card">
+      <view class="clue-tag">{{L.clueTag}}</view>
+      <view class="clue" wx:if="{{currentPoint.clueText}}">{{currentPoint.clueText}}</view>
+      <view class="clue clue-empty" wx:else>{{L.clueEmpty}}</view>
+    </view>
+
+    <view class="arrive-badge" wx:if="{{state === 'near'}}">{{L.arrived}}</view>
 
     <view class="warn" wx:if="{{lowAccuracy}}">{{L.warnLowAccuracy}}</view>
     <view class="warn" wx:if="{{state === 'denied'}}">{{L.warnDenied}}</view>
     <view class="warn" wx:if="{{state === 'timeout'}}">{{L.warnTimeout}}</view>
 
-    <view class="arrive-sub" wx:if="{{propHere}}">{{propHere}}</view>
+    <block wx:if="{{currentPoint.pointType === 'physical'}}">
+      <image class="clue-photo" wx:if="{{currentPoint.photoUrl}}" src="{{currentPoint.photoUrl}}" mode="aspectFill" bindtap="onPhotoPreview" />
+      <view class="arrive-sub">{{L.checkinHint}}</view>
+      <view class="arrive-sub">{{L.physicalHint}}</view>
+    </block>
+    <view class="arrive-sub" wx:elif="{{propHere}}">{{propHere}}</view>
     <view class="arrive-sub" wx:elif="{{distanceText}}">{{distanceText}} · {{dirText}}</view>
 
     <view class="actions">
       <view class="act ghost" bindtap="onShowClue" hover-class="press">{{L.clueBtn}}</view>
-      <view class="act cta" wx:if="{{state === 'near'}}" bindtap="onCheckin" hover-class="press">{{L.rewardBtn}}</view>
+      <view class="act cta cta-live" wx:if="{{state === 'near'}}" bindtap="onCheckin" hover-class="press">{{currentPoint.pointType === 'physical' ? L.physicalBtn : L.rewardBtn}}</view>
       <view class="act cta off" wx:elif="{{state === 'far'}}">{{L.btnFar}}</view>
       <view class="act cta off" wx:elif="{{state === 'submitting'}}">{{L.btnSubmitting}}</view>
       <view class="act cta ghost" wx:elif="{{state === 'denied'}}" bindtap="onOpenSetting" hover-class="press">{{L.btnDenied}}</view>
@@ -47,19 +58,20 @@
       <view class="act cta off" wx:else>{{L.btnLocating}}</view>
     </view>
 
-    <view class="manual" wx:if="{{state !== 'submitting'}}">
+    <view class="manual" wx:if="{{state !== 'submitting' && currentPoint.pointType !== 'physical'}}">
       <text class="manual-tip">{{L.manualTip}}</text>
       <text class="manual-btn" bindtap="onManualConfirm" hover-class="press">{{L.manualBtn}}</text>
     </view>
 
+    <view class="random-hint" wx:if="{{mode === 'random'}}">{{L.randomHint}}</view>
     <view class="progress">
       <view class="pc-left">
-        <text class="pc-label">{{L.progressCard}}</text>
-        <view class="pc-num">{{collected}}/{{total}}</view>
+        <text class="pc-label">{{mode === 'random' ? L.randomTag : L.progressCard}}</text>
+        <view class="pc-num">{{collected}}/{{mode === 'random' ? 1 : total}}</view>
         <text class="pc-sub">{{walkedText}}</text>
+        <view class="pc-cancel" bindtap="onCancelRun" hover-class="press">{{L.cancelBtn}}</view>
       </view>
       <view class="nav-btn" bindtap="onNavigate" hover-class="press">
-        <text class="nav-icon">➤</text>
         <text>{{L.navigate}}</text>
       </view>
     </view>

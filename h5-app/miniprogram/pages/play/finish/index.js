@@ -9,31 +9,9 @@ const { THEME } = require("../../../config/theme.js");
 const W = 1080;
 const H = 1440;
 
-function readNavMetrics() {
-  let sys = {};
-  try {
-    sys = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-  } catch (e) {}
-  const statusH = sys.statusBarHeight || 20;
-  let navH = 44;
-  let navRight = 100;
-  try {
-    const menu = wx.getMenuButtonBoundingClientRect();
-    if (menu && menu.height) {
-      navH = Math.max(44, (menu.top - statusH) * 2 + menu.height);
-      if (sys.windowWidth && menu.left) navRight = Math.round(sys.windowWidth - menu.left + 8);
-    }
-  } catch (e) {}
-  return { statusH: statusH, navH: navH, navTotal: statusH + navH, navRight: navRight };
-}
-const NAV = readNavMetrics();
 
 Page({
   data: {
-    statusH: NAV.statusH,
-    navH: NAV.navH,
-    navTotal: NAV.navTotal,
-    navRight: NAV.navRight,
     L: {},
     activityId: "",
     title: "",
@@ -43,11 +21,20 @@ Page({
     fragmentCount: 0,
     durationText: "",
     saving: false,
+    rewardType: "",
+    rewardName: "",
   },
 
   onLoad(options) {
-    this.setData(readNavMetrics());
-    this.setData({ activityId: options.activityId || "" });
+    let rewardName = options.rewardName || "";
+    try {
+      rewardName = decodeURIComponent(rewardName);
+    } catch (e) {}
+    this.setData({
+      activityId: options.activityId || "",
+      rewardType: options.rewardType || "",
+      rewardName: rewardName,
+    });
     this.load();
   },
 
@@ -78,6 +65,7 @@ Page({
             codeLabel: t("finish.codeLabel"),
             copyCode: t("finish.copyCode"),
             celebrate: t("finish.celebrate"),
+            physicalHint: t("finish.physicalHint"),
           },
           title: act.title,
           code: act.joinCode || "",
@@ -147,7 +135,7 @@ Page({
 
         ctx.fillStyle = THEME.ink;
         ctx.font = "600 68px sans-serif";
-        ctx.fillText(this.data.title.slice(0, 12), W / 2, 300);
+        ctx.fillText((this.data.title || "寻宝完成").slice(0, 12), W / 2, 300);
 
         // 日期胶囊
         const dateTxt = this.data.dateText;

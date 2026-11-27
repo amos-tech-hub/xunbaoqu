@@ -1,10 +1,5 @@
-<view class="collect-page" style="padding-top: {{navTotal}}px">
-  <view class="nav" style="padding-top: {{statusH}}px">
-    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
-      <view class="back" bindtap="onBack" hover-class="press" aria-role="button" aria-label="返回">‹</view>
-      <view class="ttl">找到宝藏</view>
-    </view>
-  </view>
+<view class="collect-page">
+  
 
   <view class="body">
     <view class="center">
@@ -18,10 +13,20 @@
       <view class="remaining">{{remainText}}</view>
 
       <view class="prop" wx:if="{{prop}}">
-        <view class="prop-main">{{prop.text}}</view>
+        <view class="prop-row">
+          <image class="prop-fig" src="{{prop.img}}" mode="aspectFit" />
+          <view class="prop-main">{{prop.text}}</view>
+        </view>
         <view class="prop-count">{{prop.countText}}</view>
         <view class="prop-ready" wx:if="{{canSynth}}">{{L.synthReady}}</view>
         <view class="prop-bag" bindtap="onOpenBag" hover-class="press">{{L.openBag}} ›</view>
+      </view>
+
+      <!-- 参与规则②：实物奖品（现场领取） -->
+      <view class="prize-card" wx:if="{{rewardType === 'physical'}}">
+        <view class="prize-emoji">🎁</view>
+        <view class="prize-name">{{rewardName || L.physicalTitle}}</view>
+        <view class="prize-hint">{{L.physicalHint}}</view>
       </view>
 
       <view class="dots">

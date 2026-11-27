@@ -1,23 +1,17 @@
-<view class="pts-page" style="padding-top: {{navTotal}}px">
-  <view class="nav" style="padding-top: {{statusH}}px">
-    <view class="nav-row" style="height: {{navH}}px; padding-right: {{navRight}}px">
-      <view class="back" bindtap="onBack" hover-class="press" aria-role="button" aria-label="返回">‹</view>
-      <view class="ttl">标点位</view>
-      <view class="step-pill">2 / 3</view>
-    </view>
-  </view>
+<view class="pts-page">
+  
 
   <view class="map-wrap">
     <map
+      id="ptsMap"
       class="pts-map"
-      latitude="{{includePoints[0].latitude}}"
-      longitude="{{includePoints[0].longitude}}"
-      scale="15"
+      latitude="{{mapLat}}"
+      longitude="{{mapLng}}"
+      scale="{{mapScale}}"
       markers="{{markers}}"
       polyline="{{polyline}}"
       circles="{{circles}}"
       include-points="{{includePoints}}"
-      bindlongpress="onMapLongPress"
     ></map>
     <view class="topbar">
       <view class="topbar-main">
@@ -29,7 +23,9 @@
         <view class="mini-btn" bindtap="onRecommend" hover-class="press">{{L.recommend}}</view>
       </view>
     </view>
+    <view class="map-pin">📍</view>
     <view class="mode-chip">{{L.modeLabel}}</view>
+    <view class="fab-hint">{{L.addHint}}</view>
     <view class="add-fab" bindtap="onAddPoint" hover-class="press">＋ {{L.add}}</view>
   </view>
 
@@ -41,24 +37,32 @@
 
     <view class="mode-hint">
       <text>{{L.modeHint}}</text>
+      <text class="type-hint">{{L.typeHint}}</text>
       <text class="synth-hint" wx:if="{{L.synthHint}}">{{L.synthHint}}</text>
     </view>
 
+    <view class="points-empty" wx:if="{{!rows.length}}">{{L.empty}}</view>
     <view class="point-row" wx:for="{{rows}}" wx:key="order">
       <view class="point-no">{{item.order}}</view>
       <view class="point-mid">
         <view class="point-name">{{item.name}}</view>
-        <view class="point-clue">{{item.clueText}}</view>
+        <view class="point-clue" wx:if="{{item.clueText}}">{{item.clueText}}</view>
+        <view class="point-clue clue-empty" wx:else>{{L.clueEmpty}}</view>
         <view class="badges">
-          <text class="badge prop" wx:if="{{item.propLabel}}">{{item.propLabel}}</text>
+          <text
+            class="badge type {{item.pointType === 'physical' ? 'physical' : 'checkin'}}"
+            data-idx="{{index}}"
+            bindtap="onToggleType"
+            hover-class="press"
+          >{{item.typeLabel}}</text>
+          <view class="badge prop" wx:if="{{item.propName}}"><image class="prop-img" src="{{item.propImg}}" mode="aspectFit" />{{item.propName}}</view>
           <text class="badge reward" wx:if="{{item.rewardLabel}}">{{item.rewardLabel}}</text>
         </view>
         <view class="ops">
           <view class="op" data-idx="{{index}}" bindtap="onRelocate" hover-class="press">{{L.opMove}}</view>
           <view class="op" data-idx="{{index}}" bindtap="onRename" hover-class="press">{{L.opName}}</view>
           <view class="op" data-idx="{{index}}" bindtap="onEditClue" hover-class="press">{{L.opClue}}</view>
-          <view class="op" wx:if="{{!isOnsite}}" data-idx="{{index}}" bindtap="onPickProp" hover-class="press">{{L.opProp}}</view>
-          <view class="op" wx:if="{{isOnsite}}" data-idx="{{index}}" bindtap="onEditReward" hover-class="press">{{L.opReward}}</view>
+          <view class="op" data-idx="{{index}}" bindtap="onPointReward" hover-class="press">{{item.pointType === 'physical' ? L.opPhysical : L.opReward}}</view>
           <view class="op del" data-idx="{{index}}" bindtap="onDelete" hover-class="press">{{L.opDel}}</view>
         </view>
       </view>
@@ -67,5 +71,56 @@
 
   <view class="bottom-bar">
     <view class="cta" bindtap="onNext" hover-class="press">{{L.next}}</view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{sheet}}" bindtap="onSheetClose"></view>
+  <view class="sheet" wx:if="{{sheet}}" catchtap="onSheetStop">
+    <view class="sheet-head">
+      <text class="sheet-title">{{sheet.title}}</text>
+      <view class="sheet-close" bindtap="onSheetClose" hover-class="press" aria-role="button" aria-label="关闭">✕</view>
+    </view>
+
+    <view class="sheet-field">
+      <text class="sheet-label">{{L.sheetName}}</text>
+      <input class="sheet-input" value="{{sheet.name}}" maxlength="20" bindinput="onSheetName" placeholder="{{L.sheetNamePh}}" placeholder-class="sheet-ph" />
+    </view>
+
+    <view class="sheet-field">
+      <text class="sheet-label">{{L.sheetClue}}</text>
+      <input class="sheet-input" value="{{sheet.clue}}" maxlength="60" bindinput="onSheetClue" placeholder="{{L.sheetCluePh}}" placeholder-class="sheet-ph" />
+    </view>
+
+    <view class="sheet-field">
+      <text class="sheet-label">{{L.sheetType}}</text>
+      <view class="sheet-types">
+        <view class="stype {{sheet.type === 'checkin' ? 'stype-on' : ''}}" data-type="checkin" bindtap="onSheetType" hover-class="press">
+          <view class="stype-name">打卡</view>
+          <view class="stype-sub">20 米内打卡完成</view>
+        </view>
+        <view class="stype {{sheet.type === 'physical' ? 'stype-on' : ''}}" data-type="physical" bindtap="onSheetType" hover-class="press">
+          <view class="stype-name">实物</view>
+          <view class="stype-sub">找到实物后确认</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="sheet-field" wx:if="{{sheet.type === 'physical'}}">
+      <text class="sheet-label">{{L.sheetReward}}</text>
+      <input class="sheet-input" value="{{sheet.reward}}" maxlength="20" bindinput="onSheetReward" placeholder="{{L.sheetRewardPh}}" placeholder-class="sheet-ph" />
+    </view>\r\n
+    <view class="sheet-field" wx:if="{{sheet.type === 'physical'}}">
+      <text class="sheet-label">{{L.photoClue}}</text>
+      <view class="photo-box" wx:if="{{!sheet.photoUrl && !sheet.photoTemp}}" bindtap="onSheetPhoto" hover-class="press">📷 {{L.photoBtn}}</view>
+      <view class="photo-preview" wx:else>
+        <image class="photo-img" src="{{sheet.photoTemp || sheet.photoView}}" mode="aspectFill" />
+        <view class="photo-remove" wx:if="{{!sheet.photoBusy}}" bindtap="onSheetPhotoRemove" hover-class="press">✕</view>
+        <view class="photo-uploading" wx:if="{{sheet.photoBusy}}">{{L.photoUploading}}</view>
+      </view>
+    </view>
+
+    <view class="sheet-foot">
+      <view class="sheet-del" bindtap="onSheetDel" hover-class="press">删除点位</view>
+      <view class="sheet-done" bindtap="onSheetDone" hover-class="press">{{L.sheetDone}}</view>
+    </view>
   </view>
 </view>
