@@ -1,6 +1,5 @@
 // pages/discover/index.js 发现路线：公开路线 + 搜索历史/热门 + 玩法筛选 + 我创建的
 const store = require("../../utils/store.js");
-const remote = require("../../utils/remote.js");
 const analytics = require("../../utils/analytics.js");
 const cityLoc = require("../../utils/location.js");
 const auth = require("../../utils/auth.js");
@@ -137,49 +136,26 @@ Page({
 
   // ---------- 公开路线 ----------
   fetchPublic(reset) {
-    const page = reset ? 1 : (this._page || 1) + 1;
-    this._page = page;
-    if (reset) this.setData({ loading: true });
-    const filter = this.data.activeFilter;
-    remote
-      .listRoutes({
-        page: page,
-        size: 10,
-        city: cityLoc.resolveCity(),
-        gameplay: filter && filter !== "all" ? remote.GAMEPLAY[filter] : 0,
-      })
-      .then((r) => {
-        const items = r.items || [];
-        this._total = r.total || 0;
-        if (reset && !items.length) {
-          this._cloudMode = false;
-          return this.loadLocalPublic();
-        }
-        return Promise.all(items.map((a) => store.saveActivity(a))).then(() => {
-          const cards = items.map((a) => this.cardOf(a));
-          this._public = reset ? cards : (this._public || []).concat(cards);
-          this.setData({ loading: false, publicTotal: this._total });
-          this.applyFilter();
-        });
-      })
-      .catch(() => {
-        this._cloudMode = false;
-        this.loadLocalPublic();
-      });
+    if (!reset) return;
+    clearTimeout(this._timer);
+    const request = (this._request || 0) + 1;
+    this._request = request;
+    this.setData({ loading: true, showEmpty: false });
+    return store.seedIfEmpty().then(() => this.loadLocalPublic(request));
   },
 
-  loadLocalPublic() {
-    store.listPublicActivities().then((acts) => {
+  loadLocalPublic(request) {
+    return store.listPublicActivities().then((acts) => {
+      if (request !== this._request) return;
+      this._total = 0;
       const city = cityLoc.resolveCity();
       const norm = (s) => (s || "").replace(/市$/, "");
       let list = acts || [];
-      const hit = list.filter(
-        (a) => !a.city || norm(a.city).indexOf(norm(city)) !== -1 || norm(city).indexOf(norm(a.city)) !== -1
-      );
-      if (hit.length) list = hit;
+      const hit = list.filter((a) => norm(a.city) === norm(city));
+      list = hit;
       const cards = list.map((a) => this.cardOf(a));
       this._public = cards;
-      this.setData({ loading: false, publicTotal: cards.length });
+      this.setData({ loading: false, publicTotal: 0 });
       this.applyFilter();
     });
   },
@@ -195,7 +171,7 @@ Page({
       playType: a.playType || "plan",
       playName: t("playTypes." + (a.playType || "plan") + ".name"),
       plays: a.participantCount || 0,
-      meta: venue + " · " + km + "km",
+      meta: /^act_seed_/.test(a.id) ? venue + " · 复制后选点" : venue + " · " + km + "km",
       tag: t("playTypes." + (a.playType || "plan") + ".name"),
       remote: !!a.remote,
     };
@@ -213,6 +189,7 @@ Page({
     const created = (this._created || []).filter((x) => match(x.title));
     this.setData({
       public: list,
+      publicTotal: this._total || list.length,
       created: created,
       showEmpty: !this.data.loading && !list.length,
       emptySearch: !!raw,
@@ -231,7 +208,16 @@ Page({
   onSearchInput(e) {
     const v = e.detail.value || "";
     this.setData({ search: v, panelOpen: true });
+    this._request = (this._request || 0) + 1;
+    this.setData({ loading: true });
     this.applyFilter();
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => this.fetchPublic(true), 250);
+  },
+
+  onUnload() {
+    clearTimeout(this._timer);
+    this._request = (this._request || 0) + 1;
   },
 
   addRecent(q) {
@@ -246,14 +232,14 @@ Page({
     if (!val) return;
     this.addRecent(val);
     this.setData({ search: val, panelOpen: false, focus: false });
-    this.applyFilter();
+    this.fetchPublic(true);
   },
 
   onSearchConfirm() {
     const val = (this.data.search || "").trim();
     this.addRecent(val);
     this.setData({ panelOpen: false, focus: false });
-    this.applyFilter();
+    this.fetchPublic(true);
   },
 
   onHot(e) {
@@ -271,7 +257,7 @@ Page({
 
   onClearSearch() {
     this.setData({ search: "", focus: true, panelOpen: true });
-    this.applyFilter();
+    this.fetchPublic(true);
   },
 
   onBodyTap() {
@@ -312,14 +298,13 @@ Page({
   },
 
   onReachBottom() {
-    if (this.data.loading) return;
+    if (this.data.loading || this._pending) return;
     if (!this._total || (this._public || []).length >= this._total) return;
     this.fetchPublic(false);
   },
 
   onPullDownRefresh() {
     this.loadCreated();
-    this.fetchPublic(true);
-    wx.stopPullDownRefresh();
+    this.fetchPublic(true).finally(() => wx.stopPullDownRefresh());
   },
 });

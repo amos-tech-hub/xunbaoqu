@@ -1,0 +1,8 @@
+.info-page { padding: 32rpx 28rpx calc(48rpx + env(safe-area-inset-bottom)); }
+.info-card { background: var(--c-card); border: 1rpx solid var(--c-line); border-radius: 24rpx; padding: 0 28rpx; margin-bottom: 24rpx; }
+.info-row { padding: 28rpx 0; }
+.info-row + .info-row { border-top: 1rpx solid var(--c-divider); }
+.info-title { color: var(--c-ink); font-size: 32rpx; font-weight: 650; }
+.info-body { color: var(--c-ink-2); font-size: 28rpx; line-height: 1.75; margin-top: 10rpx; }
+.info-link { color: var(--c-primary-deep); font-size: 30rpx; padding: 24rpx 0; }
+.info-section { font-size: 28rpx; color: var(--c-primary-deep); margin: 30rpx 4rpx 12rpx; font-weight: 650; }

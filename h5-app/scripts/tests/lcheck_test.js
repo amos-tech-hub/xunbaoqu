@@ -37,7 +37,7 @@ const show = (name, page, keys) =>
 const mine = bootPage("/pages/mine/index.js");
 mine.onShow && mine.onShow();
 setTimeout(() => {
-  show("/pages/mine/index.js   ", mine, ["bagEntry", "bagSub", "collection"]);
+  show("/pages/mine/index.js   ", mine, ["created", "albumTitle", "privacy"]);
   // ② points：onLoad 组装 L
   const points = bootPage("/pages/create/points/index.js");
   points.onLoad && points.onLoad();

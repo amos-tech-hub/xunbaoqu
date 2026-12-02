@@ -1,0 +1,5 @@
+@import "../info.wxss";
+.question { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; min-height: 88rpx; }
+.info-row { padding: 8rpx 0; }
+.info-body { margin: 0 0 22rpx; }
+.indicator { color: var(--c-primary-deep); font-size: 36rpx; }

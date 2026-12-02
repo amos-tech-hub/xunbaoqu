@@ -8,6 +8,7 @@ const mkSetData = (page) => function (d) {
     } else page.data[k] = d[k];
   });
 };
+global.getApp = () => ({ ready: () => Promise.resolve(null) });
 global.__s = {};
 global.wx = {
   getStorageSync: (k) => global.__s[k] || null,
@@ -80,11 +81,15 @@ const seq = [
   ["/pages/discover/index.js",       "onLoad", {}],
   ["/pages/mine/index.js",           "onShow", null],
   ["/pages/play/index.js",           "onLoad", { activityId: "act_s1" }],
+  ["/pages/info/help/index.js", "onLoad", {}],
+  ["/pages/info/privacy/index.js", "onLoad", {}],
+  ["/pages/info/safety/index.js", "onLoad", {}],
+  ["/pages/info/about/index.js", "onLoad", {}],
   ["/pages/collection/index.js",     "onLoad", {}],
 ];
 let i = 0;
 function run() {
-  if (i >= seq.length) { console.log("14 页 boot 冒烟全过 ✓"); return; }
+  if (i >= seq.length) { console.log(seq.length + " 页 boot 冒烟全过 ✓"); return; }
   const [path, fn, args] = seq[i];
   global.__page = null;
   global.Page = (d) => { global.__page = d; };

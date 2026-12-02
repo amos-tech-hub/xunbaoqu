@@ -1,0 +1,10 @@
+<view class="info-page">
+  <view class="notice">{{lead}}</view>
+  <view class="info-card">
+    <view class="info-row" wx:for="{{sections}}" wx:key="title">
+      <view class="info-title">{{item.title}}</view>
+      <view class="info-body">{{item.body}}</view>
+    </view>
+  </view>
+  <button open-type="feedback">通过微信反馈问题</button>
+</view>

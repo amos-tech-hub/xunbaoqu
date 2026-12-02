@@ -1,5 +1,6 @@
 // utils/store.js 数据层 v3（新 PRD：4 玩法 / 公开私密 / 背包碎片合成 / 收藏举报）
 // 不用云开发，wx.setStorageSync 存储，方法全部返回 Promise；换后端只改这一层
+const auth = require("./auth.js");
 const geo = require("./geo.js");
 
 const KEY_ACT = "cb_activities";
@@ -12,7 +13,7 @@ const KEY_FAV = "cb_favorites";
 const KEY_REPORT = "cb_reports";
 
 // 种子版本：数据模型变更后递增，触发迁移（自建活动保留并补字段）
-const SEED_VERSION = 3;
+const SEED_VERSION = 7;
 
 // ---------- 内置推荐路线（腾讯地图 POI，GCJ-02，2026-11 校准） ----------
 const ROUTES = {
@@ -62,8 +63,8 @@ function getStart(playType) {
   return { name: r.start.name, latitude: r.start.lat, longitude: r.start.lng };
 }
 
-function generatePoints(playType) {
-  const r = getRoute(PLAYTYPE_ROUTE[playType] || "lieshi");
+function generatePoints(playType, routeKey) {
+  const r = getRoute(routeKey || PLAYTYPE_ROUTE[playType] || "lieshi");
   return r.points.map(function (p, i) {
     return {
       order: i + 1,
@@ -155,22 +156,23 @@ function saveWorld(items) {
 }
 
 // ---------- 收藏 ----------
-function listFavorites() {
-  return read(KEY_FAV, []);
+function favoriteKey(player) {
+  return KEY_FAV + ":" + player;
 }
 
-function toggleFavorite(activityId) {
-  return listFavorites().then(function (list) {
-    var has = list.indexOf(activityId) !== -1;
-    var next = has
-      ? list.filter(function (x) {
-          return x !== activityId;
-        })
-      : list.concat([activityId]);
-    return write(KEY_FAV, next).then(function () {
-      return !has; // 返回收藏后的状态
-    });
-  });
+async function listFavorites(player = auth.playerId()) {
+  const key = favoriteKey(player);
+  const saved = wx.getStorageSync(key);
+  if (Array.isArray(saved)) return saved;
+  const legacy = wx.getStorageSync(KEY_FAV);
+  if (!Array.isArray(legacy)) return [];
+  wx.setStorageSync(key, legacy);
+  wx.removeStorageSync(KEY_FAV);
+  return legacy;
+}
+
+function saveFavorites(ids, player = auth.playerId()) {
+  return write(favoriteKey(player), Array.from(new Set(ids)));
 }
 
 // ---------- 举报（公开路线） ----------
@@ -208,7 +210,7 @@ function listActivities() {
 function listPublicActivities() {
   return listActivities().then(function (list) {
     return list.filter(function (a) {
-      return a.visibility === "public";
+      return /^act_seed_/.test(a.id);
     });
   });
 }
@@ -222,21 +224,16 @@ function getActivity(id) {
   });
 }
 
-function saveActivity(activity) {
-  return read(KEY_ACT, []).then(function (list) {
-    var found = false;
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].id === activity.id) {
-        list[i] = activity;
-        found = true;
-        break;
-      }
-    }
-    if (!found) list.unshift(activity);
-    return write(KEY_ACT, list).then(function () {
-      return activity;
-    });
-  });
+async function saveActivities(activities) {
+  if (!activities.length) return;
+  const ids = new Set(activities.map((a) => a.id));
+  const existing = wx.getStorageSync(KEY_ACT) || [];
+  wx.setStorageSync(KEY_ACT, activities.concat(existing.filter((a) => !ids.has(a.id))));
+}
+
+async function saveActivity(activity) {
+  await saveActivities([activity]);
+  return activity;
 }
 
 function deleteActivity(id) {
@@ -246,8 +243,7 @@ function deleteActivity(id) {
     });
     return write(KEY_ACT, next).then(function () {
       return listFavorites().then(function (favs) {
-        return write(
-          KEY_FAV,
+        return saveFavorites(
           favs.filter(function (x) {
             return x !== id;
           })
@@ -278,7 +274,8 @@ function savePoints(activityId, points) {
 
 // ---------- 打卡/参与记录 ----------
 function listRuns() {
-  return read(KEY_RUN, []);
+  const player = auth.playerId();
+  return read(KEY_RUN, []).then((runs) => runs.filter((r) => !r.randomPlayerId || r.randomPlayerId === player));
 }
 
 function getRun(activityId) {
@@ -303,7 +300,7 @@ function getLastRun(activityId) {
 }
 
 function saveRun(run) {
-  return listRuns().then(function (list) {
+  return read(KEY_RUN, []).then(function (list) {
     var found = false;
     for (var i = 0; i < list.length; i++) {
       if (list[i].id === run.id) {
@@ -330,7 +327,7 @@ function cancelRun(activityId) {
 }
 
 function deleteRunsByActivity(activityId) {
-  return listRuns().then(function (list) {
+  return read(KEY_RUN, []).then(function (list) {
     var next = list.filter(function (r) {
       return r.activityId !== activityId;
     });
@@ -390,7 +387,7 @@ function genCode() {
       code = String(Math.floor(100000 + Math.random() * 900000));
     } while (
       list.some(function (a) {
-        return a.joinCode === code;
+        return !/^act_seed_/.test(a.id) && a.joinCode === code;
       })
     );
     return code;
@@ -399,8 +396,10 @@ function genCode() {
 
 // ---------- 种子数据（版本迁移） ----------
 function makeSeed(id, title, playType, code, status, visibility, venueName) {
-  var points = generatePoints(playType);
-  var start = getStart(playType);
+  const routeKey = { act_seed_1: "lieshi", act_seed_2: "community", act_seed_3: "yanghu" }[id];
+  var points = generatePoints(playType, routeKey);
+  const pin = getRoute(routeKey).start;
+  const start = { name: pin.name, latitude: pin.lat, longitude: pin.lng };
   // 演示：plan 玩法的点位掉落道具碎片
   var propIds = ["robot", "car", "plane", "house", "plant", "battery"];
   return {
@@ -434,6 +433,15 @@ function makeSeed(id, title, playType, code, status, visibility, venueName) {
   };
 }
 
+function cityTemplate(id, city, venue, theme, checklist) {
+  return {
+    id, title: venue + " · " + theme, city, venueName: venue,
+    playType: "plan", mode: "sequential", status: "created", visibility: "private",
+    ownerType: "platform", points: [], pointCount: 0, checklist,
+    intro: "复制后，请按现场开放情况在地图上选择安全点位。可参考以下观察任务。",
+  };
+}
+
 function migrateActivity(a) {
   // 旧数据补齐 v3 字段
   if (!a.playType) a.playType = TEMPLATE_PLAYTYPE[a.template] || "plan";
@@ -454,49 +462,52 @@ function seedIfEmpty() {
         })
         .map(migrateActivity);
       var seeds = [
-        makeSeed("act_seed_1", "烈士公园 · 亲子骑行寻宝", "plan", "135246", "created", "public", "烈士公园"),
-        makeSeed("act_seed_2", "月湖公园 · 生日惊喜", "onsite", "778899", "finished", "private", "月湖公园"),
-        makeSeed("act_seed_3", "洋湖湿地 · 轻徒步打卡", "hike", "246810", "created", "public", "洋湖湿地公园"),
+        makeSeed("act_seed_1", "烈士公园 · 亲子骑行寻宝", "plan", "", "created", "public", "烈士公园"),
+        makeSeed("act_seed_2", "月湖公园 · 亲子观察", "plan", "", "created", "private", "月湖公园"),
+        cityTemplate("act_seed_sh_century", "上海", "世纪公园", "城市自然观察", [
+          "在开放步道旁找一块地图牌，说出你所在的位置。",
+          "在公共观景区观察湖面，记下两种颜色。",
+          "沿步道寻找两种形状不同的叶子，用照片记录。",
+        ]),
+        cityTemplate("act_seed_sh_forest", "上海", "共青森林公园", "林间观察", [
+          "沿开放步道寻找树种标牌，记下一种树的名字。",
+          "在开阔处安静听一分钟，记录两种声音。",
+          "观察树皮的纹路，比较两棵树的不同。",
+        ]),
+        cityTemplate("act_seed_sh_changfeng", "上海", "长风公园", "公园寻景", [
+          "在入口导览牌上找出一个开放的公共区域。",
+          "在公共步道观察一座建筑或雕塑，描述它的形状。",
+          "从安全观景位置找出三种不同的景物。",
+        ]),
+        cityTemplate("act_seed_hz_huagang", "杭州", "花港观鱼", "水岸观察", [
+          "在开放观景处找一处能看到水面的位置，记录倒影的颜色。",
+          "观察一块景点导览牌，选出图上一个下一站候选。",
+          "在公共步道寻找两种不同形状的叶子。",
+        ]),
+        cityTemplate("act_seed_hz_taiziwan", "杭州", "太子湾公园", "园景寻踪", [
+          "沿开放步道寻找一处自然与人工景观相接的地方。",
+          "观察花坛，在不采摘的情况下记录两种颜色或纹理。",
+          "选一个开阔处，用三句话描述眼前的景色。",
+        ]),
+        cityTemplate("act_seed_hz_botanical", "杭州", "杭州植物园", "植物观察", [
+          "在开放区域找一块植物标牌，记下植物名称。",
+          "比较两种植物的叶形，用照片或画图记录。",
+          "沿步道观察一棵树，描述它的树皮和树冠。",
+        ]),
+        makeSeed("act_seed_3", "洋湖湿地 · 轻徒步打卡", "hike", "", "created", "public", "洋湖湿地公园"),
       ];
       return write(KEY_ACT, seeds.concat(kept))
-        .then(function () {
+        .then(async function () {
+          const runs = await read(KEY_RUN, []);
+          const keptRuns = runs.filter((run) => run.id !== "run_seed_1");
+          if (keptRuns.length !== runs.length) await write(KEY_RUN, keptRuns);
           return write(KEY_SEED_VER, SEED_VERSION);
-        })
-        .then(function () {
-          return deleteRunsByActivity("act_seed_1").then(function () {
-            return deleteRunsByActivity("act_seed_2").then(function () {
-              return deleteRunsByActivity("act_seed_3").then(function () {
-                return write(KEY_RUN, seedRuns()).then(function () {
-                  // 演示背包：机器人碎片 x3，正好可合成
-                  return listBag().then(function (bag) {
-                    if (!bag.fragments.robot && !bag.props.robot) {
-                      bag.fragments.robot = 3;
-                      return saveBag(bag);
-                    }
-                  });
-                });
-              });
-            });
-          });
         });
     });
   });
 }
 
-function seedRuns() {
-  return [
-    {
-      id: "run_seed_1",
-      activityId: "act_seed_2",
-      activityTitle: "月湖公园 · 生日惊喜",
-      status: "finished",
-      collectedCount: 4,
-      pointCount: 4,
-      startedAt: Date.now() - 86400000,
-      finishedAt: Date.now() - 86400000 + 2400000,
-    },
-  ];
-}
+
 
 module.exports = {
   SEED_VERSION: SEED_VERSION,
@@ -509,7 +520,8 @@ module.exports = {
   synthesize: synthesize,
   saveWorld: saveWorld,
   listFavorites: listFavorites,
-  toggleFavorite: toggleFavorite,
+  saveFavorites,
+  saveActivities,
   reportActivity: reportActivity,
   getStart: getStart,
   generatePoints: generatePoints,

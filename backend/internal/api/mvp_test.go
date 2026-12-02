@@ -1,7 +1,9 @@
 package api
 
 import (
+	"go.mongodb.org/mongo-driver/v2/bson"
 	"math"
+	"strconv"
 	"testing"
 
 	"cangbaojia/backend/internal/store"
@@ -95,5 +97,15 @@ func TestDistanceMeters(t *testing.T) {
 	got := distanceMeters(a, b)
 	if math.Abs(got-11.12) > 0.5 {
 		t.Fatalf("distance = %v", got)
+	}
+}
+
+func TestAssignedRandomPointMatchesMiniProgram(t *testing.T) {
+	r := store.Route{ID: bson.ObjectID{11: 1}}
+	for _, i := range []int{5, 3, 1, 4, 2} {
+		r.Points = append(r.Points, store.RoutePoint{Order: i, ID: strconv.Itoa(i)})
+	}
+	if got := assignedRandomPoint(r, bson.ObjectID{11: 2}); got != "2" {
+		t.Fatalf("assigned %s, want 2", got)
 	}
 }

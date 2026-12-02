@@ -1,0 +1,10 @@
+<view class="info-page">
+  <view class="info-card">
+    <view class="info-row" wx:for="{{sections}}" wx:key="title">
+      <view class="info-title">{{item.title}}</view>
+      <view class="info-body">{{item.body}}</view>
+    </view>
+  </view>
+  <button class="settings" open-type="openSetting">{{settings}}</button>
+  <view class="info-body">{{hint}}</view>
+</view>

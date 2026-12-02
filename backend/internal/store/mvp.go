@@ -47,6 +47,7 @@ type SynthesisRule struct {
 }
 
 type Route struct {
+	PublishKey        string          `bson:"publish_key,omitempty" json:"-"`
 	ID                bson.ObjectID   `bson:"_id,omitempty" json:"id"`
 	CreatorID         bson.ObjectID   `bson:"creator_id" json:"creatorId"`
 	ShareCode         string          `bson:"share_code" json:"shareCode"`
@@ -72,7 +73,17 @@ type Route struct {
 	UpdatedAt         time.Time       `bson:"updated_at" json:"updatedAt"`
 }
 
+type checkinAward struct {
+	ItemID   string `bson:"item_id"`
+	Name     string `bson:"name"`
+	Kind     string `bson:"kind"`
+	Quantity int    `bson:"quantity"`
+}
+
+var ErrDifferentPoint = errors.New("random route already completed at another point")
+
 type Progress struct {
+	Award          *checkinAward `bson:"random_award,omitempty" json:"-"`
 	ID             bson.ObjectID `bson:"_id,omitempty" json:"id"`
 	UserID         bson.ObjectID `bson:"user_id" json:"userId"`
 	RouteID        bson.ObjectID `bson:"route_id" json:"routeId"`
@@ -142,6 +153,7 @@ func (s *Store) MVPIndexes(ctx context.Context) error {
 		{db.Collection("users"), []mongo.IndexModel{{Keys: bson.D{{Key: "openid", Value: 1}}, Options: options.Index().SetUnique(true)}}},
 		{db.Collection("routes"), []mongo.IndexModel{
 			{Keys: bson.D{{Key: "share_code", Value: 1}}, Options: options.Index().SetUnique(true)},
+			{Keys: bson.D{{Key: "creator_id", Value: 1}, {Key: "publish_key", Value: 1}}, Options: options.Index().SetUnique(true).SetPartialFilterExpression(bson.M{"publish_key": bson.M{"$exists": true}})},
 			{Keys: bson.D{{Key: "visibility", Value: 1}, {Key: "status", Value: 1}, {Key: "created_at", Value: -1}}},
 			{Keys: bson.D{{Key: "creator_id", Value: 1}, {Key: "created_at", Value: -1}}},
 		}},
@@ -228,7 +240,7 @@ func (s *Store) ListUsers(ctx context.Context, q string, page, size int) ([]User
 	if err != nil {
 		return nil, 0, err
 	}
-	cur, err := c.Find(ctx, filter, options.Find().SetSort(bson.D{{Key: "created_at", Value: -1}}).SetSkip(int64((page-1)*size)).SetLimit(int64(size)))
+	cur, err := c.Find(ctx, filter, options.Find().SetSort(bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}).SetSkip(int64((page-1)*size)).SetLimit(int64(size)))
 	if err != nil {
 		return nil, 0, err
 	}
@@ -267,7 +279,18 @@ func (s *Store) CreateRoute(ctx context.Context, r Route) (Route, error) {
 	if r.Status == "" {
 		r.Status = "published"
 	}
-	_, err := s.db().Collection("routes").InsertOne(ctx, r)
+	routes := s.db().Collection("routes")
+	_, err := routes.InsertOne(ctx, r)
+	if r.PublishKey != "" && mongo.IsDuplicateKeyError(err) {
+		var existing Route
+		lookupErr := routes.FindOne(ctx, bson.M{"creator_id": r.CreatorID, "publish_key": r.PublishKey}).Decode(&existing)
+		if lookupErr == nil {
+			return existing, nil
+		}
+		if !errors.Is(lookupErr, mongo.ErrNoDocuments) {
+			return Route{}, lookupErr
+		}
+	}
 	return r, err
 }
 func (s *Store) RouteByID(ctx context.Context, id bson.ObjectID) (Route, error) {
@@ -283,7 +306,23 @@ func (s *Store) RouteByShareCode(ctx context.Context, code string) (Route, error
 func (s *Store) UpdateRoute(ctx context.Context, id, owner bson.ObjectID, set bson.M) (Route, error) {
 	set["updated_at"] = time.Now().UTC()
 	var r Route
-	err := s.db().Collection("routes").FindOneAndUpdate(ctx, bson.M{"_id": id, "creator_id": owner}, bson.M{"$set": set}, options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&r)
+	var update any = bson.M{"$set": set}
+	if set["visibility"] != nil {
+		fields := bson.M{}
+		for key, value := range set {
+			fields[key] = bson.M{"$literal": value}
+		}
+		fields["status"] = bson.M{"$cond": bson.A{
+			bson.M{"$eq": bson.A{"$status", "offline"}}, "offline",
+			bson.M{"$cond": bson.A{bson.M{"$or": bson.A{
+				bson.M{"$eq": bson.A{"$visibility", "public"}},
+				bson.M{"$eq": bson.A{fields["visibility"], "public"}},
+				bson.M{"$eq": bson.A{"$status", "pending_review"}},
+			}}, "pending_review", "$status"}},
+		}}
+		update = mongo.Pipeline{bson.D{{Key: "$set", Value: fields}}}
+	}
+	err := s.db().Collection("routes").FindOneAndUpdate(ctx, bson.M{"_id": id, "creator_id": owner}, update, options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&r)
 	return r, mapNotFound(err)
 }
 func (s *Store) DeleteRoute(ctx context.Context, id, owner bson.ObjectID) error {
@@ -380,7 +419,56 @@ func (s *Store) ParticipatedRouteIDs(ctx context.Context, user bson.ObjectID) ([
 	}
 	return out, nil
 }
+
+// JoinRoute creates the progress row. Claim its single random point atomically.
+func (s *Store) randomCheckIn(ctx context.Context, user bson.ObjectID, r Route, point RoutePoint) (Progress, bool, error) {
+	now := time.Now().UTC()
+	filter := bson.M{"user_id": user, "route_id": r.ID, "completed_point_ids.0": bson.M{"$exists": false}}
+	fields := bson.M{"completed_point_ids": []string{point.ID}, "completed_at": now, "updated_at": now}
+	if point.ItemID != "" && (point.RewardType == "item" || point.RewardType == "fragment") {
+		fields["random_award"] = checkinAward{point.ItemID, point.ItemName, point.RewardType, max(point.FragmentQty, 1)}
+	}
+	var p Progress
+	err := s.db().Collection("progress").FindOneAndUpdate(ctx, filter, bson.M{"$set": fields}, options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&p)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		p, err = s.Progress(ctx, user, r.ID)
+		if err == nil && (len(p.CompletedPoint) == 0 || p.CompletedPoint[0] != point.ID) {
+			return p, false, ErrDifferentPoint
+		}
+	}
+	if err != nil {
+		return p, false, err
+	}
+	err = s.SettleRandomAward(ctx, p)
+	return p, err == nil, err
+}
+
+func (s *Store) SettleRandomAward(ctx context.Context, p Progress) error {
+	if p.Award == nil {
+		return nil
+	}
+	// The unique inventory row retains the receipt even after its quantity is spent.
+	// A retry after either write can finish crediting the original reward.
+	award := p.Award
+	inventory := s.db().Collection("inventory")
+	item := bson.M{"user_id": p.UserID, "item_id": award.ItemID, "kind": award.Kind}
+	_, err := inventory.UpdateOne(ctx, item, bson.M{"$setOnInsert": bson.M{"quantity": 0, "name": award.Name}}, options.UpdateOne().SetUpsert(true))
+	if err != nil {
+		return err
+	}
+	item["random_receipts"] = bson.M{"$ne": p.ID}
+	_, err = inventory.UpdateOne(ctx, item, bson.M{"$inc": bson.M{"quantity": award.Quantity}, "$addToSet": bson.M{"random_receipts": p.ID}, "$set": bson.M{"updated_at": time.Now().UTC()}})
+	if err != nil {
+		return err
+	}
+	_, err = s.db().Collection("progress").UpdateOne(ctx, bson.M{"_id": p.ID}, bson.M{"$unset": bson.M{"random_award": ""}})
+	return err
+}
+
 func (s *Store) CheckIn(ctx context.Context, user bson.ObjectID, r Route, point RoutePoint) (Progress, bool, error) {
+	if r.Mode == "random" {
+		return s.randomCheckIn(ctx, user, r, point)
+	}
 	c := s.db().Collection("progress")
 	now := time.Now().UTC()
 	filter := bson.M{"user_id": user, "route_id": r.ID}
@@ -501,9 +589,13 @@ func (s *Store) Reports(ctx context.Context, status string, page, size int) ([]R
 	return out, total, err
 }
 
-func (s *Store) ModerateRoute(ctx context.Context, id bson.ObjectID, status string) (Route, error) {
+func (s *Store) ModerateRoute(ctx context.Context, id bson.ObjectID, status string, reviewedAt time.Time) (Route, error) {
 	var r Route
-	err := s.db().Collection("routes").FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$set": bson.M{"status": status, "updated_at": time.Now().UTC()}}, options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&r)
+	filter := bson.M{"_id": id}
+	if status == "published" && !reviewedAt.IsZero() {
+		filter["updated_at"] = reviewedAt
+	}
+	err := s.db().Collection("routes").FindOneAndUpdate(ctx, filter, bson.M{"$set": bson.M{"status": status, "updated_at": time.Now().UTC()}}, options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&r)
 	return r, mapNotFound(err)
 }
 

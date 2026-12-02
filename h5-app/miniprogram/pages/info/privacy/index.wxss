@@ -1,0 +1,2 @@
+@import "../info.wxss";
+.settings { background: var(--c-primary-deep); color: white; font-size: 30rpx; border-radius: 20rpx; }

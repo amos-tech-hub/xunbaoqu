@@ -137,4 +137,8 @@ function isLoggedIn() {
   return !!api.getToken();
 }
 
-module.exports = { login, ensureLogin, requireLogin, logout, getUserId, cachedUser, saveUser, isLoggedIn, isMine };
+function playerId() {
+  return getUserId() || deviceId();
+}
+
+module.exports = { playerId, login, ensureLogin, requireLogin, logout, getUserId, cachedUser, saveUser, isLoggedIn, isMine };

@@ -67,7 +67,9 @@ Content-Type: application/json
 
 ### `GET /v1/routes`
 
-公开路线广场。查询参数：`city`、`gameplay=1|2|3|4`、`page`、`size`。
+公开路线广场。可用 `q` 按路线名称、地点或玩法名称搜索，先筛选再分页。其他查询参数包括`city`、`gameplay=1|2|3|4`、`page`、`size`。
+
+当前版本只开放口令邀请路线。创建和编辑时请传 `visibility: "private"`。公开列表返回空集合，小程序的官方模板由客户端提供。
 
 ### `POST /v1/routes`
 
@@ -160,6 +162,8 @@ Content-Type: application/json
 ```json
 {"latitude":28.21351,"longitude":113.00701,"accuracy":12}
 ```
+
+大众寻宝（`mode=random`）每位玩家分配一个点。云端打卡须联网，服务端校验分配点，成功后即完成路线。重复提交同一打卡不会重复发放云端奖励。
 
 服务端用 Haversine 距离校验。默认允许 20 米；当客户端定位精度为 20–100 米时，以 accuracy 作为容差。`pointType=physical` 的点位跳过距离校验（前端让用户找到实物后点确认，`latitude`/`longitude` 可传 0）。成功后自动发放虚拟道具或碎片，并返回 `routeCompleted` 与显式奖励结构 `reward`：
 
@@ -302,7 +306,7 @@ function listBanners() {
 - `POST /admin/api/logout`：退出
 - `GET /admin/api/session`：当前会话
 - `GET /admin/api/routes?visibility=&status=&page=&size=`：路线列表
-- `PATCH /admin/api/routes/{id}/status`：上架或下架，body 为 `{"status":"published|offline"}`
+- `PATCH /admin/api/routes/{id}/status`：上架或下架，body 接收 `status`（`published|offline`），上架时同时提交详情返回的 `updatedAt` 作为 `reviewedAt`，用于拒绝对过期版本的审批
 - `GET /admin/api/reports?status=&page=&size=`：举报列表
 - `PATCH /admin/api/reports/{id}`：处理举报，body 为 `{"status":"resolved|rejected"}`
 - `GET /admin/api/users?q=&page=&size=`：用户列表

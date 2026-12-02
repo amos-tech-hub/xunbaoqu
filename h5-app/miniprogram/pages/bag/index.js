@@ -12,9 +12,11 @@ Page({
     fragments: [],
     props: [],
     world: [],
+    worldEnabled: false,
     synthReady: [], // 可合成的碎片项
     picked: "",
     shooting: false,
+    synthesizing: false,
     synthPop: false, // 合成成功庆祝弹窗
     synthPopText: "",
     canvasScale: 1, // 小世界画布缩放（视图变换，不进存档）
@@ -31,7 +33,7 @@ Page({
 
   load() {
     // 登录且后端可用时以云端库存/小世界为准，否则用本机
-    Promise.all([store.listBag(), remote.inventory().catch(() => null), remote.getWorld().catch(() => null)]).then(
+    return Promise.all([store.listBag(), remote.inventory().catch(() => null), this.data.worldEnabled ? remote.getWorld().catch(() => null) : null]).then(
       (loaded) => {
         const local = loaded[0];
         const cloud = loaded[1];
@@ -124,7 +126,7 @@ Page({
         props,
         world,
         synthReady: ready,
-        picked: this.data.picked || (ready[0] && ready[0].id) || "",
+        picked: ready.some((item) => item.id === this.data.picked) ? this.data.picked : (ready[0] && ready[0].id) || "",
       });
     }
   },
@@ -147,11 +149,13 @@ Page({
   },
 
   onSynthesize() {
+    if (this.data.synthesizing) return;
     const id = this.data.picked;
-    if (!id) {
+    if (!this.data.synthReady.some((item) => item.id === id)) {
       wx.showToast({ title: this.data.L.pickOne, icon: "none", duration: 2000 });
       return;
     }
+    this.setData({ synthesizing: true });
     const meta = store.getProp(id);
     const done = () => {
       analytics.track("bag_synthesize", { propId: id });
@@ -159,21 +163,18 @@ Page({
       this.setData({ synthPop: true, synthPopText: t("bag.synthDone", null, { name: meta.name }) });
       clearTimeout(this._popTimer);
       this._popTimer = setTimeout(() => this.setData({ synthPop: false }), 1400);
-      this.load();
+      return this.load();
     };
     const fail = () => wx.showToast({ title: t("bag.notEnough"), icon: "none", duration: 2000 });
 
     // 云端背包：合成要带 routeId（服务端按该路线的合成规则扣碎片）
-    if (this._cloud) {
-      this.findSynthesisRoute(id)
-        .then((routeId) => {
+    const synthesis = this._cloud
+      ? this.findSynthesisRoute(id).then((routeId) => {
           if (!routeId) throw { code: "no_route" };
-          return remote.synthesize(routeId, id).then(done);
+          return remote.synthesize(routeId, id);
         })
-        .catch(fail);
-      return;
-    }
-    store.synthesize(id).then(done).catch(fail);
+      : store.synthesize(id);
+    return synthesis.then(done, fail).finally(() => this.setData({ synthesizing: false }));
   },
 
   // 找一条带该碎片合成规则的云端路线

@@ -57,6 +57,7 @@ Page({
     if (this.data.editMode) {
       store.getActivity(this.data.activityId).then((a) => {
         const points = (a.points || []).map((p) => ({
+          ...p,
           order: p.order,
           name: p.name,
           clueText: p.clueText || "",
@@ -70,6 +71,8 @@ Page({
         propPreviews: store.PROPS,
           propPreviews: store.PROPS,
           points,
+          safetyAgreed: a.safetyAgreed === true,
+          needsAgreement: a.safetyAgreed !== true,
           title: a.title,
           reward: a.rewardText || "",
           collectible: a.collectibleTheme || "shard",
@@ -81,6 +84,7 @@ Page({
 
     store.getDraft().then((draft) => {
       const points = (draft.points || []).map((p) => ({
+          ...p,
         order: p.order,
         name: p.name,
         clueText: p.clueText || "",
@@ -102,12 +106,14 @@ Page({
         template: playType,
         playType,
         intro: draft.intro || "",
+        city: draft.city || t("city"),
         venueName: draft.venueName || "",
         start: draft.start || null,
         startName: draft.startName || "",
-        visibility: draft.visibility || "private",
+        visibility: "private",
         mode: draft.mode || "sequential",
-        safetyAgreed: draft.safetyAgreed !== false,
+        safetyAgreed: draft.safetyAgreed === true,
+        needsAgreement: draft.safetyAgreed !== true,
         repeatable: !!draft.repeatable,
         audience: draft.audience || "family",
       });
@@ -117,12 +123,14 @@ Page({
 
   // 返回/离开时回写草稿，保证「每步返回不丢数据」
   onUnload() {
-    if (this.data.editMode) return;
+    if (this.data.editMode || this._published) return;
     store.patchDraft({
       title: this.data.title,
+      mode: this.data.mode,
       rewardText: this.data.reward,
       collectibleTheme: this.data.collectible,
       points: this.data.points.map((p) => ({
+          ...p,
         order: p.order,
         name: p.name,
         clueText: p.clueText,
@@ -154,22 +162,28 @@ Page({
     }
   },
 
-  onPublish() {
-    auth.requireLogin().then((ok) => {
-      if (ok) {
-        this.doPublish();
+  onAgreementChange(e) {
+    this.setData({ safetyAgreed: e.detail.value.includes("agree") });
+  },
+
+  async onPublish() {
+    if (this.data.publishing || this._published) return;
+    if (!this.data.safetyAgreed) {
+      wx.showToast({ title: t("create.agreeRequired"), icon: "none" });
+      return;
+    }
+    this.setData({ publishing: true });
+    try {
+      if (!await auth.requireLogin()) {
+        wx.showToast({ title: "请登录后再发布", icon: "none" });
         return;
       }
-      wx.showModal({
-        title: t("create.needLoginTitle"),
-        content: t("create.needLoginBody"),
-        confirmText: t("create.loginRetry"),
-        cancelText: t("common.cancel"),
-        success: (r) => {
-          if (r.confirm) this.onPublish();
-        },
-      });
-    });
+      await this.doPublish();
+    } catch (err) {
+      wx.showToast({ title: (err && err.message) || "发布失败，请重试", icon: "none" });
+    } finally {
+      this.setData({ publishing: false });
+    }
   },
 
   // 寻宝模式：顺序闯关（默认）/ 大众寻宝（每人随机 1 点）
@@ -179,135 +193,43 @@ Page({
     analytics.track("mode_pick", { mode });
   },
 
-  doPublish() {
+  async doPublish() {
     const { points, title } = this.data;
-    if (!title.trim()) {
-      wx.showToast({ title: this.data.L.titlePlaceholder, icon: "none", duration: 2000 });
-      return;
-    }
-    const filled = points.map((p) => ({
-      order: p.order,
-      name: p.name,
-      latitude: p.latitude,
-      longitude: p.longitude,
-      clueText: p.clueText || "",
-      propId: p.propId || "",
-      pointType: p.pointType || "",
-      rewardText: p.rewardText || "",
-    }));
-
-    if (this.data.editMode) {
-      store.getActivity(this.data.activityId).then((a) => {
-        const next = Object.assign({}, a, {
-          title: title.trim(),
-          points: filled,
-          pointCount: filled.length,
-          distanceM: store.routeDistanceOf(filled),
-          rewardText: this.data.reward,
-          collectibleTheme: this.data.collectible,
-        });
-        store.saveActivity(next).then(() => {
-          // 云端路线用 PATCH，本地草稿（无 remote 标记）跳过
-          const sync = next.remote
-            ? remote.updateRoute(next.id, next)
-            : remote.createRoute(next);
-          sync
-            .then((saved) => {
-              const merged = Object.assign({}, next, saved, {
-                joinCode: saved.shareCode || next.joinCode,
-              });
-              return store.saveActivity(merged);
-            })
-            .catch(() => {
-              store.addPendingUpload({ code: next.joinCode, payload: next, at: Date.now() });
-            });
-          analytics.track("create_publish", { mode: "edit", count: filled.length });
-          wx.showToast({ title: t("clues.saved") });
-          setTimeout(() => wx.navigateBack(), 400);
-        });
-      });
-      return;
+    if (!title.trim()) throw new Error("请填写路线名称");
+    if (!points.length || points.some((p) => !Number.isFinite(p.latitude) || !Number.isFinite(p.longitude))) {
+      throw new Error("请返回地图确认点位坐标");
     }
 
-    store.genCode().then((code) => {
-      const activity = {
-        id: "act_" + Date.now(),
-        title: title.trim(),
-        template: this.data.playType, // 兼容旧字段
-        playType: this.data.playType,
-        intro: this.data.intro,
-        venueName: this.data.venueName,
-        visibility: this.data.visibility,
-        mode: this.data.mode || "sequential",
-        safetyAgreed: this.data.safetyAgreed,
-        repeatable: this.data.repeatable,
-        start: this.data.start,
-        startName: this.data.startName,
-        audience: this.data.audience,
-        city: t("city"),
-        status: "created",
-        joinCode: code,
-        createdAt: Date.now(),
-        rewardText: this.data.reward,
-        collectibleTheme: this.data.collectible,
-        scope: "private",
-        ownerType: "user",
-        creatorId: auth.getUserId() || "",
-        venueId: null,
-        themeId: "default",
-        points: filled,
-        pointCount: filled.length,
-        distanceM: store.routeDistanceOf(filled),
-      };
-      store.saveActivity(activity).then(() => {
-        analytics.track("create_publish", { mode: "new", count: filled.length, code });
-        store.clearDraft();
-        const goDetail = (id) =>
-          wx.redirectTo({ url: "/pages/activity/detail/index?id=" + id });
-
-        // 发布到云端：先确保登录（未登录会 401）；成功则用云端 id + 分享码替换本地临时记录；失败进补发队列
-        auth
-          .requireLogin()
-          .then((ok) => {
-            if (!ok) throw { code: "login_required" };
-            return remote.createRoute(activity);
-          })
-          .then((saved) => {
-            const merged = Object.assign({}, activity, saved, {
-              id: saved.id,
-              joinCode: saved.shareCode || code,
-            });
-            return store
-              .deleteActivity(activity.id)
-              .then(() => store.saveActivity(merged))
-              .then(() => goDetail(merged.id));
-          })
-          .catch((err) => {
-            // 登录没成功：明确提示（路线已存本地，稍后自动补发），别让用户以为发布成功了
-            if (err && ["login_required", "unauthorized", "no_token", "wx_login"].indexOf(err.code) !== -1) {
-              wx.showModal({
-                title: t("login.title"),
-                content: t("login.body"),
-                confirmText: t("login.retry"),
-                cancelText: t("common.cancel"),
-                success: (r) => {
-                  if (!r.confirm) return;
-                  auth
-                    .login()
-                    .then(() => auth.cachedUser())
-                    .then((user) => {
-                      if (!user || user.isGuest) throw { code: "login_required" };
-                      wx.showToast({ title: t("login.ok"), icon: "success" });
-                      remote.flushPendingUploads();
-                    })
-                    .catch(() => wx.showToast({ title: t("login.publishFail"), icon: "none", duration: 2600 }));
-                },
-              });
-            }
-            store.addPendingUpload({ code: activity.joinCode, payload: activity, at: Date.now() });
-            goDetail(activity.id);
-          });
-      });
+    const previous = this.data.editMode ? await store.getActivity(this.data.activityId) : null;
+    if (this.data.editMode && !previous) throw new Error("找不到原路线");
+    const activity = Object.assign({}, previous, {
+      title: title.trim(),
+      playType: previous ? previous.playType : this.data.playType,
+      intro: previous ? previous.intro : this.data.intro,
+      venueName: previous ? previous.venueName : this.data.venueName,
+      city: previous ? previous.city : this.data.city || t("city"),
+      start: previous ? previous.start : this.data.start,
+      mode: this.data.mode || "sequential",
+      visibility: "private",
+      safetyAgreed: true,
+      points,
+      rewardText: this.data.reward,
+      collectibleTheme: this.data.collectible,
     });
+    let publishKey;
+    if (!previous || !previous.remote) {
+      const draft = await store.getDraft();
+      publishKey = draft.publishKey || ("route-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+      if (!draft.publishKey) await store.patchDraft({ publishKey });
+    }
+    const saved = previous && previous.remote
+      ? await remote.updateRoute(previous.id, activity)
+      : await remote.createRoute(activity, publishKey);
+    await store.saveActivity(Object.assign({}, activity, saved));
+    this._published = true;
+    if (!previous) await store.clearDraft();
+    else if (publishKey) await store.patchDraft({ publishKey: "" });
+    analytics.track("create_publish", { mode: previous ? "edit" : "new", count: points.length });
+    wx.redirectTo({ url: "/pages/activity/detail/index?id=" + encodeURIComponent(saved.id) });
   },
 });

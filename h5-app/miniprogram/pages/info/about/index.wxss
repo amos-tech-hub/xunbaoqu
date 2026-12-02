@@ -1,0 +1,6 @@
+@import "../info.wxss";
+.brand-card { padding: 36rpx 28rpx; text-align: center; }
+.brand-icon { width: 112rpx; height: 112rpx; }
+.version { color: var(--c-ink-2); font-size: 25rpx; }
+.brand-card .info-body { text-align: left; margin-top: 24rpx; }
+.info-link + .info-link { border-top: 1rpx solid var(--c-divider); }

@@ -1,0 +1,2 @@
+@import "../info.wxss";
+.notice { margin-bottom: 24rpx; padding: 24rpx; border-left: 6rpx solid var(--c-warn); background: var(--c-warn-bg); }

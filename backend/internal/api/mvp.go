@@ -11,10 +11,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"io"
 	"math"
 	"net/http"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -221,12 +223,12 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 
 type routeReq struct {
 	Title, Description, RewardText, Mode, Visibility, City, PlaceName, CoverURL string
-	Gameplay                                                              int
-	Center                                                                store.GeoPoint
-	Tags                                                                  []string
-	AgreementAccepted                                                     bool
-	Points                                                                []store.RoutePoint
-	SynthesisRules                                                        []store.SynthesisRule
+	Gameplay                                                                    int
+	Center                                                                      store.GeoPoint
+	Tags                                                                        []string
+	AgreementAccepted                                                           bool
+	Points                                                                      []store.RoutePoint
+	SynthesisRules                                                              []store.SynthesisRule
 }
 
 func normalizeRoute(req *routeReq) {
@@ -316,6 +318,10 @@ func (s *Server) createRoute(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &req, s.cfg.MaxPayload) {
 		return
 	}
+	if req.Visibility == "public" {
+		webx.Fail(w, 422, "public_routes_disabled", "目前只支持口令邀请路线")
+		return
+	}
 	normalizeRoute(&req)
 	if err := validateRoute(req); err != nil {
 		webx.Fail(w, 422, "invalid_route", err.Error())
@@ -325,7 +331,12 @@ func (s *Server) createRoute(w http.ResponseWriter, r *http.Request) {
 		webx.Fail(w, 401, "login_required", "创建路线需要微信登录")
 		return
 	}
-	route := store.Route{CreatorID: u.ID, ShareCode: randomCode(), Title: strings.TrimSpace(req.Title), Description: req.Description, RewardText: strings.TrimSpace(req.RewardText), Gameplay: req.Gameplay, Mode: req.Mode, Visibility: req.Visibility, City: req.City, PlaceName: req.PlaceName, Center: req.Center, CoverURL: req.CoverURL, Tags: req.Tags, AgreementAccepted: true, Points: req.Points, SynthesisRules: req.SynthesisRules}
+	publishKey := strings.TrimSpace(r.Header.Get("Idempotency-Key"))
+	if len(publishKey) > 128 {
+		webx.Fail(w, 422, "invalid_publish_key", "发布请求标识过长")
+		return
+	}
+	route := store.Route{PublishKey: publishKey, CreatorID: u.ID, ShareCode: randomCode(), Title: strings.TrimSpace(req.Title), Description: req.Description, RewardText: strings.TrimSpace(req.RewardText), Gameplay: req.Gameplay, Mode: req.Mode, Visibility: req.Visibility, City: req.City, PlaceName: req.PlaceName, Center: req.Center, CoverURL: req.CoverURL, Tags: req.Tags, AgreementAccepted: true, Points: req.Points, SynthesisRules: req.SynthesisRules}
 	if req.Gameplay == 3 {
 		route.CurrentHiderID = &u.ID
 	}
@@ -378,7 +389,11 @@ func (s *Server) getRoute(w http.ResponseWriter, rq *http.Request) {
 		return
 	}
 	u, has := userOfRequest(rq)
-	if !s.canRead(rq.Context(), r, u, has) {
+	if r.Status != "published" && !(has && u.ID == r.CreatorID) {
+		webx.Fail(w, 409, "route_unavailable", "路线正在审核或已停用")
+		return
+	}
+	if r.Status == "published" && !s.canRead(rq.Context(), r, u, has) {
 		webx.Fail(w, 403, "forbidden", "无权查看这条私密路线，请使用分享链接")
 		return
 	}
@@ -393,24 +408,7 @@ func (s *Server) getSharedRoute(w http.ResponseWriter, r *http.Request) {
 	webx.JSON(w, 200, route)
 }
 func (s *Server) listPublicRoutes(w http.ResponseWriter, r *http.Request) {
-	q := r.URL.Query()
-	page, _ := strconv.Atoi(q.Get("page"))
-	size, _ := strconv.Atoi(q.Get("size"))
-	filter := bson.M{"visibility": "public", "status": "published"}
-	if city := strings.TrimSpace(q.Get("city")); city != "" {
-		// 前端可能传「长沙」也可能传「长沙市」；库里两种历史数据都要能命中
-		base := strings.TrimSuffix(city, "市")
-		filter["city"] = bson.M{"$in": []string{city, base, base + "市"}}
-	}
-	if g, err := strconv.Atoi(q.Get("gameplay")); err == nil && g > 0 {
-		filter["gameplay"] = g
-	}
-	items, total, err := s.st.ListRoutes(r.Context(), filter, page, size)
-	if err != nil {
-		internal(w)
-		return
-	}
-	webx.JSON(w, 200, map[string]any{"items": items, "total": total, "page": maxInt(page, 1), "size": normalizedSize(size)})
+	webx.JSON(w, 200, map[string]any{"items": []store.Route{}, "total": 0})
 }
 func (s *Server) myRoutes(w http.ResponseWriter, r *http.Request) {
 	u, _ := userOfRequest(r)
@@ -433,6 +431,10 @@ func (s *Server) updateRoute(w http.ResponseWriter, r *http.Request) {
 	u, _ := userOfRequest(r)
 	var req routeReq
 	if !decode(w, r, &req, s.cfg.MaxPayload) {
+		return
+	}
+	if req.Visibility == "public" {
+		webx.Fail(w, 422, "public_routes_disabled", "目前只支持口令邀请路线")
 		return
 	}
 	normalizeRoute(&req)
@@ -511,6 +513,10 @@ func (s *Server) getProgress(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
+	if err := s.st.SettleRandomAward(r.Context(), p); err != nil {
+		internal(w)
+		return
+	}
 	webx.JSON(w, 200, p)
 }
 func (s *Server) joinRoute(w http.ResponseWriter, r *http.Request) {
@@ -520,7 +526,11 @@ func (s *Server) joinRoute(w http.ResponseWriter, r *http.Request) {
 	}
 	u, _ := userOfRequest(r)
 	route, err := s.st.RouteByID(r.Context(), id)
-	if err != nil || route.Status != "published" {
+	if err == nil && route.Status != "published" {
+		webx.Fail(w, 409, "route_unavailable", "路线正在审核或已停用")
+		return
+	}
+	if err != nil {
 		webx.Fail(w, 404, "not_found", "路线不存在")
 		return
 	}
@@ -601,6 +611,19 @@ func distanceMeters(a, b store.GeoPoint) float64 {
 	x := math.Sin(dlat/2)*math.Sin(dlat/2) + math.Cos(lat1)*math.Cos(lat2)*math.Sin(dlon/2)*math.Sin(dlon/2)
 	return radius * 2 * math.Atan2(math.Sqrt(x), math.Sqrt(1-x))
 }
+
+// Match the mini program's FNV-1a over the ASCII route and user ObjectIDs.
+func assignedRandomPoint(route store.Route, user bson.ObjectID) string {
+	points := append([]store.RoutePoint(nil), route.Points...)
+	if len(points) == 0 {
+		return ""
+	}
+	sort.SliceStable(points, func(i, j int) bool { return points[i].Order < points[j].Order })
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(route.ID.Hex() + ":" + user.Hex()))
+	return points[h.Sum32()%uint32(len(points))].ID
+}
+
 func (s *Server) checkIn(w http.ResponseWriter, r *http.Request) {
 	id, ok := routeID(w, r)
 	if !ok {
@@ -608,7 +631,11 @@ func (s *Server) checkIn(w http.ResponseWriter, r *http.Request) {
 	}
 	u, _ := userOfRequest(r)
 	route, err := s.st.RouteByID(r.Context(), id)
-	if err != nil || route.Status != "published" {
+	if err == nil && route.Status != "published" {
+		webx.Fail(w, 409, "route_unavailable", "路线正在审核或已停用")
+		return
+	}
+	if err != nil {
 		webx.Fail(w, 404, "not_found", "路线不存在")
 		return
 	}
@@ -625,6 +652,10 @@ func (s *Server) checkIn(w http.ResponseWriter, r *http.Request) {
 	}
 	if point == nil {
 		webx.Fail(w, 404, "not_found", "点位不存在")
+		return
+	}
+	if route.Mode == "random" && assignedRandomPoint(route, u.ID) != point.ID {
+		webx.Fail(w, 409, "wrong_point", "路线已更新，请重新打开并前往分配的藏宝点")
 		return
 	}
 	if _, err := s.st.JoinRoute(r.Context(), u.ID, id); err != nil {
@@ -645,14 +676,18 @@ func (s *Server) checkIn(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	p, complete, err := s.st.CheckIn(r.Context(), u.ID, route, *point)
+	if errors.Is(err, store.ErrDifferentPoint) {
+		webx.Fail(w, 409, "already_completed", "本次随机寻宝已经完成")
+		return
+	}
 	if err != nil {
 		internal(w)
 		return
 	}
-	if point.RewardType == "item" {
+	if route.Mode != "random" && point.RewardType == "item" {
 		_ = s.st.AddInventory(r.Context(), u.ID, point.ItemID, point.ItemName, "item", maxInt(point.FragmentQty, 1))
 	}
-	if point.RewardType == "fragment" {
+	if route.Mode != "random" && point.RewardType == "fragment" {
 		_ = s.st.AddInventory(r.Context(), u.ID, point.ItemID, point.ItemName, "fragment", maxInt(point.FragmentQty, 1))
 	}
 	// 显式奖励结构：fragment/item=自动发放；physical=实物奖品（现场领取，不进虚拟背包）
@@ -671,9 +706,16 @@ func (s *Server) setFavorite(w http.ResponseWriter, r *http.Request, on bool) {
 		return
 	}
 	u, _ := userOfRequest(r)
-	if _, err := s.st.RouteByID(r.Context(), id); err != nil {
-		webx.Fail(w, 404, "not_found", "路线不存在")
-		return
+	if on {
+		route, err := s.st.RouteByID(r.Context(), id)
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
+			internal(w)
+			return
+		}
+		if err != nil || !s.canRead(r.Context(), route, u, true) {
+			webx.Fail(w, 404, "not_found", "路线不可查看")
+			return
+		}
 	}
 	if err := s.st.SetFavorite(r.Context(), u.ID, id, on); err != nil {
 		internal(w)
@@ -688,7 +730,20 @@ func (s *Server) myFavorites(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	s.listByIDs(w, r, ids)
+	if len(ids) == 0 {
+		s.listByIDs(w, r, ids)
+		return
+	}
+	joined, err := s.st.ParticipatedRouteIDs(r.Context(), u.ID)
+	if err != nil {
+		internal(w)
+		return
+	}
+	visible := bson.A{bson.M{"visibility": "public"}, bson.M{"creator_id": u.ID}}
+	if len(joined) > 0 {
+		visible = append(visible, bson.M{"_id": bson.M{"$in": joined}})
+	}
+	s.listByFilter(w, r, bson.M{"_id": bson.M{"$in": ids}, "status": "published", "$or": visible})
 }
 func (s *Server) inventory(w http.ResponseWriter, r *http.Request) {
 	u, _ := userOfRequest(r)

@@ -1,7 +1,9 @@
-// pages/home/index.js 首页（新版本：寻宝趣 · 双大按钮 + 玩法分类 + 同城公开路线广场）
+// pages/home/index.js 首页（新版本：寻宝趣 · 双大按钮 + 玩法分类 + 同城经典路线广场）
+const favorites = require("../../utils/favorites.js");
 const store = require("../../utils/store.js");
 const analytics = require("../../utils/analytics.js");
 const remote = require("../../utils/remote.js");
+const api = require("../../config/api.js");
 const auth = require("../../utils/auth.js");
 const cityLoc = require("../../utils/location.js");
 const { t } = require("../../config/copy.js");
@@ -85,7 +87,6 @@ Page({
       firstTry: t("home.firstTry"),
       resumeCta: t("home.resumeCta"),
       citySheetTitle: t("home.citySheetTitle"),
-      cityMapPick: t("home.cityMapPick"),
       offlineB2b: t("home.offlineB2b"),
     },
     cats: [],
@@ -168,8 +169,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.load();
-    wx.stopPullDownRefresh();
+    this.load().finally(() => wx.stopPullDownRefresh());
   },
 
   // 离线时没发布成功的路线，回到首页补发（游客身份发不了，登录后再补）
@@ -227,17 +227,12 @@ Page({
       resumeKicker: t("home.resumeKicker"),
       resumeCta: t("home.resumeCta"),
       citySheetTitle: t("home.citySheetTitle"),
-      cityMapPick: t("home.cityMapPick"),
       offlineB2b: t("home.offlineB2b"),
     };
-    this.setData({ L: L, cityKey: cityKeyOf(city), cats: cats, mapSrc: mapSrcFor(city), mapStat: city + " · 公开路线" });
+    this.setData({ L: L, cityKey: cityKeyOf(city), cats: cats, mapSrc: mapSrcFor(city), mapStat: city + " · 经典路线" });
 
     // 广场：云端分页 + 玩法筛选；云端不可用/为空时回落本地种子
-    this._page = 1;
-    this._total = 0;
-    this._cloudMode = true;
-    this._cards = [];
-    this.fetchPlaza(true);
+    const plaza = this.fetchPlaza(true);
     this.loadResume();
 
     // 后台轮播图：拉到就替换内置三页；失败/为空保持内置
@@ -248,18 +243,8 @@ Page({
       })
       .catch(() => {});
 
-    // 静默定位：授权且识别出城市时自动切换（失败保持默认长沙，不打扰用户）
-    cityLoc.detect().then((loc) => {
-      if (loc && loc.city && loc.city !== this.data.L.cityLabel) {
-        analytics.track("city_detect", { city: loc.city });
-        this.setData({ "L.cityLabel": loc.city, cityKey: cityKeyOf(loc.city), mapSrc: mapSrcFor(loc.city) });
-        this._page = 1;
-        this._total = 0;
-        this._cloudMode = true;
-        this._cards = [];
-        this.fetchPlaza(true);
-      }
-    });
+    this.refreshLocatedCity();
+    return plaza;
   },
 
   // 轮播图点击：route → 路线详情；page → 指定页面；none 忽略
@@ -282,8 +267,9 @@ Page({
     }
   },
 
-  // 城市切换：先弹城市列表（手动选择），也支持地图选点
+  // 城市切换：优先显示定位结果，也可手动选择
   onCityTap() {
+    if (!this.data.locatedCity) this.refreshLocatedCity();
     this.setData({ citySheet: true, cities: HOT_CITIES, cityQuery: "", cityKey: cityKeyOf(this.data.L.cityLabel) });
   },
 
@@ -306,10 +292,6 @@ Page({
     cityLoc.save({ city: city });
     analytics.track("city_change", { city: city, source: "manual" });
     this.setData({ citySheet: false, "L.cityLabel": city, cityKey: cityKeyOf(city), mapSrc: mapSrcFor(city) });
-    this._page = 1;
-    this._total = 0;
-    this._cloudMode = true;
-    this._cards = [];
     this.fetchPlaza(true);
   },
 
@@ -317,68 +299,80 @@ Page({
     this.applyCity(e.currentTarget.dataset.city);
   },
 
-  // 地图选点：能拿到精确坐标（列表里没有的城市用这个）
-  onCityMap() {
-    this.setData({ citySheet: false });
-    const def = cityLoc.resolveCity();
-    cityLoc.pick(def).then((loc) => {
-      if (!loc) return;
-      analytics.track("city_change", { city: loc.city, source: "map" });
-      this.setData({ "L.cityLabel": loc.city, cityKey: cityKeyOf(loc.city), mapSrc: mapSrcFor(loc.city) });
-      this._page = 1;
-      this._total = 0;
-      this._cloudMode = true;
-      this._cards = [];
-      this.fetchPlaza(true);
-    });
-  },
-
-  fetchPlaza(reset) {
-    const cat = this.data.activeCat;
-    remote
-      .listRoutes({
-        page: this._page,
-        size: 10,
-        city: cityLoc.resolveCity(),
-        gameplay: cat ? remote.GAMEPLAY[cat] : 0,
-      })
-      .then((r) => {
-        const items = r.items || [];
-        this._total = r.total || 0;
-        if (reset && !items.length) {
-          this._cloudMode = false;
-          return this.renderLocal();
-        }
-        return Promise.all(items.map((a) => store.saveActivity(a))).then(() => {
-          this._cards = reset ? items : this._cards.concat(items);
-          this.renderCards();
-        });
-      })
-      .catch(() => {
-        this._cloudMode = false;
-        this.renderLocal();
-      });
-  },
-
-  renderLocal() {
-    store.listPublicActivities().then((acts) => {
-      // 本地模式：按当前城市过滤（无城市/互相包含视为匹配），无结果回退全部
-      const city = cityLoc.resolveCity();
-      const norm = (s) => (s || "").replace(/市$/, "");
-      let list = acts;
-      {
-        const hit = acts.filter(
-          (a) => !a.city || norm(a.city).indexOf(norm(city)) !== -1 || norm(city).indexOf(norm(a.city)) !== -1
-        );
-        if (hit.length) list = hit;
+  refreshLocatedCity() {
+    if (this._locatingCity) return;
+    this._locatingCity = true;
+    this.setData({ locatingCity: true });
+    cityLoc.detect().then((loc) => {
+      this.setData({ locatedCity: loc ? cityKeyOf(loc.city) : "" });
+      if (loc && !cityLoc.current()) {
+        cityLoc.save(loc);
+        this.setData({ "L.cityLabel": loc.city, cityKey: cityKeyOf(loc.city), mapSrc: mapSrcFor(loc.city) });
+        this.fetchPlaza(true);
       }
-      this._cards = list;
-      this.renderCards();
+    }).finally(() => {
+      this._locatingCity = false;
+      this.setData({ locatingCity: false });
     });
+  },
+
+  onLocatedCityTap() {
+    if (this.data.locatedCity) this.applyCity(this.data.locatedCity);
+    else this.refreshLocatedCity();
+  },
+
+  async fetchPlaza(reset) {
+    if (!reset && (this._loadingPlaza || !this.data.hasMore)) return;
+    const request = (this._plazaRequest || 0) + 1;
+    this._plazaRequest = request;
+    this._loadingPlaza = true;
+    const page = reset ? 1 : this._page + 1;
+    const city = this.data.L.cityLabel || cityLoc.resolveCity();
+    const cat = this.data.activeCat;
+    if (reset) {
+      this._cards = [];
+      this._plaza = [];
+      this.setData({ loading: true, plaza: [], heroRoute: null, hasMore: false, plazaTotal: 0, cachedPlaza: false });
+    }
+    this.setData({ paging: !reset, pageFailed: false });
+    try {
+      const result = await store.seedIfEmpty().then(() => store.listPublicActivities()).then((routes) => {
+        const items = routes.filter((a) => cityKeyOf(a.city) === cityKeyOf(city) && (!cat || a.playType === cat));
+        return { items, total: items.length };
+      });
+      if (request !== this._plazaRequest) return;
+      this._cloudMode = true;
+      this._page = page;
+      const items = result.items || [];
+      const previous = new Set(this._cards.map((a) => a.id));
+      this._cards = this._cards.concat(items.filter((a) => !previous.has(a.id)));
+      this._total = result.total || 0;
+      this.setData({ hasMore: items.length > 0 && page * 10 < this._total });
+      await store.saveActivities(items).catch(() => {});
+    } catch (error) {
+      if (request !== this._plazaRequest) return;
+      if (!reset) {
+        this.setData({ pageFailed: true });
+        return;
+      }
+      const activities = await store.listPublicActivities().catch(() => []);
+      if (request !== this._plazaRequest) return;
+      this._cloudMode = false;
+      this._cards = activities.filter((a) => !a.city || cityKeyOf(a.city) === cityKeyOf(city));
+      this.setData({ cachedPlaza: true });
+    } finally {
+      if (request === this._plazaRequest) {
+        this._loadingPlaza = false;
+        this.setData({ paging: false });
+      }
+    }
+    if (request === this._plazaRequest) await this.renderCards();
   },
 
   renderCards() {
-    Promise.all([store.listRuns(), store.listFavorites()]).then((loaded) => {
+    const request = this._plazaRequest;
+    return Promise.all([store.listRuns(), store.listFavorites()]).then((loaded) => {
+      if (request !== this._plazaRequest) return;
       const runs = loaded[0];
       const favs = loaded[1];
       const countBy = {};
@@ -389,7 +383,10 @@ Page({
         id: a.id,
         title: a.title,
         venueName: a.venueName || t("city"),
-        km: ((a.distanceM || 0) / 1000).toFixed(1),
+        distanceLabel: a.distanceM > 0 ? (a.distanceM / 1000).toFixed(1) + " km" : "",
+        templateOnly: /^act_seed_/.test(a.id),
+        random: a.mode === "random",
+        cover: a.coverUrl && a.coverUrl.startsWith("/media/") ? api.BASE_URL + a.coverUrl : a.coverUrl || "",
         pointCount: a.pointCount || 0,
         playType: a.playType || "plan",
         playName: t("playTypes." + (a.playType || "plan") + ".name"),
@@ -408,32 +405,31 @@ Page({
     });
   },
 
-  // 地图上的状态：续玩优先（第 n 站/共 n 站），没有续玩显示公开路线数
+  // 地图上的状态：续玩优先（第 n 站/共 n 站），没有续玩显示经典路线数
   updateMapStat() {
     if (this.data.resume && this.data.resume.total) return;
     const total = this.data.plazaTotal || 0;
     const city = (this.data.L && this.data.L.cityLabel) || "同城";
     this.setData({
-      mapStat: total ? "共 " + total + " 条公开路线" : city + " · 公开路线",
+      mapStat: total ? "共 " + total + " 条经典路线" : city + " · 经典路线",
     });
   },
 
   onReachBottom() {
-    if (!this._cloudMode || !this._cards) return;
-    if (this._cards.length >= this._total) return;
-    this._page += 1;
-    this.fetchPlaza(false);
+    if (!this.data.pageFailed) return this.fetchPlaza(false);
+  },
+
+  onLoadMore() {
+    return this.fetchPlaza(false);
+  },
+
+  retryPlaza() {
+    return this.fetchPlaza(true);
   },
 
   applyCat(cat) {
     this.setData({ activeCat: cat });
-    if (!this._cloudMode) {
-      this.renderCards();
-      return;
-    }
-    // 云端模式：切玩法重新拉第一页
-    this._page = 1;
-    this.fetchPlaza(true);
+    return this.fetchPlaza(true);
   },
 
   onCat(e) {
@@ -535,17 +531,11 @@ Page({
   onFav(e) {
     const id = e.currentTarget.dataset.id;
     const item = (this._plaza || []).find((x) => x.id === id);
-    const willFav = !(item && item.fav);
-    const remoteSync = () => {
-      const call = willFav ? remote.favorite : remote.unfavorite;
-      return call(id).catch(() => {});
-    };
-    // 本地记一份保证离线可见，云端失败不影响点击反馈
-    store.toggleFavorite(id).then((fav) => {
+    if (!item) return;
+    favorites.set(item, !item.fav).then((fav) => {
       analytics.track("favorite_toggle", { activityId: id, fav });
-      if (item && item.remote) remoteSync();
-      this.applyCat(this.data.activeCat);
-    });
+      this.renderCards();
+    }).catch(() => wx.showToast({ title: "收藏更新失败，请重试", icon: "none" }));
   },
 
   onCodeInput(e) {
@@ -565,13 +555,11 @@ Page({
     const code = this.data.joinCode;
     if (code.length !== 6 || this.data.joining) return;
     this.setData({ joining: true });
-    store
-      .listActivities()
-      .then((list) => {
-        const found = list.find((a) => a.joinCode === code);
-        if (found) return found;
-        // 云端分享码（新接口 GET /v1/share/{code}），落地到本地再进现场
-        return remote.getSharedRoute(code).then((activity) => store.saveActivity(activity));
+    auth.ensureLogin()
+      .then(() => remote.getSharedRoute(code))
+      .then(async (activity) => {
+        await remote.joinRoute(activity.id);
+        return store.saveActivity(activity);
       })
       .then((activity) => {
         this.setData({ joining: false });

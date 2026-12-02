@@ -57,17 +57,21 @@ function pick(defaultCity) {
 
 /**
  * 静默定位识别：wx.getLocation → 逆地理编码 → 城市名。
- * 成功且解析出城市 → 自动保存并 resolve(城市名)；
+ * 成功且解析出城市 → 返回城市及坐标；
  * 未授权/定位关闭/网络失败 → resolve(null)，调用方保持默认长沙。
  */
 function detect() {
   return new Promise((resolve) => {
+    if (typeof wx.getLocation !== "function") {
+      resolve(null);
+      return;
+    }
     wx.getLocation({
       type: "gcj02",
       success(res) {
         reverseGeocode(res.latitude, res.longitude).then((city) => {
           if (city) {
-            resolve(save({ city, latitude: res.latitude, longitude: res.longitude }));
+            resolve({ city, latitude: res.latitude, longitude: res.longitude });
           } else {
             resolve(null);
           }

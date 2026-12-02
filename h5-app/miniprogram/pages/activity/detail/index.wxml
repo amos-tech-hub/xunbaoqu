@@ -25,12 +25,12 @@
         <view class="title">{{activity.title}}</view>
         <view class="sub">
           <text class="tag">{{activity.playName}}</text>
-          <text class="tag">{{activity.pointCount}} 个点</text>
+          <text class="tag">{{activity.official ? "需自行选点" : activity.pointCount + " 个点"}}</text>
           <text class="tag" wx:if="{{activity.statusText}}">{{activity.statusText}}</text>
         </view>
-        <view class="stats">
+        <view class="stats" wx:if="{{!activity.official}}">
           <view class="stat"><b>{{activity.pointCount}}</b><text>个站点</text></view>
-          <view class="stat"><b>{{activity.kmText}}</b><text>公里</text></view>
+          <view class="stat" wx:if="{{!activity.personal}}"><b>{{activity.kmText}}</b><text>公里</text></view>
           <view class="stat"><b>{{activity.playName}}</b><text>玩法</text></view>
         </view>
         <view class="desc" wx:if="{{activity.intro}}">{{activity.intro}}</view>
@@ -41,10 +41,11 @@
       </view>
 
       <view class="sec-head">
-        <b>路线站点</b>
-        <text>{{stationHint}}</text>
+        <b>{{activity.official ? "观察任务" : activity.personal ? '我的寻宝点' : '路线站点'}}</b>
+        <text wx:if="{{!activity.official}}">{{stationHint}}</text>
       </view>
       <view class="stations">
+        <view class="station" wx:for="{{activity.checklist}}" wx:key="*this">{{item}}</view>
         <view class="station {{item.state}}" wx:for="{{stations}}" wx:key="order">
           <view class="station-dot">{{item.order}}</view>
           <view class="station-txt">
@@ -58,7 +59,7 @@
         </view>
       </view>
 
-      <view class="code-card">
+      <view class="code-card" wx:if="{{!activity.unavailable && !activity.official}}">
         <view class="code-mid">
           <text class="code-label">{{L.codeLabel}}</text>
           <text class="code-big">{{activity.joinCode}}</text>
@@ -70,7 +71,7 @@
       </view>
 
       <view class="ops">
-        <button class="op" open-type="share" hover-class="press">{{L.share}}</button>
+        <button wx:if="{{!activity.unavailable && !activity.official}}" class="op" open-type="share" hover-class="press">{{L.share}}</button>
         <block wx:if="{{isOwner}}">
           <view class="op" bindtap="onEdit" hover-class="press">{{L.edit}}</view>
           <view class="op danger" bindtap="onDelete" hover-class="press">{{L.delete}}</view>
@@ -82,8 +83,11 @@
       </view>
 
       <view class="cta">
-        <view class="cta-btn" bindtap="onPlay" hover-class="press">{{activity.playLabel}}</view>
-        <view class="cta-tiny">{{activity.pubText}}路线 · 口令加入</view>
+        <view wx:if="{{activity.official}}" class="op" bindtap="onUseTemplate">使用此模板创建</view>
+        <view wx:if="{{activity.unavailable && !activity.official}}" class="cta-tiny">{{activity.status === "pending_review" ? "审核通过后可分享和参加" : "路线已停用"}}</view>
+        <view wx:if="{{!activity.unavailable && !activity.official}}" class="cta-btn" bindtap="onPlay" hover-class="press">{{activity.playLabel}}</view>
+        <navigator class="cta-tiny" url="/pages/info/safety/index">出发前阅读：活动安全与平台免责声明 ›</navigator>
+        <view class="cta-tiny">{{activity.official ? "官方模板 · 复制后请现场确认并选点" : "口令邀请路线"}}</view>
       </view>
     </view>
   </block>

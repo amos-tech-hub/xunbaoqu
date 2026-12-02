@@ -1,10 +1,13 @@
 // pages/activity/detail/index.js 路线详情：C 视觉（地图 hero / 详情卡 / 站点时间线 / 口令 / CTA）
+const favorites = require("../../../utils/favorites.js");
 const store = require("../../../utils/store.js");
 const remote = require("../../../utils/remote.js");
 const analytics = require("../../../utils/analytics.js");
 const { t } = require("../../../config/copy.js");
 const auth = require("../../../utils/auth.js");
 const { THEME } = require("../../../config/theme.js");
+
+const randomRoute = require("../../../utils/random-route.js");
 
 function mapSrcFor(city) {
   const name = String(city || "").replace(/市$/, "");
@@ -62,16 +65,20 @@ Page({
     };
     const loadActivity = () =>
       store.getActivity(this.data.id).then((a) => {
-        if (a) return a;
+        if (a && !a.remote) return a;
         // 轮播图/深链进入时本地没有记录：按 id 从云端补拉一次
         return remote
           .getRoute(this.data.id)
           .then((r) => (r ? store.saveActivity(r) : null))
-          .catch(() => null);
+          .catch((err) => {
+            if (err && (err.code === "route_unavailable" || err.code === "not_found" || err.code === "forbidden")) return null;
+            return a;
+          });
       });
 
     loadActivity().then((a) => {
       if (!a) {
+        this.setData({ activity: null });
         wx.showToast({ title: t("mine.emptyCreated"), icon: "none", duration: 2000 });
         setTimeout(() => wx.navigateBack(), 800);
         return;
@@ -80,19 +87,25 @@ Page({
       return Promise.all([store.getLastRun(a.id), store.listFavorites()]).then((loaded) => {
         const run = loaded[0];
         const favs = loaded[1];
-        const done = run ? run.collectedCount || 0 : 0;
+        const random = a.mode === "random";
+        const checked = run && run.checkins && run.checkins[0];
+        const done = random ? Number(!!checked) : (run && run.collectedCount) || 0;
         let playLabel = isOwner ? t("detail.play") : t("detail.joinBtn");
         if (a.status === "finished") playLabel = t("detail.playAgain");
         else if (run && run.status === "active" && done > 0) {
           playLabel = t("detail.resume", null, { done, total: a.pointCount });
         }
         const playType = a.playType || "plan";
-        const pts = (a.points || []).slice().sort((x, y) => (x.order || 0) - (y.order || 0));
-        const start = a.start || pts[0] || null;
-        const total = a.pointCount || pts.length || 0;
-        const curOrder = total ? Math.min(done + 1, total) : 0;
+        const allPoints = (a.points || []).slice().sort((x, y) => (x.order || 0) - (y.order || 0));
+        const total = a.pointCount || allPoints.length || 0;
+        const assigned = random && (checked ? checked.order : randomRoute.assignedOrder(a, auth.playerId()));
+        const personal = random && !isOwner;
+        const pts = personal ? allPoints.filter((p) => p.order === assigned) : allPoints;
+        const start = personal ? pts[0] : a.start || pts[0];
+        const curOrder = random ? (checked ? 0 : assigned) : (done < total ? done + 1 : 0);
+        const isDone = (order) => random ? !!checked && order === assigned : order <= done;
         const stations = pts.map((p) => {
-          const state = p.order <= done ? "done" : p.order === curOrder ? "cur" : "";
+          const state = isDone(p.order) ? "done" : p.order === curOrder ? "cur" : "";
           const sub =
             state === "done"
               ? t("detail.stationDone")
@@ -101,12 +114,12 @@ Page({
               : t("detail.stationTodo");
           return { order: p.order, name: p.name || ("第 " + p.order + " 站"), state, sub };
         });
-        const stationHint = done
+        const stationHint = done && !curOrder ? "本次寻宝已完成" : done || random
           ? t("detail.stationProgress", null, { n: curOrder })
           : t("detail.stationStart");
-        const route = [start].concat(pts).filter((p) => p && p.latitude != null && p.longitude != null);
+        const route = (personal ? pts : [start].concat(pts)).filter((p) => p && p.latitude != null && p.longitude != null);
         const markers = [];
-        if (start && start.latitude != null) {
+        if (!personal && start && start.latitude != null) {
           markers.push({
             id: 0,
             latitude: start.latitude,
@@ -122,7 +135,7 @@ Page({
           const icon =
             p.order === curOrder
               ? "/images/markers/dot_orange_big.png"
-              : p.order <= done
+              : isDone(p.order)
               ? "/images/markers/dot_dark.png"
               : "/images/markers/dot_gray_1.png";
           markers.push({
@@ -155,7 +168,7 @@ Page({
           fav: favs.indexOf(a.id) !== -1,
           stations,
           stationHint,
-          hasMap: !!(center && markers.length),
+          hasMap: !/^act_seed_/.test(a.id) && !!(center && markers.length),
           center,
           markers,
           polyline,
@@ -168,16 +181,21 @@ Page({
             joinCode: a.joinCode,
             statusText: t("status." + a.status, a.audience),
             status: a.status,
+            checklist: a.checklist || [],
+            official: /^act_seed_/.test(a.id),
+            unavailable: a.status === "pending_review" || a.status === "offline",
             playName: t("playTypes." + playType + ".name"),
             playType,
             pubText: a.visibility === "public" ? t("detail.pubTag") : t("detail.privTag"),
             isPublic: a.visibility === "public",
             intro: a.intro || "",
             venueName: a.venueName || "",
-            pointCount: a.pointCount || pts.length || 0,
+            personal,
+            pointCount: personal ? pts.length : total,
             kmText: ((a.distanceM || 0) / 1000).toFixed(1),
             rewardText: a.rewardText || "",
-            playLabel,
+            playLabel: random && checked ? "查看寻宝结果" : playLabel,
+            showResult: !!(random && checked),
             hasRun: !!run,
           },
         });
@@ -196,7 +214,11 @@ Page({
 
   onPlay() {
     const act = this.data.activity;
-    if (!act) return;
+    if (!act || act.unavailable || act.official) return;
+    if (act.showResult) {
+      wx.navigateTo({ url: "/pages/play/finish/index?activityId=" + act.id });
+      return;
+    }
     if (act.status === "finished") {
       wx.showModal({
         title: t("detail.playAgain"),
@@ -217,18 +239,12 @@ Page({
 
   onFavorite() {
     const act = this.data.activity || {};
-    const willFav = !this.data.fav;
-    const syncRemote = () => {
-      if (!act.remote) return Promise.resolve();
-      const call = willFav ? remote.favorite : remote.unfavorite;
-      return call(this.data.id).catch(() => {});
-    };
-    store.toggleFavorite(this.data.id).then((fav) => {
-      analytics.track("favorite_toggle", { activityId: this.data.id, fav, from: "detail" });
-      syncRemote();
+    if (!act.id) return;
+    favorites.set(act, !this.data.fav).then((fav) => {
+      analytics.track("favorite_toggle", { activityId: act.id, fav, from: "detail" });
       this.setData({ fav });
-      wx.showToast({ title: fav ? t("detail.favDone") : t("detail.favOff"), icon: "none", duration: 2000 });
-    });
+      wx.showToast({ title: fav ? t("detail.favDone") : t("detail.favOff"), icon: "none" });
+    }).catch(() => wx.showToast({ title: "收藏更新失败，请重试", icon: "none" }));
   },
 
   onReport() {
@@ -239,12 +255,12 @@ Page({
         const reason = reasons[res.tapIndex];
         const act = this.data.activity || {};
         const save = act.remote
-          ? remote.reportRoute(this.data.id, reason).catch(() => store.reportActivity(this.data.id, reason))
+          ? remote.reportRoute(this.data.id, reason)
           : store.reportActivity(this.data.id, reason);
         save.then(() => {
           analytics.track("activity_report", { activityId: this.data.id, reason: res.tapIndex });
-          wx.showToast({ title: t("detail.reportDone"), icon: "none", duration: 2000 });
-        });
+          wx.showToast({ title: act.remote ? t("detail.reportDone") : "已在本机记录", icon: "none", duration: 2000 });
+        }).catch(() => wx.showToast({ title: "举报提交失败，请重试", icon: "none" }));
       },
     });
   },
@@ -295,6 +311,30 @@ Page({
         });
       });
     });
+  },
+
+  async onUseTemplate() {
+    const a = await store.getActivity(this.data.id);
+    if (!a || !/^act_seed_/.test(a.id)) return;
+    const { title, city, venueName, points, playType } = a;
+    const draft = await store.getDraft();
+    if (draft.title || (draft.points || []).length) {
+      const confirmed = await new Promise((resolve) => {
+        wx.showModal({
+          title: "替换当前草稿？",
+          content: "复制模板会替换尚未发布的路线。",
+          success: (result) => resolve(result.confirm),
+          fail: () => resolve(false),
+        });
+      });
+      if (!confirmed) return;
+    }
+    await store.clearDraft();
+    await store.patchDraft({
+      title, city, venueName, start: null, startName: "", points: [], venue: null, playType, template: playType,
+      intro: (a.checklist || points.map((p) => p.clueText)).filter(Boolean).join("\n"), rewardText: "", mode: "sequential", visibility: "private", safetyAgreed: false,
+    });
+    wx.navigateTo({ url: "/pages/create/points/index" });
   },
 
   onEdit() {

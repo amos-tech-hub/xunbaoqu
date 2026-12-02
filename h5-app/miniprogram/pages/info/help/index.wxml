@@ -1,0 +1,10 @@
+<view class="info-page">
+  <view class="info-card">
+    <view class="info-row" wx:for="{{questions}}" wx:key="q">
+      <view class="question info-title" aria-role="button" aria-expanded="{{expanded === index}}" data-index="{{index}}" bindtap="toggle">
+        <text>{{item.q}}</text><text class="indicator" aria-hidden="true">{{expanded === index ? '−' : '＋'}}</text>
+      </view>
+      <view class="info-body" wx:if="{{expanded === index}}">{{item.a}}</view>
+    </view>
+  </view>
+</view>

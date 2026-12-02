@@ -950,18 +950,32 @@ page {
   box-shadow: 0 1rpx 4rpx rgba(61, 54, 36, 0.10);
 }
 
-.pt-fav {
+.plaza-photo {
   position: absolute;
-  right: 0;
-  top: 0;
-  width: 48rpx;
-  height: 44rpx;
-  line-height: 44rpx;
-  text-align: center;
-  font-size: 24rpx;
-  color: #B7AE98;
-  transition: transform 0.12s ease;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
 }
+
+.pt-km { z-index: 2; }
+.pt-fav {
+  width: 88rpx;
+  height: 88rpx;
+  flex-shrink: 0;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 42rpx;
+  color: #706851;
+}
+
+.plaza-status {
+  padding: 20rpx;
+  text-align: center;
+  color: #5B5B48;
+  font-size: 26rpx;
+}
+.plaza-status text { color: #096540; padding: 12rpx; }
 
 .pt-fav.press {
   transform: scale(1.3);
@@ -1243,7 +1257,21 @@ page {
   margin-bottom: 24rpx;
 }
 
+.city-located {
+  min-width: 0;
+  margin: 0 auto 0 16rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 999rpx;
+  background: var(--c-primary-tint);
+  color: var(--c-primary-deep);
+  font-size: 23rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .city-sheet-title {
+  flex-shrink: 0;
   font-size: 30rpx;
   font-weight: 800;
   color: #2A2A20;
@@ -1297,23 +1325,6 @@ page {
   color: #096540;
   font-weight: 800;
   border: 2rpx solid #096540;
-}
-
-.city-map-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 24rpx;
-  padding: 22rpx 22rpx;
-  background: #F7F2E4;
-  border-radius: 16rpx;
-  font-size: 26rpx;
-  color: #2A2A20;
-}
-
-.city-arrow {
-  color: #6F6B55;
-  font-size: 26rpx;
 }
 
 /* 搜索/我的路线：区头与 mini 的链接组 */

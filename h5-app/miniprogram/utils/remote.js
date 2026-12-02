@@ -150,7 +150,7 @@ function toRemoteBody(activity) {
     placeName: activity.venueName || activity.startName || "",
     center: start ? { latitude: Number(start.latitude), longitude: Number(start.longitude) } : { latitude: 0, longitude: 0 },
     tags: activity.tags || [],
-    agreementAccepted: activity.safetyAgreed !== false,
+    agreementAccepted: activity.safetyAgreed === true,
     points,
     synthesisRules: propIds.map((id) => {
       const meta = store.getProp(id);
@@ -188,6 +188,7 @@ const updateMe = (data) => api.request("/v1/me", { method: "PATCH", data });
 function listRoutes(params) {
   const q = params || {};
   const query = [];
+  if (q.q) query.push("q=" + encodeURIComponent(q.q));
   if (q.city) query.push("city=" + encodeURIComponent(q.city));
   if (q.gameplay) query.push("gameplay=" + q.gameplay);
   query.push("page=" + (q.page || 1));
@@ -198,8 +199,11 @@ function listRoutes(params) {
   }));
 }
 
-function createRoute(activity) {
-  return api.request("/v1/routes", { method: "POST", data: toRemoteBody(activity) }).then((r) =>
+function createRoute(activity, publishKey) {
+  return api.request("/v1/routes", {
+    method: "POST", data: toRemoteBody(activity),
+    header: publishKey ? { "Idempotency-Key": publishKey } : undefined,
+  }).then((r) =>
     toLocal(r)
   );
 }
@@ -296,8 +300,15 @@ function rotate(id, nextUserId) {
 // ---------- 收藏 ----------
 const favorite = (id) => api.request("/v1/routes/" + id + "/favorite", { method: "PUT" });
 const unfavorite = (id) => api.request("/v1/routes/" + id + "/favorite", { method: "DELETE" });
-const myFavorites = () =>
-  api.request("/v1/me/favorites?page=1&size=50").then((r) => (r.items || []).map((x) => toLocal(x)));
+async function myFavorites() {
+  const items = [];
+  for (let page = 1; ; page++) {
+    const result = await api.request("/v1/me/favorites?page=" + page + "&size=50");
+    const batch = result.items || [];
+    items.push(...batch.map((route) => toLocal(route)));
+    if (batch.length < 50 || items.length >= result.total) return items;
+  }
+}
 
 // ---------- 背包 / 合成 / 小世界 ----------
 function inventory() {

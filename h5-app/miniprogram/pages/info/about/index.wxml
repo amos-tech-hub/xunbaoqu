@@ -1,0 +1,20 @@
+<view class="info-page">
+  <view class="info-card brand-card">
+    <image src="/images/logo.png" class="brand-icon" mode="aspectFit" />
+    <view class="info-title">{{brand}}</view>
+    <view class="version">{{version}}</view>
+    <view class="info-body">{{intro}}</view>
+  </view>
+  <view class="info-section">{{heading}}</view>
+  <view class="info-card">
+    <view class="info-row" wx:for="{{modes}}" wx:key="title">
+      <view class="info-title">{{item.title}}</view>
+      <view class="info-body">{{item.body}}</view>
+    </view>
+  </view>
+  <view class="info-card">
+    <navigator class="info-link" url="/pages/info/help/index">{{help}} ›</navigator>
+    <navigator class="info-link" url="/pages/info/safety/index">{{safety}} ›</navigator>
+    <navigator class="info-link" url="/pages/info/privacy/index">{{privacy}} ›</navigator>
+  </view>
+</view>

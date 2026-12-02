@@ -1,6 +1,7 @@
 // pages/play/finish/index.js 完成/结果卡（1080×1440 竖版，只画路线示意，不含底图/姓名/坐标）
 const store = require("../../../utils/store.js");
 const remote = require("../../../utils/remote.js");
+const auth = require("../../../utils/auth.js");
 const geo = require("../../../utils/geo.js");
 const analytics = require("../../../utils/analytics.js");
 const { t } = require("../../../config/copy.js");
@@ -51,10 +52,11 @@ Page({
           return;
         }
         const r = run || {};
-        const distanceM = r.distanceM || act.distanceM || 0;
+        const distanceM = r.distanceM != null ? r.distanceM : act.distanceM || 0;
         const durationSec = r.finishedAt && r.startedAt ? (r.finishedAt - r.startedAt) / 1000 : 0;
         const d = new Date(r.finishedAt || Date.now());
-        this._points = act.points || [];
+        const checked = (r.checkins || [])[0];
+        this._points = (act.points || []).filter((p) => act.mode !== "random" || (checked && p.order === checked.order));
         this._act = act;
         this.setData({
           L: {
@@ -75,7 +77,7 @@ Page({
             d: d.getDate(),
           }),
           kmText: (distanceM / 1000).toFixed(1),
-          fragmentCount: r.collectedCount || act.pointCount,
+          fragmentCount: act.mode === "random" ? Number(!!(r.collectedCount || (r.checkins || []).length)) : r.collectedCount || act.pointCount,
           durationText: geo.formatDuration(durationSec),
         });
         setTimeout(() => this.drawPoster(), 300);
@@ -183,14 +185,14 @@ Page({
           ctx.lineCap = "round";
           ctx.beginPath();
           pts.forEach((p, i) => {
-            const xy = toXY(p);
+            const xy = pts.length === 1 ? { x: box.x + box.w / 2, y: box.y + box.h / 2 } : toXY(p);
             if (i === 0) ctx.moveTo(xy.x, xy.y);
             else ctx.lineTo(xy.x, xy.y);
           });
           ctx.stroke();
 
           pts.forEach((p, i) => {
-            const xy = toXY(p);
+            const xy = pts.length === 1 ? { x: box.x + box.w / 2, y: box.y + box.h / 2 } : toXY(p);
             ctx.fillStyle = THEME.primary;
             ctx.beginPath();
             ctx.arc(xy.x, xy.y, 18, 0, Math.PI * 2);
@@ -230,7 +232,7 @@ Page({
           ctx.fillText(label, cx, 1124);
         };
         statCard(W / 2 - 195, this.data.kmText, t("finish.kmUnit"));
-        statCard(W / 2 + 195, String(this.data.fragmentCount), t("finish.fragmentUnit"));
+        statCard(W / 2 + 195, String(this.data.fragmentCount), this._act.mode === "random" ? "个寻宝点" : t("finish.fragmentUnit"));
 
         // 时长胶囊
         const durTxt = t("finish.duration", null, { d: this.data.durationText });
@@ -342,19 +344,22 @@ Page({
       .getActivity(this.data.activityId)
       .then((a) => {
         const playType = (a && (a.playType || a.template)) || "onsite";
+        const points = a && a.mode === "random" && !auth.isMine(a) ? this._points : a && a.points;
         const patch = {
           startedAtMs: Date.now(),
           template: playType, // 兼容旧字段
           playType,
+          mode: (a && a.mode) || "sequential",
           visibility: a ? a.visibility : "private",
           title: a ? a.title : "",
           intro: a ? a.intro || "" : "",
           venueName: a ? a.venueName || "" : "",
-          safetyAgreed: true,
-          points: a && a.points && a.points.length ? a.points : store.generatePoints(playType),
-          city: t("city"),
+          safetyAgreed: false,
+          points: points && points.length ? points.map((p, i) => Object.assign({}, p, { order: i + 1 })) : store.generatePoints(playType),
+          city: (a && a.city) || t("city"),
         };
-        if (a && a.start) patch.start = a.start;
+        if (a && a.mode === "random" && !auth.isMine(a) && points && points.length) patch.start = points[0];
+        else if (a && a.start) patch.start = a.start;
         if (a && a.startName) patch.startName = a.startName;
         return store
           .patchDraft(patch)

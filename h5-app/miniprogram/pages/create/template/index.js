@@ -42,7 +42,7 @@ Page({
         intro: draft.intro || "",
         venueName: draft.venueName || "",
         playType: playType,
-        visibility: draft.visibility || "private",
+        visibility: "private",
         repeatable: !!draft.repeatable,
         safetyAgreed: !!draft.safetyAgreed,
       };
@@ -173,12 +173,7 @@ Page({
   },
 
   onShowAgreement() {
-    wx.showModal({
-      title: t("create.agreementTitle"),
-      content: t("create.agreement"),
-      showCancel: false,
-      confirmText: t("common.confirm"),
-    });
+    wx.navigateTo({ url: "/pages/info/safety/index" });
   },
 
   onNext() {
@@ -211,7 +206,7 @@ Page({
         intro: form.intro.trim(),
         venueName: form.venueName,
         venue: this._venue,
-        visibility: form.visibility,
+        visibility: "private",
         repeatable: form.repeatable,
         safetyAgreed: form.safetyAgreed,
         start,

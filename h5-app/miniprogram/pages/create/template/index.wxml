@@ -93,26 +93,7 @@
     </view>
 
     <view class="sec"><b>{{L.visLabel}}</b></view>
-    <view class="vis-row">
-      <view
-        class="vis-card {{form.visibility === 'public' ? 'on' : ''}}"
-        data-v="public"
-        bindtap="onVisibility"
-        hover-class="press"
-      >
-        <b>{{L.visPublic}}</b>
-        <text>{{L.visPublicDesc}}</text>
-      </view>
-      <view
-        class="vis-card {{form.visibility === 'private' ? 'on' : ''}}"
-        data-v="private"
-        bindtap="onVisibility"
-        hover-class="press"
-      >
-        <b>{{L.visPrivate}}</b>
-        <text>{{L.visPrivateDesc}}</text>
-      </view>
-    </view>
+    <view class="vis-card on"><b>{{L.visPrivate}}</b><text>{{L.visPrivateDesc}}</text></view>
 
     <view class="agree">
       <view class="check {{form.safetyAgreed ? 'on' : ''}}" bindtap="onToggleAgree" hover-class="press"></view>

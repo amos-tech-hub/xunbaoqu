@@ -19,7 +19,7 @@ if [ -f "$sample_image" ]; then
 fi
 
 route="$(curl -fsS -X POST "$base/v1/routes" -H "$header" -H 'content-type: application/json' -d '{
-  "title":"自动化冒烟路线","description":"端到端测试","gameplay":2,"visibility":"public",
+  "title":"自动化冒烟路线","description":"端到端测试","gameplay":2,"visibility":"private",
   "city":"长沙市","placeName":"测试公园","center":{"latitude":28.2,"longitude":113.0},
   "agreementAccepted":true,
   "points":[
@@ -37,8 +37,8 @@ guest_token="$(printf '%s' "$guest" | jq -er '.token')"
 curl -fsS "$base/v1/share/$share_code" | jq -e --arg id "$route_id" '.id == $id' >/dev/null
 curl -fsS -X POST "$base/v1/routes/$route_id/points/p1/check-ins" -H "Authorization: Bearer $guest_token" -H 'content-type: application/json' -d '{"latitude":28.2,"longitude":113.0,"accuracy":10}' | jq -e '.ok == true' >/dev/null
 public_status="$(curl -sS -o /tmp/cbj-guest-public.json -w '%{http_code}' -X POST "$base/v1/routes" -H "Authorization: Bearer $guest_token" -H 'content-type: application/json' -d '{"title":"游客公开路线","gameplay":1,"visibility":"public","agreementAccepted":true,"center":{"latitude":28.2,"longitude":113.0},"points":[{"id":"p1","order":1,"location":{"latitude":28.2,"longitude":113.0},"rewardType":"physical"}]}')"
-test "$public_status" = "401"
-jq -e '.error.code == "login_required"' /tmp/cbj-guest-public.json >/dev/null
+test "$public_status" = "422"
+jq -e '.error.code == "public_routes_disabled"' /tmp/cbj-guest-public.json >/dev/null
 private_status="$(curl -sS -o /tmp/cbj-guest-private.json -w '%{http_code}' -X POST "$base/v1/routes" -H "Authorization: Bearer $guest_token" -H 'content-type: application/json' -d '{"title":"游客私密路线","gameplay":1,"visibility":"private","agreementAccepted":true,"center":{"latitude":28.2,"longitude":113.0},"points":[{"id":"p1","order":1,"location":{"latitude":28.2,"longitude":113.0},"rewardType":"physical"}]}')"
 test "$private_status" = "401"
 jq -e '.error.code == "login_required"' /tmp/cbj-guest-private.json >/dev/null

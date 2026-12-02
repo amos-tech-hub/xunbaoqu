@@ -66,6 +66,12 @@
       />
     </view>
 
-    <view class="publish" bindtap="onPublish" hover-class="press">{{L.publish}}</view>
+    <view wx:if="{{needsAgreement}}">
+      <navigator url="/pages/info/safety/index">阅读《活动安全与平台免责声明》 ›</navigator>
+      <checkbox-group bindchange="onAgreementChange">
+        <label><checkbox value="agree" checked="{{safetyAgreed}}" />我已阅读并同意上述协议</label>
+      </checkbox-group>
+    </view>
+    <view class="publish" bindtap="onPublish" hover-class="press">{{publishing ? "发布中…" : L.publish}}</view>
   </view>
 </view>

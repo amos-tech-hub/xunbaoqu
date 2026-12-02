@@ -18,15 +18,6 @@
     <view class="stats">
       <view class="stat"><b>{{stats.created}}</b><text>{{L.statCreated}}</text></view>
       <view class="stat"><b>{{stats.finished}}</b><text>{{L.statFinished}}</text></view>
-      <view class="stat"><b>{{stats.frags}}</b><text>{{L.statFrags}}</text></view>
-    </view>
-
-    <view class="bag-entry" bindtap="onOpenBag" hover-class="press">
-      <view class="bag-mid">
-        <b>{{L.bagEntry}}</b>
-        <text>{{L.bagSub}}</text>
-      </view>
-      <text class="chev">›</text>
     </view>
 
     <view class="sec">
@@ -54,7 +45,6 @@
 
     <view class="sec">
       <b>{{L.favTitle}}</b>
-      <text class="sec-sub">收藏</text>
     </view>
     <view
       class="mine-row"
@@ -74,7 +64,6 @@
 
     <view class="sec">
       <b>{{L.albumTitle}}</b>
-      <text class="sec-sub">完成寻宝</text>
     </view>
     <view class="album" wx:if="{{posters.length}}">
       <view
@@ -88,7 +77,7 @@
         <view class="poster-cover" aria-role="button" aria-label="查看海报">
           <image wx:if="{{item.imageUrl}}" class="poster-img" src="{{item.imageUrl}}" mode="aspectFill" />
           <block wx:else>
-            <text class="poster-km" wx:if="{{item.km > 0}}">{{item.km}} km</text>
+            <text class="poster-km">查看完成记录</text>
           </block>
         </view>
         <view class="poster-title">{{item.title}}</view>
@@ -98,12 +87,11 @@
     <view class="empty" wx:if="{{!posters.length}}">{{L.albumEmpty}}</view>
 
     <view class="links">
-      <view class="link" bindtap="onCollection" hover-class="press"><text class="link-txt">{{L.collection}}</text><text class="chev">›</text></view>
       <view class="link" bindtap="onHelp" hover-class="press">{{L.help}}<text class="chev">›</text></view>
       <view class="link" bindtap="onPrivacy" hover-class="press">{{L.privacy}}<text class="chev">›</text></view>
       <view class="link" bindtap="onAbout" hover-class="press">{{L.about}}<text class="chev">›</text></view>
     </view>
 
-    <view class="foot">寻宝趣 {{L.version}} · 商家活动功能筹备中</view>
+    <view class="foot">寻宝趣 {{L.version}}</view>
   </view>
 </view>

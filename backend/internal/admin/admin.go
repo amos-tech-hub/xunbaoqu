@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"cangbaojia/backend/internal/config"
 	"cangbaojia/backend/internal/store"
@@ -148,15 +149,20 @@ func (a *Admin) routeStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Status string `json:"status"`
+		Status     string    `json:"status"`
+		ReviewedAt time.Time `json:"reviewedAt"`
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req) != nil || (req.Status != "published" && req.Status != "offline") {
 		webx.Fail(w, 422, "bad_status", "status 必须是 published 或 offline")
 		return
 	}
-	route, err := a.st.ModerateRoute(r.Context(), id, req.Status)
+	if req.Status == "published" && req.ReviewedAt.IsZero() {
+		webx.Fail(w, 422, "review_required", "请打开路线详情后确认上架")
+		return
+	}
+	route, err := a.st.ModerateRoute(r.Context(), id, req.Status, req.ReviewedAt)
 	if err != nil {
-		webx.Fail(w, 404, "not_found", "路线不存在")
+		webx.Fail(w, 409, "route_changed", "路线已变更，请重新打开详情")
 		return
 	}
 	a.st.Log(r.Context(), store.LogEntry{User: userOf(r), Action: "moderate_route", Code: id.Hex(), Detail: req.Status, IP: webx.ClientIP(r, a.cfg.TrustProxy)})

@@ -3,6 +3,7 @@ const store = require("../../utils/store.js");
 const remote = require("../../utils/remote.js");
 const { BASE_URL } = require("../../config/api.js");
 const analytics = require("../../utils/analytics.js");
+const favoriteService = require("../../utils/favorites.js");
 const auth = require("../../utils/auth.js");
 const { t } = require("../../config/copy.js");
 const { THEME } = require("../../config/theme.js");
@@ -139,13 +140,14 @@ Page({
   },
 
   load() {
+    const loadId = this._loadId = (this._loadId || 0) + 1;
+    const player = auth.playerId();
     const L = {
       title: t("mine.title"),
       profileName: t("mine.profileName"),
       profileSub: t("mine.profileSub"),
       statCreated: t("mine.statCreated"),
       statFinished: t("mine.statFinished"),
-      statFrags: t("mine.statFrags"),
       favTitle: t("mine.favTitle"),
       favEmpty: t("mine.favEmpty"),
       albumTitle: t("mine.albumTitle"),
@@ -153,40 +155,26 @@ Page({
       moreRoutes: t("mine.moreRoutes"),
       help: t("mine.help"),
 
-      collection: t("mine.collection"),
       about: t("mine.about"),
       version: t("mine.version"),
       privacy: t("mine.privacy"),
       created: t("mine.created"),
       emptyCreated: t("mine.emptyCreated"),
-      bagEntry: t("bag.title"),
-      bagSub: t("bag.entrySub"),
     };
 
-    // 收藏、背包优先取云端；失败回落本机
-    const favSource = remote
-      .myFavorites()
-      .then((list) => {
-        const items = list || [];
-        if (!items.length) return this.localFavorites();
-        return Promise.all(items.map((a) => store.saveActivity(a))).then(() => items);
-      })
-      .catch(() => this.localFavorites());
+    // 收藏优先取云端；失败回落本机
+    const favSource = favoriteService.refresh().catch(() => this.localFavorites());
 
-    const bagSource = remote
-      .inventory()
-      .catch(() => null)
-      .then((cloud) => cloud || store.listBag());
-
-    Promise.all([store.listActivities(), store.listRuns(), favSource, bagSource]).then(
+    Promise.all([store.listActivities(), store.listRuns(), favSource]).then(
       (loaded) => {
+        if (loadId !== this._loadId) return;
+        if (player !== auth.playerId()) return this.load();
         const acts = loaded[0];
         const runs = loaded[1];
         const favActs = loaded[2];
-        const bag = loaded[3];
         // 我创建的（排除平台种子和别人的公开路线）
         const mineActs = acts
-          .filter((a) => String(a.id).indexOf("act_seed") !== 0 && a.ownerType !== "platform")
+          .filter((a) => auth.isMine(a))
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         const created = mineActs.slice(0, 3).map((a) => ({
           id: a.id,
@@ -212,7 +200,7 @@ Page({
 
         // 海报相册：云端海报（带真图）+ 本地完成记录兜底
         const localPosters = runs
-          .filter((r) => r.status === "finished")
+          .filter((r) => r.status === "finished" && !String(r.id).startsWith("run_seed"))
           .sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0))
           .map((r) => ({
             id: r.id,
@@ -222,12 +210,9 @@ Page({
             km: (((r.distanceM || 0) / 1000) || 0).toFixed(1),
             imageUrl: "",
           }));
-        const posters = this._cloudPosters.concat(localPosters);
-
-        const frags = Object.keys(bag.fragments || {}).reduce(
-          (sum, k) => sum + (bag.fragments[k] || 0),
-          0
-        );
+        const cloudPosters = this._cloudPosters || [];
+        const cloudRoutes = new Set(cloudPosters.map((p) => p.activityId));
+        const posters = cloudPosters.concat(localPosters.filter((p) => !cloudRoutes.has(p.activityId)));
 
         // 完成寻宝：数已完成的活动（本地 runs；云端海报只进相册，不重复计数；种子演示记录除外）
         const finishedRuns = runs.filter(
@@ -241,7 +226,6 @@ Page({
           stats: {
             created: mineActs.length,
             finished: finishedRuns,
-            frags,
           },
         });
       }
@@ -274,40 +258,17 @@ Page({
     });
   },
 
-  onOpenBag() {
-    wx.navigateTo({ url: "/pages/bag/index" });
-  },
-
-  onCollection() {
-    wx.navigateTo({ url: "/pages/collection/index" });
-  },
-
   onHelp() {
-    wx.showModal({
-      title: t("mine.help"),
-      content: t("mine.helpBody"),
-      showCancel: false,
-      confirmText: t("common.confirm"),
-    });
+    wx.navigateTo({ url: "/pages/info/help/index" });
   },
 
   onPrivacy() {
-    wx.showModal({
-      title: this.data.L.privacy,
-      content: t("mine.privacyBody"),
-      showCancel: false,
-      confirmText: t("common.confirm"),
-    });
+    wx.navigateTo({ url: "/pages/info/privacy/index" });
   },
 
   onAbout() {
     analytics.track("about_open");
-    wx.showModal({
-      title: t("mine.about"),
-      content: t("mine.aboutBody"),
-      showCancel: false,
-      confirmText: t("common.confirm"),
-    });
+    wx.navigateTo({ url: "/pages/info/about/index" });
   },
 
   // 长按创建记录：删除（详情页也有，这里给快捷路径）

@@ -7,6 +7,8 @@
     </view>
   </view>
 
+  <view wx:if="{{routeStopped}}" class="offline">路线正在审核或已停用，请停止前往藏宝点。</view>
+  <block wx:else>
   <view class="offline" wx:if="{{offline}}">{{L.offline}}</view>
 
   <view class="map-wrap">
@@ -88,6 +90,8 @@
       <image wx:if="{{state === 'far'}}" class="dir" style="transform: rotate({{dirDeg}}deg)" src="/images/arrow.svg" />
     </view>
 
-    <view class="foot">{{L.footerPrivacy}}</view>
+    <navigator class="foot" url="/pages/info/safety/index">活动安全与平台免责声明 ›</navigator>
+    <navigator class="foot" url="/pages/info/privacy/index">{{L.footerPrivacy}} ›</navigator>
   </view>
+  </block>
 </view>

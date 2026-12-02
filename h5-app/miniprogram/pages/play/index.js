@@ -9,6 +9,8 @@ const analytics = require("../../utils/analytics.js");
 const { t } = require("../../config/copy.js");
 const { THEME } = require("../../config/theme.js");
 
+const randomRoute = require("../../utils/random-route.js");
+
 const RADIUS = geo.NEAR_RADIUS;
 const POLL_MS = 2000;
 
@@ -33,18 +35,6 @@ function readNavMetrics() {
 }
 
 const NAV = readNavMetrics();
-
-// 大众寻宝：确定性随机——同一玩家对同一路线永远分到同一个点
-function randomIndexOf(seed, n) {
-  let h = 2166136261 >>> 0;
-  const str = String(seed || "x");
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return h % n;
-}
-
 
 Page({
   data: {
@@ -83,21 +73,23 @@ Page({
     this.setData(readNavMetrics());
     this.setData({ activityId: options.activityId || "" });
     this.watchNetwork();
-    this.boot();
+    const app = getApp();
+    Promise.resolve(app && app.ready && app.ready()).then(() => this.boot());
   },
 
   // 取消当次寻宝：确认后标记 cancelled 并回首页（进度不保留）
   onCancelRun() {
     const a = this.data.activity;
-    if (!a) return;
+    if (!a || this._checking || this._redirecting) return;
     wx.showModal({
       title: t("play.cancelTitle"),
-      content: t("play.cancelBody", null, { n: this.data.collected, total: this.data.total }),
+      content: t("play.cancelBody", null, { n: this.data.collected, total: this.data.mode === "random" ? 1 : this.data.total }),
       confirmText: this.data.L.cancelBtn,
       cancelText: this.data.L.cancelKeep,
       confirmColor: "#C05F00",
       success: (res) => {
         if (!res.confirm) return;
+        this._leaving = true;
         this.stopPolling();
         store.cancelRun(a.id).then(() => {
           analytics.track("run_cancel", { activityId: a.id, collected: this.data.collected });
@@ -122,12 +114,22 @@ Page({
     wx.getNetworkType({
       success: (res) => this.setData({ offline: res.networkType === "none" }),
     });
-    this._netCb = (res) => this.setData({ offline: res.isConnected === false });
+    this._netCb = (res) => {
+      this.setData({ offline: res.isConnected === false });
+      if (res.isConnected && this.data.activity && this.data.run) this.syncProgress(this.data.activity);
+    };
     wx.onNetworkStatusChange(this._netCb);
   },
 
   boot() {
-    store.getActivity(this.data.activityId).then((a) => {
+    return store.getActivity(this.data.activityId).then(async (a) => {
+      if (a && /^act_seed_/.test(a.id)) {
+        wx.redirectTo({ url: "/pages/activity/detail/index?id=" + encodeURIComponent(a.id) });
+        return;
+      }
+      if (a && a.remote) await this.checkAvailability(a);
+      if (this.data.routeStopped) return;
+      if (this._hidden || this._leaving) return;
       if (!a) {
         wx.showToast({ title: t("mine.emptyCreated"), icon: "none", duration: 2000 });
         setTimeout(() => wx.navigateBack(), 800);
@@ -172,7 +174,7 @@ Page({
           manualTip: t("play.manualTip"),
           manualBtn: t("play.manualBtn"),
           footerPrivacy: t("play.footerPrivacy"),
-          offline: t("play.offline"),
+          offline: a.remote && a.mode === "random" ? "当前离线，可查看线索。联网后可提交打卡" : t("play.offline"),
           cancelBtn: t("play.cancelBtn"),
           cancelTitle: t("play.cancelTitle"),
           cancelKeep: t("play.cancelKeep"),
@@ -180,10 +182,10 @@ Page({
           rotateBtn: t("play.rotateBtn"),
         },
       });
-      return store
-        .getRun(a.id)
+      const previous = a.mode === "random" ? store.getLastRun(a.id) : store.getRun(a.id);
+      return previous
         .then((run) => {
-          if (run) {
+          if (run && run.status !== "cancelled") {
             this.applyRun(run);
           } else {
             const fresh = {
@@ -196,7 +198,8 @@ Page({
               startedAt: Date.now(),
               checkins: [],
             };
-            store.saveRun(fresh).then((r) => {
+            if (a.mode === "random") fresh.randomPlayerId = auth.playerId();
+            return store.saveRun(fresh).then((r) => {
               analytics.track("run_start", { activityId: a.id });
               this.applyRun(r);
             });
@@ -210,19 +213,26 @@ Page({
   },
 
   onShow() {
-    if (this.data.activity) {
-      store.getRun(this.data.activity.id).then((run) => {
-        if (run) this.applyRun(run);
-      });
+    const returning = this._hidden;
+    this._hidden = false;
+    if (returning && !this._leaving && !this._redirecting) {
+      this._progressSynced = false;
+      this.setData({ run: null, currentPoint: null, state: "locating" });
+      this.boot();
     }
     this.startPolling();
   },
 
   onHide() {
+    this._hidden = true;
+    this._lastLoc = null;
+    this._syncRequest = null;
     this.stopPolling();
   },
 
   onUnload() {
+    this._leaving = true;
+    this._syncRequest = null;
     this.stopPolling();
     if (this._netCb && wx.offNetworkStatusChange) wx.offNetworkStatusChange(this._netCb);
   },
@@ -230,9 +240,12 @@ Page({
   startPolling() {
     this.stopPolling();
     this._timer = setInterval(() => this.locate(true), POLL_MS);
+    this._availabilityTimer = setInterval(() => this.checkAvailability(this.data.activity), 15000);
   },
 
   stopPolling() {
+    this._locationRequest = null;
+    clearInterval(this._availabilityTimer);
     if (this._timer) {
       clearInterval(this._timer);
       this._timer = null;
@@ -240,6 +253,7 @@ Page({
   },
 
   applyRun(run) {
+    if (this._hidden || this._leaving || this._redirecting) return;
     const total = this.data.total || (this.data.activity && this.data.activity.pointCount) || 0;
     const isRandom = (this.data.activity && this.data.activity.mode) === "random";
     const ptsAll = (this.data.activity && this.data.activity.points) || [];
@@ -247,13 +261,15 @@ Page({
     let doneAssigned = false;
     if (isRandom && ptsAll.length) {
       // 大众寻宝：按 userId+activityId 确定性分配 1 个点；已打卡则保持
-      assignedOrder = ptsAll[Math.min(randomIndexOf(this.data.activity.id + ":" + auth.getUserId(), ptsAll.length), ptsAll.length - 1)].order;
+      assignedOrder = (run.checkins && run.checkins[0] && run.checkins[0].order) || randomRoute.assignedOrder(this.data.activity, auth.playerId());
       doneAssigned = (run.checkins || []).some((c) => c.order === assignedOrder);
       this.setData({ mode: "random", assignedOrder });
-      if (doneAssigned && !this._redirecting) {
+      if (doneAssigned) {
+        if (this._redirecting) return;
         // 大众寻宝已完成：play 页无完成态 UI，直接进完成页
         this._redirecting = true;
         wx.redirectTo({ url: "/pages/play/finish/index?activityId=" + this.data.activityId });
+        return;
       }
     }
     const collected = isRandom
@@ -264,7 +280,7 @@ Page({
     const pts = (a && a.points) || [];
     const startPt = (a && a.start) || pts[0];
     const touched = startPt ? [startPt].concat(pts.filter((p) => p.order < order)) : pts;
-    const walkedKm = (store.routeDistanceOf(touched) / 1000).toFixed(1);
+    const walkedKm = ((isRandom ? 0 : store.routeDistanceOf(touched)) / 1000).toFixed(1);
     this.setData({
       run,
       collected,
@@ -277,26 +293,45 @@ Page({
     this.renderMap(order);
     this.locate();
     // 云端路线：拉一次服务端进度（多设备/换手机也能接着走）
-    if (a && a.remote && !this._progressSynced) {
-      this._progressSynced = true;
-      this.syncProgress(a);
-    }
+    if (!this._progressSynced) this.syncProgress(a);
   },
 
   syncProgress(a) {
-    remote
-      .getProgress(a.id)
+    const current = this.data.run;
+    if (!a || !a.remote || !current || this._hidden || this._leaving || this._redirecting || this._checking || this._syncRequest) return;
+    const request = {};
+    this._syncRequest = request;
+    return remote.getProgress(a.id)
       .then((p) => {
+        if (this._syncRequest !== request || this._hidden || this._leaving || this._redirecting || this._checking ||
+            !this.data.run || this.data.run.id !== current.id ||
+            (current.randomPlayerId && current.randomPlayerId !== auth.playerId())) return;
+        this._progressSynced = true;
         const done = ((p && p.completedPointIds) || []).length;
         const run = this.data.run;
-        if (!run || !done || done <= (run.collectedCount || 0)) return;
+        if (!run || !done) return;
+        if (a.mode === "random") {
+          const point = a.points.find((x) => p.completedPointIds.includes(x.id));
+          if (!point || (run.checkins || []).some((x) => x.order === point.order)) return;
+          const completed = Object.assign({}, run, {
+            checkins: [{ order: point.order }],
+            collectedCount: 1,
+            status: "finished",
+            startedAt: Date.parse(p.startedAt) || run.startedAt,
+            distanceM: store.routeDistanceOf([a.start, point].filter(Boolean)),
+            finishedAt: Date.parse(p.completedAt || p.updatedAt) || Date.now(),
+          });
+          return store.saveRun(completed).then(() => this.applyRun(completed));
+        }
+        if (done <= (run.collectedCount || 0)) return;
         const next = Object.assign({}, run, {
           collectedCount: done,
           status: done >= (a.pointCount || 0) ? "finished" : "active",
         });
-        store.saveRun(next).then(() => this.applyRun(next));
+        return store.saveRun(next).then(() => this.applyRun(next));
       })
-      .catch(() => {});
+      .catch(() => { if (this._syncRequest === request) this._progressSynced = false; })
+      .finally(() => { if (this._syncRequest === request) this._syncRequest = null; });
   },
 
   // 玩法3：成员列表 + 当前藏宝人（发起人或当前藏宝人才能读成员）
@@ -360,12 +395,13 @@ Page({
     const isRandom = a.mode === "random";
     // 大众寻宝：地图只渲染分配点，其余点位一律不画（防止泄露）
     const shown = isRandom ? a.points.filter((x) => x.order === order) : a.points;
-    const p = shown[0] || a.points.find((x) => x.order === order) || a.points[0];
+    const p = shown.find((x) => x.order === order);
+    if (!p) return;
     const start = a.start || { latitude: a.points[0].latitude, longitude: a.points[0].longitude };
     const prop = p.propId ? store.getProp(p.propId) : null;
 
     const markers = [];
-    markers.push({
+    if (!isRandom) markers.push({
       id: 0,
       latitude: start.latitude,
       longitude: start.longitude,
@@ -470,7 +506,7 @@ Page({
   locate(silent) {
     const target = this.data.currentPoint;
     if (!target) return;
-    if (this.data.state === "submitting") return;
+    if (this._hidden || this._leaving || this._redirecting || this._checking || this.data.state === "submitting" || this._locationRequest) return;
     if (!silent) this.setData({ state: "locating" });
 
     // 实物点不依赖 GPS：找到实物后直接点按钮确认
@@ -488,16 +524,25 @@ Page({
       return;
     }
 
+    const request = {};
+    this._locationRequest = request;
+    const acceptLocation = () => {
+      if (this._locationRequest !== request) return false;
+      this._locationRequest = null;
+      return !this._checking && !this._redirecting && this.data.currentOrder === target.order;
+    };
     wx.getLocation({
       type: "gcj02",
       isHighAccuracy: true,
       highAccuracyExpireTime: 4000,
       success: (res) => {
+        if (!acceptLocation()) return;
         const loc = { lat: res.latitude, lng: res.longitude, accuracy: res.accuracy || 0 };
         this._lastLoc = loc;
         const dist = geo.distance(loc.lat, loc.lng, target.latitude, target.longitude);
         const dir = geo.direction(loc.lat, loc.lng, target.latitude, target.longitude);
-        const near = dist <= RADIUS;
+        const allowed = this.data.activity.remote && loc.accuracy > RADIUS && loc.accuracy <= 100 ? loc.accuracy : RADIUS;
+        const near = dist <= allowed;
         if (near && this.data.state !== "near") {
           wx.vibrateShort({ type: "medium" });
           analytics.track("checkin_near", { pointId: target.order, distanceM: dist });
@@ -514,6 +559,8 @@ Page({
         this.renderMap(target.order, loc);
       },
       fail: (err) => {
+        if (!acceptLocation()) return;
+        this._lastLoc = null;
         const msg = (err && err.errMsg) || "";
         this.setData({
           state: msg.indexOf("auth") !== -1 || msg.indexOf("deny") !== -1 ? "denied" : "timeout",
@@ -601,12 +648,32 @@ Page({
   },
 
   // 云端路线：打卡点先让服务端校验 20 米距离；实物点只落库，不校验距离
+  stopRoute() {
+    this.setData({ routeStopped: true, state: "stopped" });
+    this.stopPolling();
+  },
+
+  async checkAvailability(activity) {
+    if (!activity || !activity.remote || this.data.routeStopped) return;
+    try {
+      const fresh = await remote.getRoute(activity.id);
+      if (fresh && ["pending_review", "offline"].includes(fresh.status)) this.stopRoute();
+    } catch (err) {
+      if (err && ["route_unavailable", "not_found"].includes(err.code)) this.stopRoute();
+    }
+  },
+
   remoteCheckin(point) {
     const act = this.data.activity;
     const loc = this._lastLoc;
     const physical = !!(point && point.pointType === "physical");
     if (!act || !act.remote) return Promise.resolve({ ok: true, reward: null });
-    if (!physical && !loc) return Promise.resolve({ ok: true, reward: null });
+    if (!physical && !loc) {
+      if (act.mode !== "random") return Promise.resolve({ ok: true, reward: null });
+      wx.showToast({ title: "获取位置后再打卡", icon: "none" });
+      this.setData({ state: "timeout" });
+      return Promise.resolve({ ok: false });
+    }
     const pointId = (point && (point.id || "p" + point.order)) || "";
     return remote
       .checkIn(act.id, pointId, {
@@ -616,6 +683,10 @@ Page({
       })
       .then((res) => ({ ok: true, reward: (res && res.reward) || null }))
       .catch((err) => {
+        if (err && ["route_unavailable", "not_found"].includes(err.code)) {
+          this.stopRoute();
+          return { ok: false };
+        }
         // 服务端判定太远：以它为准，本地不记
         if (err && err.code === "too_far") {
           const d = (err.detail && err.detail.distanceMeters) || 0;
@@ -623,16 +694,21 @@ Page({
             title: t("play.tooFar", null, { dist: Math.round(d) }) || "离点位太远",
             icon: "none",
           });
-          this.setData({ state: "near" });
+          this.setData({ state: "far" });
           return { ok: false };
         }
-        return { ok: true, reward: null }; // 断网/服务异常 → 退回离线打卡
+        if (act.mode !== "random" && err && err.code === "network") return { ok: true, reward: null };
+        wx.showToast({ title: (err && err.message) || t("play.checkinFail"), icon: "none" });
+        this.setData({ state: "near" });
+        return { ok: false };
       });
   },
 
   recordCheckin(method) {
     const run = this.data.run;
-    if (!run) return;
+    if (this.data.routeStopped || !run || this._checking || this._redirecting) return;
+    this._checking = true;
+    this._locationRequest = null;
     const order = this.data.currentOrder;
     const total = this.data.total;
     const isLast = this.data.mode === "random" ? true : order >= total;
@@ -651,7 +727,7 @@ Page({
         checkins: (run.checkins || []).concat([
           { order, method, distanceM: this._dist || 0, at: Date.now() },
         ]),
-        collectedCount: Math.max(run.collectedCount || 0, order),
+        collectedCount: this.data.mode === "random" ? 1 : Math.max(run.collectedCount || 0, order),
         status: isLast ? "finished" : "active",
       });
       if (isLast) {
@@ -666,7 +742,7 @@ Page({
       }
       const award = propId ? store.addFragment(propId).catch(() => null) : Promise.resolve(null);
       return this.finishCheckin(next, order, isLast, propId, award, method);
-    });
+    }).finally(() => { this._checking = false; });
   },
 
   finishCheckin(next, order, isLast, propId, award, method) {
@@ -680,6 +756,7 @@ Page({
         const rewardQuery =
           this._rewardType === "physical" ? "&rewardType=physical&rewardName=" + encodeURIComponent(this._rewardName || "") : "";
         if (isLast) {
+          this._redirecting = true;
           analytics.track("run_finish", {
             activityId: this.data.activityId,
             distanceM: next.distanceM,

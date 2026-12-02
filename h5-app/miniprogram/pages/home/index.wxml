@@ -80,7 +80,7 @@
           </view>
         </view>
         <view class="hero-route-title">{{heroRoute.title}}</view>
-        <view class="hero-route-meta">{{heroRoute.venueName}} · {{heroRoute.km}}km · {{heroRoute.playName}}</view>
+        <view class="hero-route-meta">{{heroRoute.venueName}} · {{heroRoute.random ? '随机寻一站' : heroRoute.playName}}</view>
         <view class="hero-route-cta">去看看<text class="hero-cta-arrow">→</text></view>
       </view>
       <view class="hero-slide hero-route-slide" wx:else>
@@ -193,26 +193,28 @@
         hover-class="plaza-press"
       >
         <view class="plaza-thumb">
-          <view class="pt-km">{{item.km}}km</view>
+          <image wx:if="{{item.cover}}" class="plaza-photo" src="{{item.cover}}" mode="aspectFill" lazy-load />
+          <view wx:if="{{!item.templateOnly && !item.random && item.distanceLabel}}" class="pt-km">{{item.distanceLabel}}</view>
+        </view>
+        <view class="plaza-body">
+          <view class="plaza-title">{{item.title}}</view>
+          <view class="plaza-meta">{{item.venueName}} · {{item.templateOnly ? '复制后选点' : item.random ? '随机寻一站' : item.pointCount + ' 站顺序闯关'}}</view>
+          <view class="plaza-tags">
+            <text class="tag-play">{{item.playName}}</text>
+            <text class="weak" wx:if="{{item.plays > 0}}">{{item.plays}} 人参与</text>
+          </view>
+        </view>
           <view
             class="pt-fav {{item.fav ? 'pt-fav-on' : ''}}"
             aria-role="button"
             aria-label="{{item.fav ? '取消收藏' : '收藏'}}"
             data-id="{{item.id}}"
             catchtap="onFav"
-            hover-class="press">★</view>
-        </view>
-        <view class="plaza-body">
-          <view class="plaza-title">{{item.title}}</view>
-          <view class="plaza-meta">{{item.venueName}} · {{item.pointCount}} 站</view>
-          <view class="plaza-tags">
-            <text class="tag-play">{{item.playName}}</text>
-            <text class="weak" wx:if="{{item.plays > 0}}">{{item.plays}} 人参与</text>
-            <text class="weak plaza-first" wx:else>{{L.firstTry}}</text>
-          </view>
-        </view>
+            hover-class="press">{{item.fav ? '★' : '☆'}}</view>
       </view>
-      <view class="weak plaza-empty" wx:if="{{!loading && !plaza.length}}">{{L.plazaEmpty}}</view>
+      <view class="weak plaza-empty" wx:if="{{!loading && !plaza.length && !cachedPlaza}}">{{L.plazaEmpty}}</view>
+      <view wx:if="{{cachedPlaza}}" class="plaza-status">同城路线暂未更新 <text bindtap="retryPlaza" aria-role="button">重新加载</text></view>
+      <view wx:elif="{{hasMore}}" class="plaza-status" bindtap="onLoadMore" aria-role="button">{{paging ? '加载中…' : pageFailed ? '加载失败，点此重试' : '加载更多路线'}}</view>
     </view>
     <view class="route-all" hover-class="press" bindtap="onDiscover">
       <text>查看全部同城路线</text>
@@ -266,6 +268,7 @@
   <view class="city-sheet {{citySheet ? 'city-sheet-on' : ''}}" wx:if="{{citySheet}}" catchtap="onCityClose">
     <view class="city-sheet-head" catchtap="noop">
       <text class="city-sheet-title">{{L.citySheetTitle}}</text>
+      <view class="city-located" aria-role="button" catchtap="onLocatedCityTap">{{locatingCity ? "正在定位…" : locatedCity ? "当前定位 · " + locatedCity : "未定位 · 点击重试"}}</view>
       <view class="city-sheet-close" hover-class="press" catchtap="onCityClose">✕</view>
     </view>
     <input
@@ -287,10 +290,6 @@
         data-city="{{item}}"
         catchtap="onCityCell"
       >{{cityKey === item ? '✓ ' : ''}}{{item}}</view>
-    </view>
-    <view class="city-map-row" hover-class="press" catchtap="onCityMap" aria-role="button" aria-label="{{L.cityMapPick}}">
-      <text>{{L.cityMapPick}}</text>
-      <text class="city-arrow">›</text>
     </view>
   </view>
 </view>

@@ -34,7 +34,7 @@
     <view class="empty" wx:if="{{tab === 'props' && !props.length}}">
       <view class="empty-token"></view>
       <text>{{L.emptyProps}}</text>
-      <view class="cta" bindtap="onGoDiscover" hover-class="press">{{L.gotoDiscover}}</view>
+      <view class="cta" data-tab="fragments" bindtap="onTab" hover-class="press">查看碎片</view>
     </view>
 
     <view class="synth" wx:if="{{tab === 'synth'}}">
@@ -53,10 +53,12 @@
           <view class="synth-txt"><b>{{item.name}}</b><text>{{item.countText}}</text></view>
         </view>
       </view>
-      <view class="hint" wx:if="{{!synthReady.length}}">{{L.emptyFragments}}</view>
-      <view class="cta" bindtap="onSynthesize" hover-class="press">{{L.synthBtn}}</view>
+      <view class="hint" wx:if="{{!synthReady.length}}">还没有凑齐可合成的同类碎片</view>
+      <view wx:if="{{!synthReady.length}}" class="cta" data-tab="fragments" bindtap="onTab" hover-class="press">查看碎片</view>
+      <view wx:if="{{synthReady.length}}" class="cta" bindtap="onSynthesize" hover-class="press">{{synthesizing ? "合成中…" : L.synthBtn}}</view>
     </view>
 
+    <block wx:if="{{worldEnabled}}">
     <view class="sec-head">
       <b>{{L.worldTitle}}</b>
       <text class="sec-link" bindtap="onSaveWorld" hover-class="press">{{L.saveWorld}}</text>
@@ -90,6 +92,7 @@
     </view>
 
     <canvas type="2d" id="worldCanvas" class="shot-canvas"></canvas>
+    </block>
   </view>
 </view>
 
